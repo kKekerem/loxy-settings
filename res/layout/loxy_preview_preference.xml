@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loxy OS: live preview header (top third of the page, view only). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="12dp"
+    android:paddingBottom="16dp">
+
+    <com.android.settings.loxy.LoxyPreviewView
+        android:id="@+id/loxy_preview"
+        android:layout_width="match_parent"
+        android:layout_height="260dp"
+        android:importantForAccessibility="no" />
+</FrameLayout>

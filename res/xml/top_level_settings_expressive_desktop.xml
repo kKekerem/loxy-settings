@@ -111,6 +111,15 @@
             android:summary="@string/wallpaper_dashboard_summary"
             settings:highlightableMenuKey="@string/menu_key_wallpaper"
             settings:controller="com.android.settings.display.TopLevelWallpaperPreferenceController"/>
+
+        <com.android.settings.widget.HomepagePreference
+            android:fragment="com.android.settings.loxy.LoxyDashboardFragment"
+            android:icon="@drawable/ic_homepage_system_dashboard"
+            android:key="top_level_loxy"
+            android:order="-5"
+            android:title="@string/loxy_settings_title"
+            android:summary="@string/loxy_settings_summary"
+            settings:highlightableMenuKey="@string/menu_key_loxy"/>
     </com.android.settingslib.widget.UntitledPreferenceCategory>
 
     <com.android.settingslib.widget.UntitledPreferenceCategory
@@ -147,7 +156,7 @@
             settings:highlightableMenuKey="@string/menu_key_system"/>
 
         <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment"
+            android:fragment="com.android.settings.loxy.LoxyAboutFragment"
             android:icon="@drawable/ic_homepage_about"
             android:key="top_level_about_device"
             android:order="-10"

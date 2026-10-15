@@ -146,6 +146,13 @@ import com.android.settings.localepicker.LocaleListEditor;
 import com.android.settings.localepicker.SystemLocalePickerFragment;
 import com.android.settings.location.LocationServices;
 import com.android.settings.location.LocationSettings;
+import com.android.settings.loxy.LoxyDashboardFragment;
+import com.android.settings.loxy.LoxyLedMatrixFragment;
+import com.android.settings.loxy.LoxyIconPackFragment;
+import com.android.settings.loxy.LoxyHiddenAppsFragment;
+import com.android.settings.loxy.LoxyAppStylesFragment;
+import com.android.settings.loxy.LoxyAboutFragment;
+import com.android.settings.loxy.LoxyPageFragment;
 import com.android.settings.location.WifiScanningFragment;
 import com.android.settings.network.MobileNetworkListFragment;
 import com.android.settings.network.NetworkDashboardFragment;
@@ -229,6 +236,13 @@ public class SettingsGateway {
      * security exception if the fragment it needs to display is not in this list.
      */
     public static final String[] ENTRY_FRAGMENTS = {
+            LoxyDashboardFragment.class.getName(),
+            LoxyLedMatrixFragment.class.getName(),
+            LoxyIconPackFragment.class.getName(),
+            LoxyHiddenAppsFragment.class.getName(),
+            LoxyAppStylesFragment.class.getName(),
+            LoxyAboutFragment.class.getName(),
+            LoxyPageFragment.class.getName(),
             AdvancedConnectedDeviceDashboardFragment.class.getName(),
             CreateShortcut.class.getName(),
             BluetoothPairingDetail.class.getName(),

@@ -5283,6 +5283,21 @@
         </activity>
 
         <activity
+            android:name=".Settings$LoxyDashboardActivity"
+            android:label="@string/loxy_settings_title"
+            android:exported="true"
+            android:icon="@drawable/ic_homepage_system_dashboard">
+            <intent-filter android:priority="60">
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="com.android.settings.SHORTCUT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                       android:value="com.android.settings.loxy.LoxyDashboardFragment"/>
+            <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
+                       android:value="@string/menu_key_loxy"/>
+        </activity>
+
+        <activity
             android:name=".Settings$ResetDashboardActivity"
             android:label="@string/reset_dashboard_title"
             android:exported="true">

@@ -55,7 +55,7 @@
             android:fragment="com.android.settings.applications.AppDashboardFragment"
             android:icon="@drawable/ic_homepage_apps"
             android:key="top_level_apps"
-            android:order="-60"
+            android:order="-5"
             android:title="@string/apps_dashboard_title"
             android:summary="@string/app_and_notification_dashboard_summary"
             settings:highlightableMenuKey="@string/menu_key_apps"/>
@@ -64,7 +64,7 @@
             android:fragment="com.android.settings.notification.ConfigureNotificationSettings"
             android:icon="@drawable/ic_homepage_notification"
             android:key="top_level_notifications"
-            android:order="-50"
+            android:order="-55"
             android:title="@string/configure_notification_settings"
             android:summary="@string/notification_dashboard_summary"
             settings:highlightableMenuKey="@string/menu_key_notifications"/>
@@ -73,7 +73,7 @@
             android:fragment="com.android.settings.notification.SoundSettings"
             android:icon="@drawable/ic_homepage_sound"
             android:key="top_level_sound"
-            android:order="-40"
+            android:order="-60"
             android:title="@string/sound_settings"
             android:summary="@string/sound_dashboard_summary"
             settings:highlightableMenuKey="@string/menu_key_sound" />
@@ -82,7 +82,7 @@
             android:fragment="com.android.settings.notification.modes.ZenModesListFragment"
             android:icon="@drawable/ic_homepage_modes"
             android:key="top_level_priority_modes"
-            android:order="-35"
+            android:order="-50"
             android:title="@string/zen_modes_list_title"
             settings:useAdminDisabledSummary="true"
             settings:highlightableMenuKey="@string/menu_key_priority_modes"
@@ -102,7 +102,7 @@
             android:fragment="com.android.settings.DisplaySettings"
             android:icon="@drawable/ic_homepage_display"
             android:key="top_level_display"
-            android:order="-20"
+            android:order="-45"
             android:title="@string/display_settings"
             android:summary="@string/display_dashboard_summary"
             settings:highlightableMenuKey="@string/menu_key_display"
@@ -111,15 +111,24 @@
         <com.android.settings.widget.RestrictedHomepagePreference
             android:icon="@drawable/ic_homepage_wallpaper"
             android:key="top_level_wallpaper"
-            android:order="-10"
+            android:order="-40"
             android:title="@string/wallpaper_settings_title"
             android:summary="@string/wallpaper_dashboard_summary"
             settings:highlightableMenuKey="@string/menu_key_wallpaper"
             settings:controller="com.android.settings.display.TopLevelWallpaperPreferenceController"/>
+
+        <com.android.settings.widget.HomepagePreference
+            android:fragment="com.android.settings.loxy.LoxyDashboardFragment"
+            android:icon="@drawable/ic_homepage_system_dashboard"
+            android:key="top_level_loxy"
+            android:order="-35"
+            android:title="@string/loxy_settings_title"
+            android:summary="@string/loxy_settings_summary"
+            settings:highlightableMenuKey="@string/menu_key_loxy"/>
     </com.android.settingslib.widget.UntitledPreferenceCategory>
 
     <com.android.settingslib.widget.UntitledPreferenceCategory
-        android:order="-110"
+        android:order="90"
         android:key="top_level_system_info_category"
         android:layout="@layout/settingslib_expressive_untitled_preference_category">
         <com.android.settings.widget.HomepagePreference
@@ -152,7 +161,7 @@
             settings:highlightableMenuKey="@string/menu_key_system"/>
 
         <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment"
+            android:fragment="com.android.settings.loxy.LoxyAboutFragment"
             android:icon="@drawable/ic_homepage_about"
             android:key="top_level_about_device"
             android:order="-10"
