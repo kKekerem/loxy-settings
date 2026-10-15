@@ -130,6 +130,13 @@ public class LoxySecureDataStore extends PreferenceDataStore {
             case V_CLOCK_FACE:
                 putClockFace(value);
                 break;
+            case LoxyKeys.AOD_STYLE:
+                Settings.Secure.putString(mResolver, key, value);
+                // The dimmed wallpaper is drawn by AOSP's AOD pipeline: it needs AOD on.
+                if ("dim_wallpaper".equals(value)) {
+                    Settings.Secure.putInt(mResolver, Settings.Secure.DOZE_ALWAYS_ON, 1);
+                }
+                break;
             default:
                 Settings.Secure.putString(mResolver, key, value);
         }

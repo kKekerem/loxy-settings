@@ -75,6 +75,23 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="lxcat_widgets"
+        android:title="@string/lxs_cat_widgets">
+        <Preference
+            android:key="lx_lock_widgets"
+            android:title="@string/lxs_lx_lock_widgets_t"
+            android:summary="@string/lxs_lx_lock_widgets_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyLockWidgetsFragment" />
+        <Preference
+            android:key="lx_lock_shortcuts"
+            android:title="@string/lxs_lx_lock_shortcuts_t"
+            android:summary="@string/lxs_lx_lock_shortcuts_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyLockShortcutsFragment" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_notif"
         android:title="@string/lxs_cat_notif">
         <ListPreference

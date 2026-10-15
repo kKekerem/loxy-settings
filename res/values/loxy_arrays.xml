@@ -233,15 +233,35 @@
     </string-array>
     <string-array name="loxy_aod_style_entries" translatable="false">
         <item>Kilit ekranı saati</item>
+        <item>Karartılmış duvar kağıdı</item>
         <item>Saf siyah + ince saat</item>
         <item>Nokta matris / glif</item>
         <item>LED matris</item>
     </string-array>
     <string-array name="loxy_aod_style_values" translatable="false">
         <item>lock</item>
+        <item>dim_wallpaper</item>
         <item>black</item>
         <item>dots</item>
         <item>led</item>
+    </string-array>
+    <string-array name="loxy_qs_slider_style_entries" translatable="false">
+        <item>Dikey kolonlar</item>
+        <item>Yatay ince</item>
+    </string-array>
+    <string-array name="loxy_qs_slider_style_values" translatable="false">
+        <item>vertical</item>
+        <item>horizontal</item>
+    </string-array>
+    <string-array name="loxy_qs_media_size_entries" translatable="false">
+        <item>Büyük (albüm kapağı)</item>
+        <item>Orta</item>
+        <item>Küçük</item>
+    </string-array>
+    <string-array name="loxy_qs_media_size_values" translatable="false">
+        <item>large</item>
+        <item>medium</item>
+        <item>small</item>
     </string-array>
     <string-array name="loxy_led_size_entries" translatable="false">
         <item>5 × 5</item>

@@ -61,11 +61,30 @@
             android:defaultValue="squircle"
             app:useSimpleSummaryProvider="true" />
         <ListPreference
+            android:key="loxy_qs_slider_style"
+            android:title="@string/lxs_loxy_qs_slider_style_t"
+            android:entries="@array/loxy_qs_slider_style_entries"
+            android:entryValues="@array/loxy_qs_slider_style_values"
+            android:defaultValue="vertical"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
             android:key="loxy_qs_slider_pos"
             android:title="@string/lxs_loxy_qs_slider_pos_t"
             android:entries="@array/loxy_qs_slider_pos_entries"
             android:entryValues="@array/loxy_qs_slider_pos_values"
             android:defaultValue="top"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_qs_connectivity"
+            android:title="@string/lxs_loxy_qs_connectivity_t"
+            android:summary="@string/lxs_loxy_qs_connectivity_s"
+            android:defaultValue="true" />
+        <ListPreference
+            android:key="loxy_qs_media_size"
+            android:title="@string/lxs_loxy_qs_media_size_t"
+            android:entries="@array/loxy_qs_media_size_entries"
+            android:entryValues="@array/loxy_qs_media_size_values"
+            android:defaultValue="large"
             app:useSimpleSummaryProvider="true" />
         <SeekBarPreference
             android:key="loxy_qs_columns"

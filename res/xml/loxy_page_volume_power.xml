@@ -19,6 +19,17 @@
             android:entryValues="@array/loxy_volume_position_values"
             android:defaultValue="right"
             app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="lx_volume_drag"
+            android:title="@string/lxs_lx_volume_drag_t"
+            android:summary="@string/lxs_lx_volume_drag_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyVolumePositionFragment" />
+        <SwitchPreferenceCompat
+            android:key="loxy_volume_mixer"
+            android:title="@string/lxs_loxy_volume_mixer_t"
+            android:summary="@string/lxs_loxy_volume_mixer_s"
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
