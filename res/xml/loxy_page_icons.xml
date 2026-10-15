@@ -26,6 +26,11 @@
             android:entryValues="@array/loxy_icon_recolor_values"
             android:defaultValue="off"
             app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_icon_anim"
+            android:title="@string/lxs_loxy_icon_anim_t"
+            android:summary="@string/lxs_loxy_icon_anim_s"
+            android:defaultValue="true" />
     </PreferenceCategory>
 
     <PreferenceCategory

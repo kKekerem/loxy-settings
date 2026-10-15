@@ -52,6 +52,8 @@ public class LoxyIconPackFragment extends SettingsPreferenceFragment {
         PackageManager pm = ctx.getPackageManager();
         Map<String, CharSequence> packs = new LinkedHashMap<>();
         packs.put("", getString(R.string.loxy_icon_pack_none));
+        // Built-in Loxy line icons for the core apps (Launcher3 LoxySystemIcons).
+        packs.put("loxy", getString(R.string.loxy_icon_pack_loxy));
         for (String action : PACK_ACTIONS) {
             for (ResolveInfo ri : pm.queryIntentActivities(new Intent(action), 0)) {
                 packs.putIfAbsent(ri.activityInfo.packageName, ri.loadLabel(pm));

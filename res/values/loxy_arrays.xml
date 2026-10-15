@@ -192,7 +192,7 @@
         <item>hd</item>
     </string-array>
     <string-array name="loxy_clock_face_entries" translatable="false">
-        <item>Loxy Cam (iOS tarzı, düzenlenebilir)</item>
+        <item>Loxy Cam (düzenlenebilir)</item>
         <item>Lüks Serif (Didone)</item>
         <item>Geometrik Sans</item>
         <item>Siber</item>
@@ -286,7 +286,7 @@
         <item>off</item>
     </string-array>
     <string-array name="loxy_unlock_anim_entries" translatable="false">
-        <item>Yakınlaşma (iOS)</item>
+        <item>Yakınlaşma</item>
         <item>Yukarı kayma</item>
     </string-array>
     <string-array name="loxy_unlock_anim_values" translatable="false">
@@ -310,9 +310,9 @@
     <string-array name="loxy_island_mode_entries" translatable="false">
         <item>Donanıma göre otomatik</item>
         <item>Dinamik ada</item>
-        <item>Çentik kanatları (iPhone 13)</item>
+        <item>Çentik kanatları</item>
         <item>Yazılım hapı</item>
-        <item>Now Bar (alt)</item>
+        <item>Alt canlı şerit</item>
         <item>Kapalı</item>
     </string-array>
     <string-array name="loxy_island_mode_values" translatable="false">
@@ -337,7 +337,7 @@
     </string-array>
     <string-array name="loxy_power_style_entries" translatable="false">
         <item>4 büyük cam düğme</item>
-        <item>Kaydırarak kapat (iOS)</item>
+        <item>Kaydırarak kapat</item>
         <item>Yan dikey menü</item>
     </string-array>
     <string-array name="loxy_power_style_values" translatable="false">
@@ -346,9 +346,9 @@
         <item>side</item>
     </string-array>
     <string-array name="loxy_notif_card_entries" translatable="false">
-        <item>Pixel (AOSP)</item>
-        <item>iOS cam yığın</item>
-        <item>One UI</item>
+        <item>Standart (AOSP)</item>
+        <item>Cam yığın</item>
+        <item>Yuvarlak blok</item>
         <item>Minimal</item>
     </string-array>
     <string-array name="loxy_notif_card_values" translatable="false">
@@ -395,7 +395,7 @@
     </string-array>
     <string-array name="loxy_battery_style_entries" translatable="false">
         <item>Simge (AOSP)</item>
-        <item>Hap + yüzde (iOS)</item>
+        <item>Hap + yüzde</item>
         <item>Daire</item>
         <item>Çubuk</item>
         <item>Nokta matris</item>
@@ -420,7 +420,7 @@
         <item>right</item>
     </string-array>
     <string-array name="loxy_qs_layout_entries" translatable="false">
-        <item>Bölünmüş (One UI: sol bildirim, sağ kontrol)</item>
+        <item>Bölünmüş (sol bildirim, sağ kontrol)</item>
         <item>Tek panel</item>
     </string-array>
     <string-array name="loxy_qs_layout_values" translatable="false">
@@ -487,13 +487,33 @@
         <item>Kapalı (orijinal renkler)</item>
         <item>Tek renk</item>
         <item>Çift ton</item>
-        <item>Cam (iOS tinted)</item>
+        <item>Cam (renkli saydam)</item>
     </string-array>
     <string-array name="loxy_icon_recolor_values" translatable="false">
         <item>off</item>
         <item>mono</item>
         <item>duotone</item>
         <item>glass</item>
+    </string-array>
+    <string-array name="loxy_dock_style_entries" translatable="false">
+        <item>Yüzen hap</item>
+        <item>Kenardan kenara</item>
+        <item>Arka plansız</item>
+    </string-array>
+    <string-array name="loxy_dock_style_values" translatable="false">
+        <item>float</item>
+        <item>edge</item>
+        <item>none</item>
+    </string-array>
+    <string-array name="loxy_drawer_layout_entries" translatable="false">
+        <item>Dikey liste</item>
+        <item>Sayfalı</item>
+        <item>Alfabetik başlıklı</item>
+    </string-array>
+    <string-array name="loxy_drawer_layout_values" translatable="false">
+        <item>vertical</item>
+        <item>paged</item>
+        <item>alpha</item>
     </string-array>
     <string-array name="loxy_motion_variant_entries" translatable="false">
         <item>Simgeden genişleyen squircle</item>
@@ -505,7 +525,7 @@
         <item>Yandan kayan pano</item>
         <item>Dijital ızgara</item>
         <item>Temiz (sekmesiz)</item>
-        <item>One UI masif zoom</item>
+        <item>Masif zoom</item>
     </string-array>
     <string-array name="loxy_motion_variant_values" translatable="false">
         <item>0</item>

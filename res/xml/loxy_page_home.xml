@@ -49,8 +49,32 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="lxcat_dock"
+        android:title="@string/lxs_cat_dock">
+        <ListPreference
+            android:key="loxy_dock_style"
+            android:title="@string/lxs_loxy_dock_style_t"
+            android:entries="@array/loxy_dock_style_entries"
+            android:entryValues="@array/loxy_dock_style_values"
+            android:defaultValue="float"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_drawer_button"
+            android:title="@string/lxs_loxy_drawer_button_t"
+            android:summary="@string/lxs_loxy_drawer_button_s"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_drawer"
         android:title="@string/lxs_cat_drawer">
+        <ListPreference
+            android:key="loxy_drawer_layout"
+            android:title="@string/lxs_loxy_drawer_layout_t"
+            android:entries="@array/loxy_drawer_layout_entries"
+            android:entryValues="@array/loxy_drawer_layout_values"
+            android:defaultValue="vertical"
+            app:useSimpleSummaryProvider="true" />
         <Preference
             android:key="lx_hidden_apps"
             android:title="@string/lxs_lx_hidden_apps_t"

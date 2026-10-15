@@ -45,6 +45,7 @@
     <string name="loxy_app_style_reset">Varsayılana dön</string>
     <string name="loxy_hidden_apps_title">Gizli uygulamalar</string>
     <string name="loxy_icon_pack_none">Yok (sistem ikonları)</string>
+    <string name="loxy_icon_pack_loxy">Loxy sistem simgeleri</string>
     <string name="loxy_led_clear">Temizle</string>
     <string name="loxy_led_add_frame">Kare ekle</string>
     <string name="loxy_led_delete_frame">Kareyi sil</string>
@@ -74,7 +75,7 @@
     <string name="lxs_lx_p_aod_t">Always On Display</string>
     <string name="lxs_lx_p_aod_s">AOD stilleri ve LED matris</string>
     <string name="lxs_lx_p_home_t">Ana ekran</string>
-    <string name="lxs_lx_p_home_s">Izgara, klasörler, gizli uygulamalar, arama</string>
+    <string name="lxs_lx_p_home_s">Izgara, dock, uygulamalar menüsü, gizli uygulamalar</string>
     <string name="lxs_lx_p_icons_t">İkonlar</string>
     <string name="lxs_lx_p_icons_s">Şekil, renklendirme, ikon paketleri</string>
     <string name="lxs_lx_p_wall_t">Duvar kağıtları</string>
@@ -85,7 +86,7 @@
     <string name="lxs_lx_p_sb_t">Durum çubuğu ve hızlı ayarlar</string>
     <string name="lxs_lx_p_sb_s">Pil stili, saat konumu, ağ hızı, panel düzeni</string>
     <string name="lxs_lx_p_island_t">Canlı kapsül</string>
-    <string name="lxs_lx_p_island_s">Dinamik ada, çentik, Now Bar</string>
+    <string name="lxs_lx_p_island_s">Dinamik ada, çentik, alt canlı şerit</string>
     <string name="lxs_cat_panels">Bildirimler ve paneller</string>
     <string name="lxs_lx_p_motion_t">Animasyonlar</string>
     <string name="lxs_lx_p_motion_s">Uygulama açma/kapama, ekran, kilit, parmak izi, şarj</string>
@@ -175,11 +176,18 @@
     <string name="lxs_loxy_home_search_t">Arama çubuğu</string>
     <string name="lxs_loxy_home_search_s">Ana ekranda arama çubuğunu göster</string>
     <string name="lxs_cat_grid">Düzen</string>
+    <string name="lxs_loxy_dock_style_t">Dock şekli</string>
+    <string name="lxs_loxy_drawer_button_t">Uygulamalar menüsü düğmesi</string>
+    <string name="lxs_loxy_drawer_button_s">Dock\'un sonunda menüyü açan düğme</string>
+    <string name="lxs_cat_dock">Dock</string>
+    <string name="lxs_loxy_drawer_layout_t">Menü düzeni</string>
     <string name="lxs_lx_hidden_apps_t">Gizli uygulamalar</string>
     <string name="lxs_lx_hidden_apps_s">Uygulamalar menüsünden gizle</string>
     <string name="lxs_cat_drawer">Uygulamalar menüsü</string>
     <string name="lxs_loxy_v_shape_t">İkon şekli</string>
     <string name="lxs_loxy_icon_recolor_t">Palete göre yeniden renklendir</string>
+    <string name="lxs_loxy_icon_anim_t">Hareketli simgeler</string>
+    <string name="lxs_loxy_icon_anim_s">Canlı saat ve takvim; dokununca yaylı zıplama</string>
     <string name="lxs_cat_shape">Şekil ve renk</string>
     <string name="lxs_lx_icon_pack_t">İkon paketi seç</string>
     <string name="lxs_lx_icon_pack_s">Nova/Lawnchair uyumlu paketler</string>
