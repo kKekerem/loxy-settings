@@ -39,32 +39,24 @@
     </PreferenceCategory>
 
     <PreferenceCategory
-        android:key="lxcat_presets"
-        android:title="@string/lxs_cat_presets">
+        android:key="lxcat_icons"
+        android:title="@string/lxs_cat_icons">
+        <ListPreference
+            android:key="loxy_settings_icon_tint"
+            android:title="@string/lxs_loxy_settings_icon_tint_t"
+            android:entries="@array/loxy_settings_icon_tint_entries"
+            android:entryValues="@array/loxy_settings_icon_tint_values"
+            android:defaultValue="category"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_apply"
+        android:title="@string/lxs_cat_apply">
         <Preference
-            android:key="loxy_action_preset_loxy"
-            android:title="@string/lxs_loxy_action_preset_loxy_t"
-            android:summary="@string/lxs_loxy_action_preset_loxy_s"
-            android:persistent="false" />
-        <Preference
-            android:key="loxy_action_preset_ios"
-            android:title="@string/lxs_loxy_action_preset_ios_t"
-            android:summary="@string/lxs_loxy_action_preset_ios_s"
-            android:persistent="false" />
-        <Preference
-            android:key="loxy_action_preset_oneui"
-            android:title="@string/lxs_loxy_action_preset_oneui_t"
-            android:summary="@string/lxs_loxy_action_preset_oneui_s"
-            android:persistent="false" />
-        <Preference
-            android:key="loxy_action_preset_pixel"
-            android:title="@string/lxs_loxy_action_preset_pixel_t"
-            android:summary="@string/lxs_loxy_action_preset_pixel_s"
-            android:persistent="false" />
-        <Preference
-            android:key="loxy_action_preset_nothing"
-            android:title="@string/lxs_loxy_action_preset_nothing_t"
-            android:summary="@string/lxs_loxy_action_preset_nothing_s"
+            android:key="loxy_action_apply"
+            android:title="@string/lxs_loxy_action_apply_t"
+            android:summary="@string/lxs_loxy_action_apply_s"
             android:persistent="false" />
     </PreferenceCategory>
 </PreferenceScreen>

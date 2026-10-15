@@ -589,11 +589,12 @@
         <item name="cardElevation">0dp</item>
     </style>
 
+    <!-- Loxy Tasarım Dili: 44 dp search pill, no outline. -->
     <style name="SearchBarStyle_v2">
         <item name="android:theme">@style/Theme.MaterialComponents.DayNight</item>
-        <item name="cardCornerRadius">40dp</item>
+        <item name="cardCornerRadius">22dp</item>
         <item name="cardElevation">0dp</item>
-        <item name="strokeWidth">1dp</item>
+        <item name="strokeWidth">0dp</item>
         <item name="strokeColor">@color/settingslib_materialColorOutlineVariant</item>
     </style>
 

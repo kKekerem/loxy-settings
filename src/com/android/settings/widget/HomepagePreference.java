@@ -57,6 +57,13 @@ public class HomepagePreference extends Preference implements
     public void onBindViewHolder(PreferenceViewHolder holder) {
         super.onBindViewHolder(holder);
         mHelper.onBindViewHolder(holder);
+        // Loxy Tasarım Dili: bare line glyphs tinted per loxy_settings_icon_tint.
+        android.view.View iconView = holder.findViewById(android.R.id.icon);
+        if (iconView instanceof android.widget.ImageView && getIcon() != null) {
+            ((android.widget.ImageView) iconView).setImageDrawable(
+                    com.android.settings.loxy.ltd.LoxyHomepageIcons.restyle(
+                            getContext(), getIcon()));
+        }
     }
 
     @Override

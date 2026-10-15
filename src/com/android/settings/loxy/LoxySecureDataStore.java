@@ -43,6 +43,8 @@ public class LoxySecureDataStore extends PreferenceDataStore {
 
     private final ContentResolver mResolver;
     private Listener mListener;
+    /** Values waiting for the "Uygula" button when loxy_apply_mode = button. */
+    private final java.util.LinkedHashMap<String, Object> mStaged = new java.util.LinkedHashMap<>();
 
     public LoxySecureDataStore(ContentResolver resolver) {
         mResolver = resolver;
@@ -52,21 +54,69 @@ public class LoxySecureDataStore extends PreferenceDataStore {
         mListener = l;
     }
 
+    // ---------------------------------------------------------------- staging
+    /** True when changes wait for "Uygula" (the mode key itself always applies at once). */
+    private boolean stages(String key) {
+        return !LoxyKeys.APPLY_MODE.equals(key)
+                && "button".equals(LoxyKeys.getString(mResolver, LoxyKeys.APPLY_MODE, "instant"));
+    }
+
+    public boolean hasStaged() {
+        return !mStaged.isEmpty();
+    }
+
+    /** Writes every staged value; returns how many were applied. */
+    public int commitStaged() {
+        int n = 0;
+        for (java.util.Map.Entry<String, Object> e : mStaged.entrySet()) {
+            Object v = e.getValue();
+            if (v instanceof Boolean) writeBoolean(e.getKey(), (Boolean) v);
+            else if (v instanceof Integer) writeInt(e.getKey(), (Integer) v);
+            else writeString(e.getKey(), (String) v);
+            n++;
+        }
+        mStaged.clear();
+        changed(LoxyKeys.APPLY_MODE);
+        return n;
+    }
+
+    public void discardStaged() {
+        mStaged.clear();
+    }
+
+    /** Read-only view of the waiting values (the page preview draws them). */
+    public java.util.Map<String, Object> stagedValues() {
+        return java.util.Collections.unmodifiableMap(mStaged);
+    }
+
     // ---------------------------------------------------------------- writes
     @Override
     public void putBoolean(String key, boolean value) {
-        Settings.Secure.putInt(mResolver, key, value ? 1 : 0);
+        if (stages(key)) mStaged.put(key, value); else writeBoolean(key, value);
         changed(key);
     }
 
     @Override
     public void putInt(String key, int value) {
-        Settings.Secure.putInt(mResolver, key, value);
+        if (stages(key)) mStaged.put(key, value); else writeInt(key, value);
         changed(key);
     }
 
     @Override
     public void putString(String key, String value) {
+        if (stages(key)) mStaged.put(key, value); else writeString(key, value);
+        changed(key);
+    }
+
+    private void writeBoolean(String key, boolean value) {
+        Settings.Secure.putInt(mResolver, key, value ? 1 : 0);
+    }
+
+    private void writeInt(String key, int value) {
+        Settings.Secure.putInt(mResolver, key, value);
+    }
+
+    private void writeString(String key, String value) {
         switch (key) {
             case V_FONT:
                 putOverlayCategory(CAT_FONT, value);
@@ -83,22 +133,24 @@ public class LoxySecureDataStore extends PreferenceDataStore {
             default:
                 Settings.Secure.putString(mResolver, key, value);
         }
-        changed(key);
     }
 
     // ---------------------------------------------------------------- reads
     @Override
     public boolean getBoolean(String key, boolean defValue) {
+        if (mStaged.get(key) instanceof Boolean) return (Boolean) mStaged.get(key);
         return Settings.Secure.getInt(mResolver, key, defValue ? 1 : 0) != 0;
     }
 
     @Override
     public int getInt(String key, int defValue) {
+        if (mStaged.get(key) instanceof Integer) return (Integer) mStaged.get(key);
         return Settings.Secure.getInt(mResolver, key, defValue);
     }
 
     @Override
     public String getString(String key, String defValue) {
+        if (mStaged.get(key) instanceof String) return (String) mStaged.get(key);
         switch (key) {
             case V_FONT:
                 return getOverlayCategory(CAT_FONT, defValue);

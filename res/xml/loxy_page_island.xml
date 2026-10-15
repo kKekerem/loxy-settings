@@ -10,6 +10,16 @@
         android:key="loxy_preview" />
 
     <PreferenceCategory
+        android:key="lxcat_test"
+        android:title="@string/lxs_cat_test">
+        <Preference
+            android:key="loxy_action_test_preview"
+            android:title="@string/lxs_loxy_action_test_preview_t"
+            android:summary="@string/lxs_loxy_action_test_preview_s"
+            android:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_island"
         android:title="@string/lxs_cat_island">
         <ListPreference
@@ -19,5 +29,15 @@
             android:entryValues="@array/loxy_island_mode_values"
             android:defaultValue="auto"
             app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_apply"
+        android:title="@string/lxs_cat_apply">
+        <Preference
+            android:key="loxy_action_apply"
+            android:title="@string/lxs_loxy_action_apply_t"
+            android:summary="@string/lxs_loxy_action_apply_s"
+            android:persistent="false" />
     </PreferenceCategory>
 </PreferenceScreen>

@@ -277,13 +277,12 @@ public class LoxyAboutFragment extends InstrumentedFragment {
 
     // ------------------------------------------------------------------ views
     private static int surfaceColor(Context ctx) {
-        TypedValue tv = new TypedValue();
-        if (ctx.getTheme().resolveAttribute(com.android.internal.R.attr.materialColorSurfaceContainerHigh,
-                tv, true) && tv.type >= TypedValue.TYPE_FIRST_COLOR_INT
-                && tv.type <= TypedValue.TYPE_LAST_COLOR_INT) {
-            return tv.data;
+        // AOSP 17 exposes the Material surface roles as (internal) colors, not theme attrs.
+        try {
+            return ctx.getColor(com.android.internal.R.color.materialColorSurfaceContainerHigh);
+        } catch (android.content.res.Resources.NotFoundException e) {
+            return 0xFF1C1C1E;
         }
-        return 0xFF1C1C1E;
     }
 
     private static LinearLayout row(Context ctx) {

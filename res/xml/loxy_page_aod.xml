@@ -58,4 +58,14 @@
             android:persistent="false"
             android:fragment="com.android.settings.loxy.LoxyLedMatrixFragment" />
     </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_apply"
+        android:title="@string/lxs_cat_apply">
+        <Preference
+            android:key="loxy_action_apply"
+            android:title="@string/lxs_loxy_action_apply_t"
+            android:summary="@string/lxs_loxy_action_apply_s"
+            android:persistent="false" />
+    </PreferenceCategory>
 </PreferenceScreen>

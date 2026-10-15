@@ -7,6 +7,7 @@ package com.android.settings.loxy;
 import android.app.Activity;
 import android.app.settings.SettingsEnums;
 import android.content.ContentResolver;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -27,6 +28,11 @@ import java.util.Map;
  * Generic Loxy UI page. The page XML is chosen with the "loxy_page" argument
  * (set from <extra> in the parent XML). All preferences persist through
  * {@link LoxySecureDataStore}; "loxy_action_*" preferences run actions.
+ *
+ * <p>Structure (LOXY_TASARIM_DILI.md §8b): loxy_ui_main lists 6 categories
+ * (loxy_cat_*), each category lists its pages (loxy_page_*). Every page has a
+ * page-specific preview on top and a "Test" action; with loxy_apply_mode =
+ * button, changes wait for the page's "Uygula" action.
  */
 public class LoxyPageFragment extends SettingsPreferenceFragment
         implements LoxySecureDataStore.Listener {
@@ -37,9 +43,21 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
     private static final String ACTION_IMPORT = "com.loxy.services.action.IMPORT_BOOTANIM";
     private static final String ACTION_RESET = "com.loxy.services.action.RESET_BOOTANIM";
 
+    private static final String KEY_PREVIEW = "loxy_preview";
+    private static final String KEY_APPLY_CAT = "lxcat_apply";
+    private static final String KEY_APPLY = "loxy_action_apply";
+
     private static final Map<String, Integer> PAGES = new HashMap<>();
     static {
         PAGES.put("loxy_ui_main", R.xml.loxy_ui_main);
+        // Categories
+        PAGES.put("loxy_cat_look", R.xml.loxy_cat_look);
+        PAGES.put("loxy_cat_screens", R.xml.loxy_cat_screens);
+        PAGES.put("loxy_cat_panels", R.xml.loxy_cat_panels);
+        PAGES.put("loxy_cat_motion", R.xml.loxy_cat_motion);
+        PAGES.put("loxy_cat_sound", R.xml.loxy_cat_sound);
+        PAGES.put("loxy_cat_system", R.xml.loxy_cat_system);
+        // Pages
         PAGES.put("loxy_page_appearance", R.xml.loxy_page_appearance);
         PAGES.put("loxy_page_materials", R.xml.loxy_page_materials);
         PAGES.put("loxy_page_display", R.xml.loxy_page_display);
@@ -55,6 +73,7 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
         PAGES.put("loxy_page_boot", R.xml.loxy_page_boot);
         PAGES.put("loxy_page_wallpaper", R.xml.loxy_page_wallpaper);
         PAGES.put("loxy_page_sound", R.xml.loxy_page_sound);
+        PAGES.put("loxy_page_keyboard", R.xml.loxy_page_keyboard);
         PAGES.put("loxy_page_performance", R.xml.loxy_page_performance);
     }
 
@@ -64,6 +83,12 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
         return "loxy_ui_main";
     }
 
+    private String currentPage() {
+        Bundle args = getArguments();
+        String page = args != null ? args.getString(ARG_PAGE) : null;
+        return page != null && PAGES.containsKey(page) ? page : defaultPage();
+    }
+
     @Override
     public int getMetricsCategory() {
         return SettingsEnums.PAGE_UNKNOWN;
@@ -71,9 +96,7 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
 
     @Override
     protected int getPreferenceScreenResId() {
-        Bundle args = getArguments();
-        String page = args != null ? args.getString(ARG_PAGE) : null;
-        Integer id = PAGES.get(page != null ? page : defaultPage());
+        Integer id = PAGES.get(currentPage());
         return id != null ? id : R.xml.loxy_ui_main;
     }
 
@@ -83,14 +106,49 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
         mStore.setListener(this);
         getPreferenceManager().setPreferenceDataStore(mStore);
         super.onCreatePreferences(savedInstanceState, rootKey);
+        onScreenInflated();
+    }
+
+    /** Wires the page preview and the "Uygula" row after (re)inflating the XML. */
+    private void onScreenInflated() {
+        Preference preview = findPreference(KEY_PREVIEW);
+        if (preview instanceof LoxyPreviewPreference) {
+            ((LoxyPreviewPreference) preview).setPage(currentPage());
+            ((LoxyPreviewPreference) preview).setStaged(mStore.stagedValues());
+        }
+        updateApplyRow();
     }
 
     @Override
     public void onLoxyValueChanged(String key) {
-        Preference preview = findPreference("loxy_preview");
+        Preference preview = findPreference(KEY_PREVIEW);
         if (preview instanceof LoxyPreviewPreference) {
             ((LoxyPreviewPreference) preview).refresh();
         }
+        updateApplyRow();
+    }
+
+    /** "Uygula" only exists in button mode and is enabled while something waits. */
+    private void updateApplyRow() {
+        Preference cat = findPreference(KEY_APPLY_CAT);
+        if (cat == null || getContext() == null) return;
+        boolean buttonMode = "button".equals(LoxyKeys.getString(
+                getContext().getContentResolver(), LoxyKeys.APPLY_MODE, "instant"));
+        cat.setVisible(buttonMode);
+        Preference apply = findPreference(KEY_APPLY);
+        if (apply != null) apply.setEnabled(mStore != null && mStore.hasStaged());
+    }
+
+    @Override
+    public void onDestroy() {
+        // Staged values live only in this page's store; say so when they are dropped.
+        if (mStore != null && mStore.hasStaged() && getActivity() != null
+                && !getActivity().isChangingConfigurations()) {
+            Context app = getContext().getApplicationContext();
+            Toast.makeText(app, R.string.loxy_apply_discarded, Toast.LENGTH_SHORT).show();
+            mStore.discardStaged();
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -106,6 +164,30 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
     private void runAction(String key) {
         final ContentResolver cr = getContext().getContentResolver();
         switch (key) {
+            // ---- Test buttons: small things happen for real, big ones in the preview
+            case "loxy_action_test_notification":
+                LoxyTests.postTestNotification(getContext());
+                return;
+            case "loxy_action_test_sound":
+                LoxyTests.playSoundTheme(getContext());
+                return;
+            case "loxy_action_test_preview": {
+                Preference preview = findPreference(KEY_PREVIEW);
+                if (preview instanceof LoxyPreviewPreference) {
+                    ((LoxyPreviewPreference) preview).playTest();
+                }
+                return;
+            }
+            // ---- Apply mode = button
+            case KEY_APPLY:
+                if (mStore.commitStaged() > 0) {
+                    toast(R.string.loxy_preset_applied);
+                } else {
+                    toast(R.string.loxy_apply_nothing);
+                }
+                updateApplyRow();
+                return;
+            // ---- Boot animation
             case "loxy_action_bootanim_import": {
                 Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE)
@@ -113,31 +195,18 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
                         .putExtra(Intent.EXTRA_MIME_TYPES,
                                 new String[] {"application/zip", "video/*"});
                 startActivityForResult(pick, REQ_BOOTANIM);
-                break;
+                return;
             }
             case "loxy_action_bootanim_reset":
                 sendToServices(new Intent(ACTION_RESET));
                 toast(R.string.loxy_bootanim_reset_done);
-                break;
+                return;
             case "loxy_action_bootanim_preview":
                 LoxyBootAnimPreviewDialog.show(getContext());
-                break;
-            case "loxy_action_preset_loxy":
-                LoxyPresets.apply(cr, LoxyPresets.LOXY);
-                break;
-            case "loxy_action_preset_ios":
-                LoxyPresets.apply(cr, LoxyPresets.IOS);
-                break;
-            case "loxy_action_preset_oneui":
-                LoxyPresets.apply(cr, LoxyPresets.ONEUI);
-                break;
-            case "loxy_action_preset_pixel":
-                LoxyPresets.apply(cr, LoxyPresets.PIXEL);
-                break;
-            case "loxy_action_preset_nothing":
-                LoxyPresets.apply(cr, LoxyPresets.NOTHING);
-                break;
+                return;
+            // ---- Bulk changes: write at once, then re-inflate so controls show them
             case "loxy_action_reset_all":
+                mStore.discardStaged();
                 LoxyPresets.resetAll(cr);
                 break;
             case "loxy_action_materials_all_glass":
@@ -153,14 +222,11 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
             default:
                 return;
         }
-        if (key.startsWith("loxy_action_preset_") || key.startsWith("loxy_action_materials_")
-                || key.equals("loxy_action_reset_all")) {
-            toast(R.string.loxy_preset_applied);
-            // Re-inflate so every control shows the new values.
-            getPreferenceScreen().removeAll();
-            addPreferencesFromResource(getPreferenceScreenResId());
-            onLoxyValueChanged(key);
-        }
+        toast(R.string.loxy_preset_applied);
+        getPreferenceScreen().removeAll();
+        addPreferencesFromResource(getPreferenceScreenResId());
+        onScreenInflated();
+        onLoxyValueChanged(key);
     }
 
     @Override

@@ -44,6 +44,15 @@ public class LoxyPreviewView extends View {
     private int mClockWeight = 500;
     private String mShape = "squircle";
     private int mDockMaterial, mShadeMaterial;
+    // Page-specific preview and the "Önizlemede oynat" test (LOXY_TASARIM_DILI.md §8b).
+    private String mPage = "";
+    private String mNotifCard = "pixel";
+    private String mIsland = "auto";
+    private String mScreenOff = "fade";
+    private float mTest;
+    private LoxySpringValue mTestSpring;
+    // Values waiting for "Uygula" (apply mode = button); the preview shows them already.
+    private java.util.Map<String, Object> mStaged = java.util.Collections.emptyMap();
 
     public LoxyPreviewView(Context context) {
         this(context, null);
@@ -56,14 +65,19 @@ public class LoxyPreviewView extends View {
             setScaleX(v);
             setScaleY(v);
         });
+        mTestSpring = new LoxySpringValue(0f, new float[] {140f, 0.9f}, (v, vel, done) -> {
+            mTest = Math.max(0f, Math.min(1f, v));
+            invalidate();
+            if (done && v > 0.99f) mTestSpring.animateTo(0f);
+        });
         refresh();
     }
 
     /** Re-read every key and redraw with a small spring "pop". */
     public void refresh() {
         ContentResolver cr = getContext().getContentResolver();
-        String mode = LoxyKeys.getString(cr, LoxyKeys.THEME_MODE, LoxyKeys.THEME_MODE_DEFAULT);
-        int solar = LoxyKeys.getInt(cr, LoxyKeys.SOLAR_LEVEL, 30);
+        String mode = str(cr, LoxyKeys.THEME_MODE, LoxyKeys.THEME_MODE_DEFAULT);
+        int solar = num(cr, LoxyKeys.SOLAR_LEVEL, 30);
         String effective = mode;
         if ("solar".equals(mode)) {
             effective = solar >= 85 ? "extra_dark" : solar >= 58 ? "dark" : "light";
@@ -78,12 +92,12 @@ public class LoxyPreviewView extends View {
             default:
                 mBg = 0xFF121316; mSurface = 0xFF24262B; mOnSurface = 0xFFE6E7EB; mDarkUi = true;
         }
-        int accent = LoxyKeys.getInt(cr, LoxyKeys.ACCENT_COLOR, 0);
+        int accent = num(cr, LoxyKeys.ACCENT_COLOR, 0);
         mAccent = accent != 0 ? accent : 0xFF38BDF8;
-        mClockFace = LoxyKeys.getString(cr, LoxyKeys.CLOCK_STYLE, "LOXY_GLASS");
-        mClockPos = LoxyKeys.getString(cr, LoxyKeys.CLOCK_POSITION, "top");
-        mClockGlass = LoxyKeys.getBool(cr, LoxyKeys.CLOCK_GLASS, true);
-        mClockWeight = LoxyKeys.getInt(cr, LoxyKeys.CLOCK_WEIGHT, 500);
+        mClockFace = str(cr, LoxyKeys.CLOCK_STYLE, "LOXY_GLASS");
+        mClockPos = str(cr, LoxyKeys.CLOCK_POSITION, "top");
+        mClockGlass = bool(cr, LoxyKeys.CLOCK_GLASS, true);
+        mClockWeight = num(cr, LoxyKeys.CLOCK_WEIGHT, 500);
         String overlays = Settings.Secure.getString(cr,
                 Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES);
         mShape = "squircle";
@@ -92,11 +106,48 @@ public class LoxyPreviewView extends View {
                 if (overlays.contains("com.loxy.overlay.shape." + s)) mShape = s;
             }
         }
-        mDockMaterial = LoxyMaterial.get(cr, LoxyMaterial.DOCK);
-        mShadeMaterial = LoxyMaterial.get(cr, LoxyMaterial.SHADE);
+        mDockMaterial = material(cr, LoxyMaterial.DOCK);
+        mShadeMaterial = material(cr, LoxyMaterial.SHADE);
+        mNotifCard = str(cr, LoxyKeys.NOTIF_CARD_STYLE, "pixel");
+        mIsland = str(cr, LoxyKeys.ISLAND_MODE, "auto");
+        mScreenOff = str(cr, LoxyKeys.SCREEN_OFF_ANIM, "fade");
         mAppear.snapTo(0.96f);
         mAppear.animateTo(1f);
         invalidate();
+    }
+
+    /** Staged (not yet applied) values; they win over the stored ones in the preview. */
+    public void setStaged(java.util.Map<String, Object> staged) {
+        mStaged = staged != null ? staged : java.util.Collections.emptyMap();
+    }
+
+    private String str(ContentResolver cr, String key, String def) {
+        Object v = mStaged.get(key);
+        return v != null ? String.valueOf(v) : LoxyKeys.getString(cr, key, def);
+    }
+
+    private int num(ContentResolver cr, String key, int def) {
+        Object v = mStaged.get(key);
+        if (LoxyKeys.ACCENT_COLOR.equals(key)) v = mStaged.get(LoxySecureDataStore.V_ACCENT);
+        if (v instanceof Integer) return (Integer) v;
+        if (v instanceof String) {
+            String s = (String) v;
+            try {
+                return s.startsWith("#") ? Color.parseColor(s) : Integer.parseInt(s);
+            } catch (IllegalArgumentException e) {
+                if (LoxyKeys.ACCENT_COLOR.equals(key)) return 0;
+            }
+        }
+        return LoxyKeys.getInt(cr, key, def);
+    }
+
+    private boolean bool(ContentResolver cr, String key, boolean def) {
+        Object v = mStaged.get(key);
+        return v instanceof Boolean ? (Boolean) v : LoxyKeys.getBool(cr, key, def);
+    }
+
+    private int material(ContentResolver cr, String surface) {
+        return num(cr, LoxyKeys.MATERIAL_PREFIX + surface, LoxyMaterial.get(cr, surface));
     }
 
     @Override
@@ -177,6 +228,115 @@ public class LoxyPreviewView extends View {
             mPaint.setColor(withAlpha(mOnSurface, 200));
             drawShape(c, r);
         }
+        drawPageExtras(c, screen, d);
+        drawTestOverlay(c, screen, d);
+    }
+
+    /** The Loxy UI page this preview belongs to (changes what it shows). */
+    public void setPage(String page) {
+        mPage = page != null ? page : "";
+        invalidate();
+    }
+
+    /** Plays the page test inside the preview (never the real screen / reboot). */
+    public void playTest() {
+        mTestSpring.snapTo(0f);
+        mTestSpring.animateTo(1f);
+        if ("loxy_page_lockscreen".equals(mPage)) {
+            mAppear.snapTo(0.85f);
+            mAppear.animateTo(1f);
+        }
+    }
+
+    private void drawPageExtras(Canvas c, RectF screen, float d) {
+        if ("loxy_page_notifications".equals(mPage)) {
+            float r = "ios".equals(mNotifCard) ? 26 : "oneui".equals(mNotifCard) ? 24
+                    : "minimal".equals(mNotifCard) ? 10 : 16;
+            RectF card = new RectF(screen.left + 8 * d, screen.top + screen.height() * 0.2f,
+                    screen.right - 8 * d, screen.top + screen.height() * 0.2f + 30 * d);
+            if (mTest > 0.001f) {
+                // Mini "Çentikten Kopma": a black drop leaves the top and becomes the card.
+                float t = mTest;
+                float w = 14 * d + (card.width() - 14 * d) * t;
+                float h = 6 * d + (card.height() - 6 * d) * t;
+                float top = screen.top + 4 * d + (card.top - screen.top - 4 * d) * t;
+                RectF drop = new RectF(screen.centerX() - w / 2, top, screen.centerX() + w / 2,
+                        top + h);
+                mPaint.setColor(blend(Color.BLACK, mSurface, t));
+                drawSquircle(c, drop, Math.min(r * d * 0.6f, h / 2), LoxySquircle.N_CARD);
+            } else {
+                mPaint.setColor(mSurface);
+                drawSquircle(c, card, r * d * 0.6f, LoxySquircle.N_CARD);
+                mPaint.setColor(mAccent);
+                c.drawCircle(card.left + 14 * d, card.centerY(), 7 * d, mPaint);
+                mPaint.setColor(withAlpha(mOnSurface, 160));
+                c.drawRect(card.left + 26 * d, card.centerY() - 6 * d, card.right - 30 * d,
+                        card.centerY() - 3 * d, mPaint);
+                mPaint.setColor(withAlpha(mOnSurface, 90));
+                c.drawRect(card.left + 26 * d, card.centerY() + 2 * d, card.right - 14 * d,
+                        card.centerY() + 5 * d, mPaint);
+            }
+        } else if ("loxy_page_island".equals(mPage) && !"off".equals(mIsland)) {
+            mPaint.setColor(Color.BLACK);
+            if ("nowbar".equals(mIsland)) {
+                RectF bar = new RectF(screen.left + 14 * d, screen.bottom - 30 * d - mTest * 8 * d,
+                        screen.right - 14 * d, screen.bottom - 18 * d);
+                drawSquircle(c, bar, bar.height() / 2, LoxySquircle.N_CARD);
+            } else if ("notch".equals(mIsland)) {
+                float w = screen.width() * 0.34f * (1f + mTest * 0.5f);
+                RectF n = new RectF(screen.centerX() - w / 2, screen.top - 6 * d,
+                        screen.centerX() + w / 2, screen.top + 9 * d + mTest * 10 * d);
+                drawSquircle(c, n, 8 * d, LoxySquircle.N_CARD);
+            } else {
+                float w = 22 * d * (1f + mTest * 1.6f);
+                float h = 8 * d * (1f + mTest * 0.9f);
+                RectF p = new RectF(screen.centerX() - w / 2, screen.top + 6 * d,
+                        screen.centerX() + w / 2, screen.top + 6 * d + h);
+                drawSquircle(c, p, h / 2, LoxySquircle.N_CARD);
+            }
+        }
+    }
+
+    private void drawTestOverlay(Canvas c, RectF screen, float d) {
+        if (mTest <= 0.001f || !"loxy_page_motion".equals(mPage)) return;
+        float t = mTest;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(Color.BLACK);
+        int save = c.save();
+        mPath.reset();
+        LoxySquircle.addRect(mPath, screen, 23 * d, LoxySquircle.N_ICON);
+        c.clipPath(mPath);
+        switch (mScreenOff) {
+            case "crt": {
+                float half = screen.height() / 2f * (1f - Math.min(1f, t * 1.4f)) + d;
+                float halfW = screen.width() / 2f * (t > 0.7f ? 1f - (t - 0.7f) / 0.3f : 1f);
+                c.drawRect(screen.left, screen.top, screen.right, screen.centerY() - half, p);
+                c.drawRect(screen.left, screen.centerY() + half, screen.right, screen.bottom, p);
+                c.drawRect(screen.left, screen.top, screen.centerX() - halfW, screen.bottom, p);
+                c.drawRect(screen.centerX() + halfW, screen.top, screen.right, screen.bottom, p);
+                break;
+            }
+            case "sweep":
+                c.drawRect(screen.left, screen.top, screen.right,
+                        screen.top + screen.height() * t, p);
+                break;
+            case "crystal":
+            case "notch": {
+                float cy = "notch".equals(mScreenOff) ? screen.top + 8 * d : screen.centerY();
+                float r = (float) Math.hypot(screen.width(), screen.height()) * (1f - t);
+                Path hole = new Path();
+                hole.addCircle(screen.centerX(), cy, Math.max(0f, r), Path.Direction.CW);
+                hole.setFillType(Path.FillType.INVERSE_WINDING);
+                c.drawPath(hole, p);
+                break;
+            }
+            case "off":
+                break;
+            default: // fade
+                p.setAlpha(Math.round(255 * t));
+                c.drawRect(screen, p);
+        }
+        c.restoreToCount(save);
     }
 
     private Typeface clockTypeface() {

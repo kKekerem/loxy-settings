@@ -22,7 +22,12 @@
 
     <com.android.settingslib.widget.UntitledPreferenceCategory
         android:order="-140"
-        android:key="top_level_account_category"/>
+        android:key="top_level_account_category">
+        <!-- Loxy Tasarım Dili: big profile card under the search bar. -->
+        <com.android.settings.loxy.ltd.LoxyProfilePreference
+            android:key="loxy_top_level_profile"
+            android:order="-200" />
+    </com.android.settingslib.widget.UntitledPreferenceCategory>
 
     <com.android.settingslib.widget.UntitledPreferenceCategory
         android:order="-130"

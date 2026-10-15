@@ -10,6 +10,23 @@
         android:key="loxy_preview" />
 
     <PreferenceCategory
+        android:key="lxcat_theme"
+        android:title="@string/lxs_cat_theme">
+        <ListPreference
+            android:key="loxy_sound_theme"
+            android:title="@string/lxs_loxy_sound_theme_t"
+            android:entries="@array/loxy_sound_theme_entries"
+            android:entryValues="@array/loxy_sound_theme_values"
+            android:defaultValue="kristal"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="loxy_action_test_sound"
+            android:title="@string/lxs_loxy_action_test_sound_t"
+            android:summary="@string/lxs_loxy_action_test_sound_s"
+            android:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_haptic"
         android:title="@string/lxs_cat_haptic">
         <ListPreference
@@ -24,5 +41,15 @@
             android:title="@string/lxs_loxy_haptic_audio_t"
             android:summary="@string/lxs_loxy_haptic_audio_s"
             android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_apply"
+        android:title="@string/lxs_cat_apply">
+        <Preference
+            android:key="loxy_action_apply"
+            android:title="@string/lxs_loxy_action_apply_t"
+            android:summary="@string/lxs_loxy_action_apply_s"
+            android:persistent="false" />
     </PreferenceCategory>
 </PreferenceScreen>
