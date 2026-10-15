@@ -50,6 +50,18 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="lxcat_power"
+        android:title="@string/lxs_cat_power">
+        <ListPreference
+            android:key="loxy_power_anim"
+            android:title="@string/lxs_loxy_power_anim_t"
+            android:entries="@array/loxy_power_anim_entries"
+            android:entryValues="@array/loxy_power_anim_values"
+            android:defaultValue="crystal"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_apply"
         android:title="@string/lxs_cat_apply">
         <Preference

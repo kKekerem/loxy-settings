@@ -253,6 +253,14 @@
         <item>vertical</item>
         <item>horizontal</item>
     </string-array>
+    <string-array name="loxy_power_anim_entries" translatable="false">
+        <item>Kristale çökme (yeniden başlatmada döner)</item>
+        <item>Kapalı</item>
+    </string-array>
+    <string-array name="loxy_power_anim_values" translatable="false">
+        <item>crystal</item>
+        <item>off</item>
+    </string-array>
     <string-array name="loxy_qs_media_size_entries" translatable="false">
         <item>Büyük (albüm kapağı)</item>
         <item>Orta</item>
@@ -318,6 +326,7 @@
         <item>Eski TV (CRT)</item>
         <item>Kristal küçülme</item>
         <item>Dikey perde</item>
+        <item>Çentiğe çekilme</item>
         <item>Kapalı</item>
     </string-array>
     <string-array name="loxy_screen_anim_values" translatable="false">
@@ -325,6 +334,7 @@
         <item>crt</item>
         <item>crystal</item>
         <item>sweep</item>
+        <item>notch</item>
         <item>off</item>
     </string-array>
     <string-array name="loxy_island_mode_entries" translatable="false">

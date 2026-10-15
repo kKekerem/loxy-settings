@@ -239,7 +239,7 @@
     <string name="lxs_loxy_power_style_t">Stil</string>
     <string name="lxs_loxy_power_advanced_t">Gelişmiş yeniden başlatma</string>
     <string name="lxs_loxy_power_advanced_s">Kurtarma, bootloader, SystemUI, güvenli mod</string>
-    <string name="lxs_cat_power">Güç menüsü</string>
+    <string name="lxs_cat_power">Kapatma ve yeniden başlatma</string>
     <string name="lxs_loxy_motion_open_t">Uygulama açılışı</string>
     <string name="lxs_loxy_motion_close_t">Uygulama kapanışı</string>
     <string name="lxs_loxy_motion_speed_t">Hız (%)</string>
@@ -260,6 +260,7 @@
     <string name="lxs_loxy_pba_ms_t">\"powered by android\" süresi (ms)</string>
     <string name="lxs_cat_boot">Açılış animasyonu</string>
     <string name="lxs_cat_flow">Başlatma sırası</string>
+    <string name="lxs_loxy_power_anim_t">Güç menüsünden geçiş</string>
     <string name="lxs_lx_wall_pick_t">Loxy duvar kağıtları</string>
     <string name="lxs_lx_wall_pick_s">Loxy çiftleri (temaya göre koyu/açık), klasikler, video, hareketli ve hava efekti</string>
     <string name="lxs_lx_wall_sys_t">Sistem duvar kağıdı seçici</string>
