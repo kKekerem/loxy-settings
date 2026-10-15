@@ -28,7 +28,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -37,7 +36,6 @@ import com.android.settings.R;
 import com.android.settings.core.InstrumentedFragment;
 import com.android.settings.core.SubSettingLauncher;
 import com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment;
-import com.loxy.common.LoxySpringValue;
 import com.loxy.common.LoxySprings;
 import com.loxy.common.LoxySquircle;
 import com.loxy.common.LoxySquircleDrawable;
@@ -57,7 +55,7 @@ public class LoxyAboutFragment extends InstrumentedFragment {
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private TextView mRamValue;
-    private LoxySpringValue mSpin;
+    private LoxyCrystalView mCrystal;
     private int mTaps;
     private long mFirstTap;
 
@@ -88,17 +86,14 @@ public class LoxyAboutFragment extends InstrumentedFragment {
 
         // ---------------- header: crystal + badge (top third, view only)
         FrameLayout header = new FrameLayout(ctx);
-        ImageView crystal = new ImageView(ctx);
-        crystal.setImageResource(R.drawable.loxy_crystal);
-        crystal.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        crystal.setCameraDistance(dp(ctx, 900));
+        // Real 3D glass crystal (AGSL ray traced), slow spin and hue cycle; 2D logo fallback.
+        LoxyCrystalView crystal = new LoxyCrystalView(ctx);
         crystal.setContentDescription(getString(R.string.loxy_about_logo_desc));
-        header.addView(crystal, new FrameLayout.LayoutParams(dp(ctx, 120), dp(ctx, 200),
+        header.addView(crystal, new FrameLayout.LayoutParams(dp(ctx, 170), dp(ctx, 220),
                 Gravity.CENTER));
         col.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 dp(ctx, 230)));
-        mSpin = new LoxySpringValue(0f, new float[] {120f, 0.55f},
-                (v, vel, done) -> crystal.setRotationY(v));
+        mCrystal = crystal;
         crystal.setOnClickListener(v -> onCrystalTap(ctx));
 
         TextView title = text(ctx, "Loxy OS", 30, true, 0);
@@ -182,10 +177,8 @@ public class LoxyAboutFragment extends InstrumentedFragment {
             mTaps = 0;
         }
         mTaps++;
-        // Spin one full turn around the vertical axis, interruptible (v0 kept).
-        float target = (Math.round(mSpin.value() / 360f) + 1) * 360f;
-        mSpin.kick(900f);
-        mSpin.animateTo(target);
+        // A spring-driven burst of spin that settles back to the base speed.
+        if (mCrystal != null) mCrystal.boost();
         if (mTaps >= EGG_TAPS) {
             mTaps = 0;
             try {
