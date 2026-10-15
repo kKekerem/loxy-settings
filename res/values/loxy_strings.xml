@@ -38,6 +38,8 @@
     <string name="loxy_app_style_default">Varsayılan</string>
     <string name="loxy_app_style_has_color">Özel renk</string>
     <string name="loxy_app_style_has_edge">Kenar ışığı</string>
+    <string name="loxy_app_style_has_anim">Özel animasyon</string>
+    <string name="loxy_app_style_anim_global">Genel ayarı izle</string>
     <string name="loxy_app_style_color">Bildirim rengi</string>
     <string name="loxy_app_style_anim">Geliş animasyonu</string>
     <string name="loxy_app_style_edge">Kenar ışığı rengi</string>

@@ -33,9 +33,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Per-app notification style: accent colour and edge-lighting colour, stored
- * in loxy_app_styles JSON (read by SystemUI). The heads-up arrival animation
- * field ("anim") stays hidden until SystemUI applies it.
+ * Per-app notification style: accent colour, edge-lighting colour and arrival
+ * animation ("anim": notch_detach | aosp; empty follows loxy_notif_anim), stored
+ * in loxy_app_styles JSON (read by SystemUI LoxyAppStyles / LoxyNotchDetach).
  * Per-app sound/vibration uses the app's own notification channel settings.
  */
 public class LoxyAppStylesFragment extends SettingsPreferenceFragment {
@@ -88,6 +88,10 @@ public class LoxyAppStylesFragment extends SettingsPreferenceFragment {
             if (sb.length() > 0) sb.append(" · ");
             sb.append(getString(R.string.loxy_app_style_has_edge));
         }
+        if (!s.optString("anim", "").isEmpty()) {
+            if (sb.length() > 0) sb.append(" · ");
+            sb.append(getString(R.string.loxy_app_style_has_anim));
+        }
         return sb.length() == 0 ? getString(R.string.loxy_app_style_default) : sb.toString();
     }
 
@@ -96,6 +100,7 @@ public class LoxyAppStylesFragment extends SettingsPreferenceFragment {
         final String[] items = {
             getString(R.string.loxy_app_style_color),
             getString(R.string.loxy_app_style_edge),
+            getString(R.string.loxy_app_style_anim),
             getString(R.string.loxy_app_style_sound),
             getString(R.string.loxy_app_style_reset),
         };
@@ -105,13 +110,28 @@ public class LoxyAppStylesFragment extends SettingsPreferenceFragment {
                     switch (which) {
                         case 0: pickColor(pkg, "color", pref); break;
                         case 1: pickColor(pkg, "edge", pref); break;
-                        case 2:
+                        case 2: pickAnim(pkg, pref); break;
+                        case 3:
                             startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                     .putExtra(Settings.EXTRA_APP_PACKAGE, pkg));
                             break;
                         default: update(pkg, null, null, pref); break;
                     }
                 })
+                .show();
+    }
+
+    /** Arrival animation for this app; the first choice follows the global setting. */
+    private void pickAnim(String pkg, Preference pref) {
+        String[] names = getResources().getStringArray(R.array.loxy_notif_anim_entries);
+        String[] values = getResources().getStringArray(R.array.loxy_notif_anim_values);
+        String[] items = new String[names.length + 1];
+        items[0] = getString(R.string.loxy_app_style_anim_global);
+        System.arraycopy(names, 0, items, 1, names.length);
+        new AlertDialog.Builder(getContext())
+                .setTitle(R.string.loxy_app_style_anim)
+                .setItems(items, (d, which) ->
+                        update(pkg, "anim", which == 0 ? "" : values[which - 1], pref))
                 .show();
     }
 
