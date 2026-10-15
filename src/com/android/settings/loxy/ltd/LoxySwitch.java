@@ -59,7 +59,7 @@ public class LoxySwitch extends MaterialSwitch {
     }
 
     @Override
-    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+    public void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         int w = Math.round(dp(LoxyDesign.SWITCH_WIDTH)) + getPaddingLeft() + getPaddingRight();
         int h = Math.round(dp(LoxyDesign.SWITCH_HEIGHT)) + getPaddingTop() + getPaddingBottom();
         setMeasuredDimension(resolveSize(w, widthMeasureSpec), resolveSize(h, heightMeasureSpec));
