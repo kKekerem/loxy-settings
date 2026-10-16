@@ -37,6 +37,7 @@ import org.xmlpull.v1.XmlPullParser;
  *
  * <p>Inflated from XML as {@code <drawable class="...LoxyCardDrawable$Top"/>} etc.
  */
+@androidx.annotation.Keep
 public class LoxyCardDrawable extends Drawable {
     public static final int SINGLE = 0;
     public static final int TOP = 1;

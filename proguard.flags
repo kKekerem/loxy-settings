@@ -80,3 +80,11 @@
 
 # Keep the device state AppFunction schema
 -keep class com.google.android.appfunctions.schema.common.v1.devicestate.** { *; }
+
+# Keep Loxy classes used via XML inflation or reflection
+-keep class com.android.settings.loxy.** { *; }
+-keepclassmembers class com.android.settings.loxy.** { *; }
+-keep class com.android.settings.loxy.ltd.LoxyCardDrawable$* {
+    public <init>();
+    *;
+}
