@@ -190,6 +190,8 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         if (SettingsThemeHelper.isExpressiveTheme(this)) {
             setTheme(R.style.Theme_Settings_Home_Expressive);
         }
+        // Loxy: extra dark surfaces / switch variant as theme overlays.
+        com.android.settings.loxy.ltd.LoxyComponentStyle.applyTheme(this);
 
         // Ensure device is provisioned in order to access Settings home
         // TODO(b/331254029): This should later be replaced in favor of an allowlist

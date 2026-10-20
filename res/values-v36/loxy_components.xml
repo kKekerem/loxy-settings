@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loxy component variants (LOXY_TASARIM_DILI.md §6). Every variant is a STYLE of the stock
+     Material component; nothing here draws its own control.
+
+     Switch:  default = SettingsLib's expressive MaterialSwitch (Material 3 shape, theme colours).
+              "Hap"   = the same MaterialSwitch with a fixed-size white thumb on a filled track.
+     They are swapped by applying ThemeOverlay.Loxy.SwitchPill to the activity theme
+     (LoxyComponentStyle.applyTheme), which repoints ?attr/expressiveSwitchStyle. -->
+<resources>
+    <style name="Loxy.Switch.Pill" parent="SettingslibSwitchStyle.Expressive">
+        <item name="android:thumb">@drawable/loxy_switch_pill_thumb</item>
+        <item name="thumbTint">@color/loxy_switch_pill_thumb</item>
+        <item name="thumbIcon">@null</item>
+        <item name="track">@drawable/loxy_switch_pill_track</item>
+        <item name="trackTint">@color/loxy_switch_pill_track</item>
+        <item name="trackDecoration">@null</item>
+    </style>
+
+    <style name="ThemeOverlay.Loxy.SwitchPill" parent="">
+        <item name="expressiveSwitchStyle">@style/Loxy.Switch.Pill</item>
+    </style>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loxy UI switch variant "Hap": thumb drawable for the stock MaterialSwitch (android:thumb).
+     A 26 dp disc centred in a 32 dp box, so the thumb keeps one size on and off and travels
+     the full 52 dp track. Tinted through thumbTint. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="3dp">
+    <shape android:shape="oval">
+        <size android:width="26dp" android:height="26dp" />
+        <solid android:color="@android:color/white" />
+    </shape>
+</inset>

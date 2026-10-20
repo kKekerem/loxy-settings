@@ -106,6 +106,8 @@ public class SettingsBaseActivity extends FragmentActivity implements CategoryHa
                 ThemeHelper.trySetSuwTheme(this);
             }
         }
+        // Loxy: switch variant and extra dark surfaces as theme overlays, before inflation.
+        com.android.settings.loxy.ltd.LoxyComponentStyle.applyTheme(this);
         super.onCreate(savedInstanceState);
         if (isFinishing()) {
             return;

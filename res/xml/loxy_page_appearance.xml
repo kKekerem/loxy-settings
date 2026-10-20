@@ -39,6 +39,25 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="lxcat_components"
+        android:title="@string/lxs_cat_components">
+        <ListPreference
+            android:key="loxy_switch_style"
+            android:title="@string/lxs_loxy_switch_style_t"
+            android:entries="@array/loxy_switch_style_entries"
+            android:entryValues="@array/loxy_switch_style_values"
+            android:defaultValue="m3"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_slider_style"
+            android:title="@string/lxs_loxy_slider_style_t"
+            android:entries="@array/loxy_slider_style_entries"
+            android:entryValues="@array/loxy_slider_style_values"
+            android:defaultValue="thick"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_icons"
         android:title="@string/lxs_cat_icons">
         <ListPreference

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loxy runtime theme overlays (applied by LoxyComponentStyle.applyTheme before inflation). -->
+<resources>
+    <!-- Extra dark (One UI dark): pure black page, #171717 cards. Night mode plus the
+         loxy_extra_dark_active flag written by LoxyServices. -->
+    <style name="ThemeOverlay.Loxy.ExtraDark" parent="">
+        <item name="android:colorBackground">@color/loxy_page_bg_extra</item>
+        <item name="android:windowBackground">@color/loxy_page_bg_extra</item>
+        <item name="colorSurface">@color/loxy_page_bg_extra</item>
+    </style>
+</resources>

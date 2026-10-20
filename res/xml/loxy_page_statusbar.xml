@@ -86,7 +86,7 @@
             android:entryValues="@array/loxy_qs_media_size_values"
             android:defaultValue="large"
             app:useSimpleSummaryProvider="true" />
-        <com.android.settings.loxy.ltd.LoxySeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySliderPreference
             android:key="loxy_qs_columns"
             android:title="@string/lxs_loxy_qs_columns_t"
             app:min="2"

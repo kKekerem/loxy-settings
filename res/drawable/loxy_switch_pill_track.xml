@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loxy UI switch variant "Hap": track drawable for the stock MaterialSwitch (track), the same
+     52 x 32 dp size as Material 3's mtrl_switch_track, filled (no outline). Tinted through
+     trackTint. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <size android:width="52dp" android:height="32dp" />
+    <corners android:radius="16dp" />
+    <solid android:color="@android:color/white" />
+</shape>

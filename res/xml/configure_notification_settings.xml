@@ -21,7 +21,7 @@
 
         <PreferenceCategory
         android:key="loxy_notif_integrated_category"
-        android:title="@string/lxs_lx_c_island_direct_t">
+        android:title="@string/lxs_cat_panels">
         <Preference
             android:key="lx_ntf_style_entry"
             android:title="@string/lxs_lx_p_notif_t"

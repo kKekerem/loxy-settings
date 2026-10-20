@@ -87,6 +87,7 @@
     </string-array>
     <string-array name="loxy_accent_entries" translatable="false">
         <item>Otomatik (duvar kağıdı)</item>
+        <item>Mavi (tema varsayılanı)</item>
         <item>Loxy Siyan</item>
         <item>Kuantum Kobalt</item>
         <item>Ametist</item>
@@ -101,6 +102,7 @@
     </string-array>
     <string-array name="loxy_accent_values" translatable="false">
         <item>auto</item>
+        <item>#3E91FF</item>
         <item>#38BDF8</item>
         <item>#2563EB</item>
         <item>#8B5CF6</item>
@@ -112,6 +114,24 @@
         <item>#22C55E</item>
         <item>#14B8A6</item>
         <item>#FFFFFF</item>
+    </string-array>
+    <string-array name="loxy_switch_style_entries" translatable="false">
+        <item>Material 3</item>
+        <item>Hap (sabit topuz)</item>
+    </string-array>
+    <string-array name="loxy_switch_style_values" translatable="false">
+        <item>m3</item>
+        <item>pill</item>
+    </string-array>
+    <string-array name="loxy_slider_style_entries" translatable="false">
+        <item>Kalın (dokununca büyür)</item>
+        <item>Material 3 (dikey tutamaç)</item>
+        <item>İnce</item>
+    </string-array>
+    <string-array name="loxy_slider_style_values" translatable="false">
+        <item>thick</item>
+        <item>m3</item>
+        <item>thin</item>
     </string-array>
     <string-array name="loxy_clock_color_entries" translatable="false">
         <item>Otomatik (duvar kağıdı)</item>
@@ -149,7 +169,7 @@
         <item>Dar (Condensed)</item>
         <item>Source Sans Pro</item>
         <item>Noto Serif + Source Sans</item>
-        <item>Rahat (Coming Soon)</item>
+        <item>Rahat el yazısı</item>
         <item>El yazısı başlıklar</item>
     </string-array>
     <string-array name="loxy_font_values" translatable="false">

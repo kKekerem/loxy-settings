@@ -16,8 +16,9 @@
 
 package com.android.settings.display;
 
+import static android.os.UserManager.DISALLOW_SET_WALLPAPER;
+
 import android.content.Context;
-import android.text.TextUtils;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
@@ -28,7 +29,13 @@ import com.android.settings.core.SubSettingLauncher;
 import com.android.settings.loxy.LoxyWallpaperFragment;
 import com.android.settingslib.RestrictedTopLevelPreference;
 
-/** This controller manages the wallpaper preference of the top level page. */
+/**
+ * This controller manages the wallpaper preference of the top level page.
+ *
+ * <p>Loxy: the row opens the Loxy wallpaper page (LoxyWallpaperFragment) inside Settings
+ * instead of an external picker activity, so it is always available. The device-admin
+ * restriction check is the AOSP one.
+ */
 public class TopLevelWallpaperPreferenceController extends BasePreferenceController {
     private static final String TAG = "TopLevelWallpaperPreferenceController";
 
@@ -40,12 +47,9 @@ public class TopLevelWallpaperPreferenceController extends BasePreferenceControl
     public void displayPreference(PreferenceScreen screen) {
         super.displayPreference(screen);
         Preference preference = screen.findPreference(getPreferenceKey());
-        updateTitle(preference);
-    }
-
-    private void updateTitle(Preference preference) {
-        if (preference == null) return;
-        preference.setTitle(getTitle());
+        if (preference != null) {
+            preference.setTitle(getTitle());
+        }
     }
 
     public String getTitle() {
@@ -58,20 +62,19 @@ public class TopLevelWallpaperPreferenceController extends BasePreferenceControl
 
     @Override
     public int getAvailabilityStatus() {
-        return AVAILABLE;
+        return AVAILABLE_UNSEARCHABLE;
     }
 
     @Override
     public void updateState(Preference preference) {
         if (preference instanceof RestrictedTopLevelPreference) {
-            ((RestrictedTopLevelPreference) preference).checkRestrictionAndSetDisabled(
-                    android.os.UserManager.DISALLOW_SET_WALLPAPER);
+            disablePreferenceIfManaged((RestrictedTopLevelPreference) preference);
         }
     }
 
     @Override
     public boolean handlePreferenceTreeClick(Preference preference) {
-        if ( getPreferenceKey().equals(preference.getKey())) {
+        if (getPreferenceKey().equals(preference.getKey())) {
             new SubSettingLauncher(preference.getContext())
                     .setDestination(LoxyWallpaperFragment.class.getName())
                     .setTitleRes(R.string.lxs_page_loxy_page_wallpaper)
@@ -82,7 +85,12 @@ public class TopLevelWallpaperPreferenceController extends BasePreferenceControl
         return super.handlePreferenceTreeClick(preference);
     }
 
+    /** Styles live on the Loxy wallpaper page, so they are always available. */
     public boolean areStylesAvailable() {
         return true;
+    }
+
+    private void disablePreferenceIfManaged(RestrictedTopLevelPreference pref) {
+        pref.checkRestrictionAndSetDisabled(DISALLOW_SET_WALLPAPER);
     }
 }

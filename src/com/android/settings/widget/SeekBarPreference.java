@@ -63,7 +63,6 @@ public class SeekBarPreference extends RestrictedPreference
     @VisibleForTesting(otherwise = VisibleForTesting.PROTECTED)
     public SeekBar mSeekBar;
     private boolean mShouldBlink;
-    private android.widget.TextView mValView;
     private int mAccessibilityRangeInfoType = AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT;
     private CharSequence mOverrideSeekBarStateDescription;
     private CharSequence mSeekBarContentDescription;
@@ -138,21 +137,8 @@ public class SeekBarPreference extends RestrictedPreference
         mSeekBar.setOnSeekBarChangeListener(this);
         mSeekBar.setMax(mMax);
         mSeekBar.setMin(mMin);
-        com.android.settings.loxy.ltd.LoxySeekBarHelper.styleSeekBar(getContext(), mSeekBar);
         mSeekBar.setProgress(mProgress);
         mSeekBar.setEnabled(isEnabled());
-
-        mValView = (android.widget.TextView) view.findViewById(com.android.settings.R.id.seekbar_value);
-        if (mValView != null) {
-            mValView.setVisibility(android.view.View.VISIBLE);
-            mValView.setText(String.valueOf(mProgress));
-            int accent = com.loxy.common.LoxyDesign.accent(getContext());
-            mValView.setTextColor(accent);
-            float d = getContext().getResources().getDisplayMetrics().density;
-            int bg = android.graphics.Color.argb(36, android.graphics.Color.red(accent), android.graphics.Color.green(accent), android.graphics.Color.blue(accent));
-            mValView.setBackground(new com.loxy.common.LoxySquircleDrawable(bg, 12f * d));
-            mValView.setPadding(Math.round(10f * d), Math.round(3f * d), Math.round(10f * d), Math.round(3f * d));
-        }
         final CharSequence title = getTitle();
         if (!TextUtils.isEmpty(mSeekBarContentDescription)) {
             mSeekBar.setContentDescription(mSeekBarContentDescription);

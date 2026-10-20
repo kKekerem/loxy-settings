@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Loxy Tasarım Dili: MaterialSwitch -> LoxySwitch (iOS pill). Copied from SettingsLib.
+<!-- Loxy: SettingsLib's main switch bar with the stock MaterialSwitch. Only change: the switch
+  uses style="?attr/expressiveSwitchStyle" instead of the fixed SettingslibMainSwitchStyle, so
+  the switch variant picked in Loxy UI (ThemeOverlay.Loxy.SwitchPill) applies here as well.
 
   Copyright (C) 2024 The Android Open Source Project
 
@@ -65,10 +67,11 @@
                 android:visibility="gone" />
         </RelativeLayout>
 
-        <com.android.settings.loxy.ltd.LoxySwitch
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:theme="@style/Theme.Material3.DynamicColors.DayNight"
             android:id="@android:id/switch_widget"
-            style="@style/SettingslibMainSwitchStyle.Expressive" />
+            android:layout_gravity="center"
+            style="?attr/expressiveSwitchStyle" />
     </LinearLayout>
 
 </LinearLayout>

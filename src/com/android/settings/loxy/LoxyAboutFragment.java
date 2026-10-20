@@ -140,11 +140,7 @@ public class LoxyAboutFragment extends InstrumentedFragment {
                 Build.TYPE), weight());
         col.addView(row4);
 
-        // ---------------- release notes + full device info
-        col.addView(spacer(ctx, 10));
-        LinearLayout notes = card(ctx, getString(R.string.loxy_about_notes_title),
-                getString(R.string.loxy_about_notes_head), getString(R.string.loxy_about_notes_body));
-        col.addView(notes);
+        // ---------------- full device info
         col.addView(spacer(ctx, 10));
         TextView all = text(ctx, getString(R.string.loxy_about_all_info), 16, true, 0);
         all.setPadding(dp(ctx, 18), dp(ctx, 16), dp(ctx, 18), dp(ctx, 16));
