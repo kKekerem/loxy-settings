@@ -5,936 +5,453 @@
 package com.android.settings.loxy;
 
 import android.content.Context;
-import android.graphics.SurfaceTexture;
-import android.opengl.EGL14;
-import android.opengl.EGLConfig;
-import android.opengl.EGLContext;
-import android.opengl.EGLDisplay;
-import android.opengl.EGLSurface;
-import android.opengl.GLES20;
-import android.opengl.Matrix;
+import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.RuntimeShader;
 import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.MotionEvent;
-import android.view.TextureView;
 import android.view.VelocityTracker;
+import android.view.View;
 import android.view.ViewConfiguration;
 
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.FloatBuffer;
+import com.loxy.common.LoxySpringValue;
 
 /**
- * True 3D Interactive Loxy Crystal View for About Phone (Sistem Ozellikleri):
- * - Hardware-accelerated OpenGL ES 2.0 / 3.0 renderer on a TextureView.
- * - Real 3D polyhedral vertex geometry (24 triangular facets, 72 vertices) with CCW outward normals.
- * - Continuous ambient 3D rotation with iconic -24 deg Loxy tilt.
- * - Screen-space 3-axis interactive orbit rotation (pitch, yaw, and roll) free of gimbal lock.
- *   * Single-finger center drag: yaw and pitch rotation.
- *   * Single-finger edge / perimeter drag: roll rotation around view axis.
- *   * Two-finger gesture: twist for roll, pinch to scale/zoom.
- *   * Tap / click: boost impulse on ambient rotation.
- * - Volumetric two-pass glass shader:
- *   * Pass 1: Back facets with internal refraction & Beer-Lambert chromatic absorption.
- *   * Pass 2: Front facets with Fresnel reflection, chromatic dispersion (R/G/B indices), and diamond specular glints.
- *   * Pass 3: Specular facet wireframe boundaries for faceted brilliance.
+ * The Loxy crystal on the About page: a real 3D glass object, ray traced per pixel in an AGSL
+ * {@link RuntimeShader} (port of D:/Loxy-HQ/tools/crystal3d/crystal_proto.py).
+ *
+ * <ul>
+ *   <li>Geometry: a convex quartz-like polyhedron (hexagonal prism, long top point, short bottom
+ *       point) given as 18 half-spaces; every pixel shoots a perspective camera ray at it.</li>
+ *   <li>Glass: Fresnel reflection of a spectral studio environment on the entry facet, refraction
+ *       with dispersion (separate indices of refraction for R, G and B), one internal bounce on
+ *       total internal reflection, Beer-Lambert absorption tinted by the crystal colour, bright
+ *       facet edges, and a key light that lights every facet differently.</li>
+ *   <li>Motion: the crystal spins around its own long axis, precesses slowly so its caps turn
+ *       towards and away from the camera, and the user can turn it in 3D by dragging (yaw and
+ *       pitch, fling keeps spinning; pitch springs back). A tap gives a spring-damped spin boost.
+ *       Every animated quantity is either physics (constant angular velocity / friction) or a
+ *       {@link LoxySpringValue} (Madde 24); there are no duration-based animators.</li>
+ * </ul>
  */
-public class LoxyCrystalView extends TextureView implements TextureView.SurfaceTextureListener {
+public class LoxyCrystalView extends View {
     private static final String TAG = "LoxyCrystalView";
 
-    private static final float[] POSITIONS = {
-        0.000000f, 1.050000f, 0.000000f, 0.207846f, 0.420000f, 0.360000f,
-        0.415692f, 0.420000f, 0.000000f, 0.000000f, 1.050000f, 0.000000f,
-        -0.207846f, 0.420000f, 0.360000f, 0.207846f, 0.420000f, 0.360000f,
-        0.000000f, 1.050000f, 0.000000f, -0.415692f, 0.420000f, 0.000000f,
-        -0.207846f, 0.420000f, 0.360000f, 0.000000f, 1.050000f, 0.000000f,
-        -0.207846f, 0.420000f, -0.360000f, -0.415692f, 0.420000f, 0.000000f,
-        0.000000f, 1.050000f, 0.000000f, 0.207846f, 0.420000f, -0.360000f,
-        -0.207846f, 0.420000f, -0.360000f, 0.000000f, 1.050000f, 0.000000f,
-        0.415692f, 0.420000f, 0.000000f, 0.207846f, 0.420000f, -0.360000f,
-        0.415692f, 0.420000f, 0.000000f, 0.207846f, -0.420000f, 0.360000f,
-        0.415692f, -0.420000f, 0.000000f, 0.415692f, 0.420000f, 0.000000f,
-        0.207846f, 0.420000f, 0.360000f, 0.207846f, -0.420000f, 0.360000f,
-        0.207846f, 0.420000f, 0.360000f, -0.207846f, -0.420000f, 0.360000f,
-        0.207846f, -0.420000f, 0.360000f, 0.207846f, 0.420000f, 0.360000f,
-        -0.207846f, 0.420000f, 0.360000f, -0.207846f, -0.420000f, 0.360000f,
-        -0.207846f, 0.420000f, 0.360000f, -0.415692f, -0.420000f, 0.000000f,
-        -0.207846f, -0.420000f, 0.360000f, -0.207846f, 0.420000f, 0.360000f,
-        -0.415692f, 0.420000f, 0.000000f, -0.415692f, -0.420000f, 0.000000f,
-        -0.415692f, 0.420000f, 0.000000f, -0.207846f, -0.420000f, -0.360000f,
-        -0.415692f, -0.420000f, 0.000000f, -0.415692f, 0.420000f, 0.000000f,
-        -0.207846f, 0.420000f, -0.360000f, -0.207846f, -0.420000f, -0.360000f,
-        -0.207846f, 0.420000f, -0.360000f, 0.207846f, -0.420000f, -0.360000f,
-        -0.207846f, -0.420000f, -0.360000f, -0.207846f, 0.420000f, -0.360000f,
-        0.207846f, 0.420000f, -0.360000f, 0.207846f, -0.420000f, -0.360000f,
-        0.207846f, 0.420000f, -0.360000f, 0.415692f, -0.420000f, 0.000000f,
-        0.207846f, -0.420000f, -0.360000f, 0.207846f, 0.420000f, -0.360000f,
-        0.415692f, 0.420000f, 0.000000f, 0.415692f, -0.420000f, 0.000000f,
-        0.000000f, -0.720000f, 0.000000f, 0.415692f, -0.420000f, 0.000000f,
-        0.207846f, -0.420000f, 0.360000f, 0.000000f, -0.720000f, 0.000000f,
-        0.207846f, -0.420000f, 0.360000f, -0.207846f, -0.420000f, 0.360000f,
-        0.000000f, -0.720000f, 0.000000f, -0.207846f, -0.420000f, 0.360000f,
-        -0.415692f, -0.420000f, 0.000000f, 0.000000f, -0.720000f, 0.000000f,
-        -0.415692f, -0.420000f, 0.000000f, -0.207846f, -0.420000f, -0.360000f,
-        0.000000f, -0.720000f, 0.000000f, -0.207846f, -0.420000f, -0.360000f,
-        0.207846f, -0.420000f, -0.360000f, 0.000000f, -0.720000f, 0.000000f,
-        0.207846f, -0.420000f, -0.360000f, 0.415692f, -0.420000f, 0.000000f,
-    };
+    /** Lean of the logo (around the view axis). */
+    private static final float TILT = (float) Math.toRadians(-24);
+    /** Base spin around the long axis, rad/s. */
+    private static final float SPIN_SPEED = 0.62f;
+    /** Slow precession that tips the caps towards / away from the camera. */
+    private static final float PRECESS_AMP = 0.34f;
+    private static final float PRECESS_SPEED = 0.47f;
+    /** Full colour cycle, seconds. */
+    private static final float HUE_PERIOD = 40f;
+    private static final float CAM_DIST = 3.2f;
+    private static final float FOV = 0.33f; // tan(half field of view) over the shorter side
 
-    private static final float[] NORMALS = {
-        0.751921f, 0.496139f, 0.434121f, 0.751921f, 0.496139f, 0.434121f,
-        0.751921f, 0.496139f, 0.434121f, 0.000000f, 0.496139f, 0.868243f,
-        0.000000f, 0.496139f, 0.868243f, 0.000000f, 0.496139f, 0.868243f,
-        -0.751921f, 0.496139f, 0.434121f, -0.751921f, 0.496139f, 0.434121f,
-        -0.751921f, 0.496139f, 0.434121f, -0.751921f, 0.496139f, -0.434121f,
-        -0.751921f, 0.496139f, -0.434121f, -0.751921f, 0.496139f, -0.434121f,
-        0.000000f, 0.496139f, -0.868243f, 0.000000f, 0.496139f, -0.868243f,
-        0.000000f, 0.496139f, -0.868243f, 0.751921f, 0.496139f, -0.434121f,
-        0.751921f, 0.496139f, -0.434121f, 0.751921f, 0.496139f, -0.434121f,
-        0.866026f, 0.000000f, 0.500000f, 0.866026f, 0.000000f, 0.500000f,
-        0.866026f, 0.000000f, 0.500000f, 0.866026f, 0.000000f, 0.500000f,
-        0.866026f, 0.000000f, 0.500000f, 0.866026f, 0.000000f, 0.500000f,
-        0.000000f, 0.000000f, 1.000000f, 0.000000f, 0.000000f, 1.000000f,
-        0.000000f, 0.000000f, 1.000000f, 0.000000f, 0.000000f, 1.000000f,
-        0.000000f, 0.000000f, 1.000000f, 0.000000f, 0.000000f, 1.000000f,
-        -0.866026f, 0.000000f, 0.500000f, -0.866026f, 0.000000f, 0.500000f,
-        -0.866026f, 0.000000f, 0.500000f, -0.866026f, 0.000000f, 0.500000f,
-        -0.866026f, 0.000000f, 0.500000f, -0.866026f, 0.000000f, 0.500000f,
-        -0.866026f, -0.000000f, -0.500000f, -0.866026f, -0.000000f, -0.500000f,
-        -0.866026f, -0.000000f, -0.500000f, -0.866026f, 0.000000f, -0.500000f,
-        -0.866026f, 0.000000f, -0.500000f, -0.866026f, 0.000000f, -0.500000f,
-        0.000000f, 0.000000f, -1.000000f, 0.000000f, 0.000000f, -1.000000f,
-        0.000000f, 0.000000f, -1.000000f, 0.000000f, 0.000000f, -1.000000f,
-        0.000000f, 0.000000f, -1.000000f, 0.000000f, 0.000000f, -1.000000f,
-        0.866026f, 0.000000f, -0.500000f, 0.866026f, 0.000000f, -0.500000f,
-        0.866026f, 0.000000f, -0.500000f, 0.866026f, 0.000000f, -0.500000f,
-        0.866026f, 0.000000f, -0.500000f, 0.866026f, 0.000000f, -0.500000f,
-        0.554416f, -0.768221f, 0.320092f, 0.554416f, -0.768221f, 0.320092f,
-        0.554416f, -0.768221f, 0.320092f, 0.000000f, -0.768221f, 0.640184f,
-        0.000000f, -0.768221f, 0.640184f, 0.000000f, -0.768221f, 0.640184f,
-        -0.554416f, -0.768221f, 0.320092f, -0.554416f, -0.768221f, 0.320092f,
-        -0.554416f, -0.768221f, 0.320092f, -0.554416f, -0.768221f, -0.320092f,
-        -0.554416f, -0.768221f, -0.320092f, -0.554416f, -0.768221f, -0.320092f,
-        0.000000f, -0.768221f, -0.640184f, 0.000000f, -0.768221f, -0.640184f,
-        0.000000f, -0.768221f, -0.640184f, 0.554416f, -0.768221f, -0.320092f,
-        0.554416f, -0.768221f, -0.320092f, 0.554416f, -0.768221f, -0.320092f,
-    };
+    private static final float[] SPRING_PITCH = {70f, 0.62f};
+    private static final float[] SPRING_BOOST = {38f, 0.92f};
 
-    private static final float[] EDGES = {
-        0.000000f, 1.050000f, 0.000000f, 0.415692f, 0.420000f, 0.000000f,
-        0.000000f, 1.050000f, 0.000000f, 0.207846f, 0.420000f, 0.360000f,
-        0.000000f, 1.050000f, 0.000000f, -0.207846f, 0.420000f, 0.360000f,
-        0.000000f, 1.050000f, 0.000000f, -0.415692f, 0.420000f, 0.000000f,
-        0.000000f, 1.050000f, 0.000000f, -0.207846f, 0.420000f, -0.360000f,
-        0.000000f, 1.050000f, 0.000000f, 0.207846f, 0.420000f, -0.360000f,
-        0.415692f, 0.420000f, 0.000000f, 0.207846f, 0.420000f, 0.360000f,
-        0.415692f, 0.420000f, 0.000000f, 0.207846f, 0.420000f, -0.360000f,
-        0.415692f, 0.420000f, 0.000000f, 0.415692f, -0.420000f, 0.000000f,
-        0.415692f, 0.420000f, 0.000000f, 0.207846f, -0.420000f, 0.360000f,
-        0.207846f, 0.420000f, 0.360000f, -0.207846f, 0.420000f, 0.360000f,
-        0.207846f, 0.420000f, 0.360000f, 0.207846f, -0.420000f, 0.360000f,
-        0.207846f, 0.420000f, 0.360000f, -0.207846f, -0.420000f, 0.360000f,
-        -0.207846f, 0.420000f, 0.360000f, -0.415692f, 0.420000f, 0.000000f,
-        -0.207846f, 0.420000f, 0.360000f, -0.207846f, -0.420000f, 0.360000f,
-        -0.207846f, 0.420000f, 0.360000f, -0.415692f, -0.420000f, 0.000000f,
-        -0.415692f, 0.420000f, 0.000000f, -0.207846f, 0.420000f, -0.360000f,
-        -0.415692f, 0.420000f, 0.000000f, -0.415692f, -0.420000f, 0.000000f,
-        -0.415692f, 0.420000f, 0.000000f, -0.207846f, -0.420000f, -0.360000f,
-        -0.207846f, 0.420000f, -0.360000f, 0.207846f, 0.420000f, -0.360000f,
-        -0.207846f, 0.420000f, -0.360000f, -0.207846f, -0.420000f, -0.360000f,
-        -0.207846f, 0.420000f, -0.360000f, 0.207846f, -0.420000f, -0.360000f,
-        0.207846f, 0.420000f, -0.360000f, 0.415692f, -0.420000f, 0.000000f,
-        0.207846f, 0.420000f, -0.360000f, 0.207846f, -0.420000f, -0.360000f,
-        0.415692f, -0.420000f, 0.000000f, 0.207846f, -0.420000f, 0.360000f,
-        0.415692f, -0.420000f, 0.000000f, 0.207846f, -0.420000f, -0.360000f,
-        0.415692f, -0.420000f, 0.000000f, 0.000000f, -0.720000f, 0.000000f,
-        0.207846f, -0.420000f, 0.360000f, -0.207846f, -0.420000f, 0.360000f,
-        0.207846f, -0.420000f, 0.360000f, 0.000000f, -0.720000f, 0.000000f,
-        -0.207846f, -0.420000f, 0.360000f, -0.415692f, -0.420000f, 0.000000f,
-        -0.207846f, -0.420000f, 0.360000f, 0.000000f, -0.720000f, 0.000000f,
-        -0.415692f, -0.420000f, 0.000000f, -0.207846f, -0.420000f, -0.360000f,
-        -0.415692f, -0.420000f, 0.000000f, 0.000000f, -0.720000f, 0.000000f,
-        -0.207846f, -0.420000f, -0.360000f, 0.207846f, -0.420000f, -0.360000f,
-        -0.207846f, -0.420000f, -0.360000f, 0.000000f, -0.720000f, 0.000000f,
-        0.207846f, -0.420000f, -0.360000f, 0.000000f, -0.720000f, 0.000000f,
-    };
+    // Spectral studio lights: direction (world), hue offset from the brand hue, strength.
+    // The camera looks along +z, so the +z light sits behind the crystal (seen through it).
+    private static final float[][] LIGHT_DIR = {
+            {-0.6f, 0.7f, -0.4f}, {0.8f, 0.3f, -0.5f}, {0.1f, -0.8f, -0.6f}, {0.0f, 0.2f, 1.0f}};
+    private static final float[] LIGHT_HUE = {0f, 38f, -40f, 15f};
+    private static final float[] LIGHT_STRENGTH = {2.2f, 1.6f, 1.4f, 1.1f};
+    private static final String[] LIGHT_DIR_U = {"uL0", "uL1", "uL2", "uL3"};
+    private static final String[] LIGHT_COL_U = {"uK0", "uK1", "uK2", "uK3"};
+    private static final float BRAND_HUE = 195f;
 
-    private static final String VERTEX_SHADER =
-            "uniform mat4 uMVPMatrix;\n" +
-            "uniform mat4 uModelMatrix;\n" +
-            "uniform mat3 uNormalMatrix;\n" +
-            "attribute vec3 aPosition;\n" +
-            "attribute vec3 aNormal;\n" +
-            "varying vec3 vWorldPos;\n" +
-            "varying vec3 vNormal;\n" +
-            "varying vec3 vLocalPos;\n" +
-            "void main() {\n" +
-            "    vLocalPos = aPosition;\n" +
-            "    vWorldPos = vec3(uModelMatrix * vec4(aPosition, 1.0));\n" +
-            "    vNormal = normalize(uNormalMatrix * aNormal);\n" +
-            "    gl_Position = uMVPMatrix * vec4(aPosition, 1.0);\n" +
-            "}\n";
+    private static final String SHADER =
+            "uniform float2 uSize;\n"
+            + "uniform float3 uC0;\n"   // object -> world rotation, columns
+            + "uniform float3 uC1;\n"
+            + "uniform float3 uC2;\n"
+            + "uniform float3 uL0;\n"   // light directions (world, normalised)
+            + "uniform float3 uL1;\n"
+            + "uniform float3 uL2;\n"
+            + "uniform float3 uL3;\n"
+            + "uniform float3 uK0;\n"   // light colours (strength included)
+            + "uniform float3 uK1;\n"
+            + "uniform float3 uK2;\n"
+            + "uniform float3 uK3;\n"
+            + "uniform float3 uTint;\n" // crystal body colour
+            + "uniform float uBase;\n"  // environment base brightness (theme)
+            + "uniform float uCam;\n"
+            + "uniform float uFov;\n"
+            + "\n"
+            + "const float R_APO = 0.36;\n"
+            + "const float A_TOP = 0.63;\n"
+            + "const float INV_L_TOP = 1.378164;\n"
+            + "const float C_TOP = 0.520946;\n"
+            + "const float A_BOT = 0.30;\n"
+            + "const float INV_L_BOT = 2.133948;\n"
+            + "const float C_BOT = 0.553119;\n"
+            + "const float CENTER_Y = 0.165;\n"
+            + "\n"
+            + "float3 toWorld(float3 v) { return v.x * uC0 + v.y * uC1 + v.z * uC2; }\n"
+            + "float3 toObj(float3 w) { return float3(dot(w, uC0), dot(w, uC1), dot(w, uC2)); }\n"
+            + "\n"
+            + "float3 env(float3 d) {\n"
+            + "    float3 col = float3(uBase) + 0.10 * (d.y * 0.5 + 0.5);\n"
+            + "    col += exp(7.0 * (dot(d, uL0) - 1.0)) * uK0;\n"
+            + "    col += exp(6.0 * (dot(d, uL1) - 1.0)) * uK1;\n"
+            + "    col += exp(5.0 * (dot(d, uL2) - 1.0)) * uK2;\n"
+            + "    col += exp(3.0 * (dot(d, uL3) - 1.0)) * uK3;\n"
+            + "    return col;\n"
+            + "}\n"
+            + "\n"
+            // Plane j (0 side, 1 top cap, 2 bottom cap) of sector (cx, cz): normal + offset.
+            + "float4 plane(int j, float cx, float cz) {\n"
+            + "    if (j == 0) { return float4(cx, 0.0, cz, R_APO); }\n"
+            + "    if (j == 1) { return float4(float3(cx * A_TOP, R_APO, cz * A_TOP) * INV_L_TOP,"
+            + " C_TOP); }\n"
+            + "    return float4(float3(cx * A_BOT, -R_APO, cz * A_BOT) * INV_L_BOT, C_BOT);\n"
+            + "}\n"
+            + "\n"
+            // Leaving the convex body from inside: distance, exit normal, gap to the 2nd plane.
+            + "float exitT(float3 p, float3 d, out float3 nOut, out float gap) {\n"
+            + "    float t1 = 1e9; float t2 = 1e9; nOut = float3(0.0, 1.0, 0.0);\n"
+            + "    float cx = 1.0; float cz = 0.0;\n"
+            + "    for (int k = 0; k < 6; k++) {\n"
+            + "        for (int j = 0; j < 3; j++) {\n"
+            + "            float4 pl = plane(j, cx, cz);\n"
+            + "            float nd = dot(d, pl.xyz);\n"
+            + "            if (nd > 1e-5) {\n"
+            + "                float t = (pl.w - dot(p, pl.xyz)) / nd;\n"
+            + "                if (t < t1) { t2 = t1; t1 = t; nOut = pl.xyz; }\n"
+            + "                else if (t < t2) { t2 = t; }\n"
+            + "            }\n"
+            + "        }\n"
+            + "        float ncx = cx * 0.5 - cz * 0.8660254;\n"
+            + "        cz = cz * 0.5 + cx * 0.8660254;\n"
+            + "        cx = ncx;\n"
+            + "    }\n"
+            + "    gap = t2 - t1;\n"
+            + "    return max(t1, 0.0);\n"
+            + "}\n"
+            + "\n"
+            // One wavelength through the glass: returns (environment colour, path length).
+            + "float4 through(float3 p, float3 d, float3 n, float ior) {\n"
+            + "    float3 t1 = normalize(refract(d, n, 1.0 / ior));\n"
+            + "    float3 n2; float g;\n"
+            + "    float tx = exitT(p + t1 * 1e-4, t1, n2, g);\n"
+            + "    float3 q = p + t1 * tx;\n"
+            + "    float3 t2 = refract(t1, -n2, ior);\n"
+            + "    float path = tx;\n"
+            + "    if (dot(t2, t2) < 1e-6) {\n"           // total internal reflection
+            + "        float3 b = reflect(t1, n2);\n"
+            + "        float3 n3; float g3;\n"
+            + "        float tx2 = exitT(q + b * 1e-4, b, n3, g3);\n"
+            + "        t2 = refract(b, -n3, ior);\n"
+            + "        if (dot(t2, t2) < 1e-6) { t2 = reflect(b, n3); }\n"
+            + "        path += tx2;\n"
+            + "    }\n"
+            + "    return float4(env(toWorld(normalize(t2))), path);\n"
+            + "}\n"
+            + "\n"
+            + "half4 main(float2 fragCoord) {\n"
+            + "    float s = 0.5 * min(uSize.x, uSize.y);\n"
+            + "    float2 uv = (fragCoord - 0.5 * uSize) / s;\n"
+            + "    float3 camW = float3(0.0, 0.0, -uCam);\n"
+            + "    float3 dW = normalize(float3(uv.x * uFov, -uv.y * uFov, 1.0));\n"
+            // Quick reject: bounding sphere (radius 0.9 around the body centre).
+            + "    float bb = dot(camW, dW);\n"
+            + "    float cc = dot(camW, camW) - 0.81;\n"
+            + "    if (bb * bb - cc < -0.02) { return half4(0.0); }\n"
+            + "    float3 o = toObj(camW) + float3(0.0, CENTER_Y, 0.0);\n"
+            + "    float3 d = toObj(dW);\n"
+            // Convex slab test from outside.
+            + "    float tIn = -1e9; float tIn2 = -1e9; float tOut = 1e9;\n"
+            + "    float3 n = float3(0.0, 1.0, 0.0);\n"
+            + "    float cx = 1.0; float cz = 0.0;\n"
+            + "    for (int k = 0; k < 6; k++) {\n"
+            + "        for (int j = 0; j < 3; j++) {\n"
+            + "            float4 pl = plane(j, cx, cz);\n"
+            + "            float nd = dot(d, pl.xyz);\n"
+            + "            float dist = pl.w - dot(o, pl.xyz);\n"
+            + "            if (nd < -1e-6) {\n"
+            + "                float t = dist / nd;\n"
+            + "                if (t > tIn) { tIn2 = tIn; tIn = t; n = pl.xyz; }\n"
+            + "                else if (t > tIn2) { tIn2 = t; }\n"
+            + "            } else if (nd > 1e-6) {\n"
+            + "                tOut = min(tOut, dist / nd);\n"
+            + "            }\n"
+            + "        }\n"
+            + "        float ncx = cx * 0.5 - cz * 0.8660254;\n"
+            + "        cz = cz * 0.5 + cx * 0.8660254;\n"
+            + "        cx = ncx;\n"
+            + "    }\n"
+            // Analytic anti-aliasing of the silhouette: chord length in pixels.
+            + "    float px = uFov * uCam / s;\n"
+            + "    float cov = clamp(0.5 + (tOut - tIn) / (1.6 * px), 0.0, 1.0);\n"
+            + "    if (cov <= 0.0 || tOut < 0.0) { return half4(0.0); }\n"
+            + "    float3 p = o + d * tIn;\n"
+            + "    float cosi = clamp(-dot(d, n), 0.0, 1.0);\n"
+            + "    float fres = 0.05 + 0.95 * pow(1.0 - cosi, 5.0);\n"
+            + "    float3 refl = env(toWorld(reflect(d, n)));\n"
+            // Dispersion: one refracted path per colour channel.
+            + "    float4 cr = through(p, d, n, 1.50);\n"
+            + "    float4 cg = through(p, d, n, 1.53);\n"
+            + "    float4 cb = through(p, d, n, 1.57);\n"
+            + "    float3 trans = float3(cr.r * exp(-1.3 * cr.a * (1.0 - uTint.r)),\n"
+            + "                          cg.g * exp(-1.3 * cg.a * (1.0 - uTint.g)),\n"
+            + "                          cb.b * exp(-1.3 * cb.a * (1.0 - uTint.b)));\n"
+            // Inner (back) edges seen through the glass, along the green path.
+            + "    float3 tg = normalize(refract(d, n, 1.0 / 1.53));\n"
+            + "    float3 nb; float gapIn;\n"
+            + "    float unused = exitT(p + tg * 1e-4, tg, nb, gapIn);\n"
+            + "    float edge = exp(-(tIn - tIn2) / (1.1 * px));\n"
+            + "    float innerEdge = exp(-gapIn / (1.6 * px));\n"
+            // Lit facets: diffuse + sharp highlight from the key light.
+            + "    float3 nW = toWorld(n);\n"
+            + "    float lam = max(dot(nW, uL0), 0.0);\n"
+            + "    float3 h = normalize(uL0 - dW);\n"
+            + "    float spec = pow(max(dot(nW, h), 0.0), 90.0);\n"
+            + "    float3 col = fres * refl + (1.0 - fres) * trans;\n"
+            + "    col += (0.10 + 0.16 * lam) * uTint * (1.0 - fres);\n"
+            + "    col += spec * 1.3;\n"
+            + "    col += edge * (0.7 + 0.5 * uTint) + 0.25 * innerEdge * uTint;\n"
+            + "    col = col / (1.0 + col * 0.35);\n"
+            + "    col = clamp(col, 0.0, 1.0);\n"
+            + "    return half4(half3(col * cov), half(cov));\n"
+            + "}\n";
 
-    private static final String FRAGMENT_SHADER =
-            "precision mediump float;\n" +
-            "uniform vec3 uEyePos;\n" +
-            "uniform float uHue;\n" +
-            "uniform float uIsBack;\n" +
-            "varying vec3 vWorldPos;\n" +
-            "varying vec3 vNormal;\n" +
-            "varying vec3 vLocalPos;\n" +
-            "vec3 hsv2rgb(vec3 c) {\n" +
-            "    vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);\n" +
-            "    vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);\n" +
-            "    return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);\n" +
-            "}\n" +
-            "vec3 studioEnv(vec3 d, float hue) {\n" +
-            "    // Subtle luxury background gradient\n" +
-            "    vec3 col = mix(vec3(0.04, 0.06, 0.09), vec3(0.12, 0.16, 0.22), d.y * 0.5 + 0.5);\n" +
-            "    // Key Light (Top-Left-Front)\n" +
-            "    vec3 L1 = normalize(vec3(-0.6, 0.8, 0.7));\n" +
-            "    float lobe1 = exp(7.0 * (dot(d, L1) - 1.0));\n" +
-            "    vec3 col1 = hsv2rgb(vec3(mod(195.0 + hue, 360.0) / 360.0, 0.75, 1.0));\n" +
-            "    col += 2.2 * lobe1 * (0.35 + 0.65 * col1);\n" +
-            "    // Fill Light (Right-Front)\n" +
-            "    vec3 L2 = normalize(vec3(0.7, 0.2, 0.8));\n" +
-            "    float lobe2 = exp(6.0 * (dot(d, L2) - 1.0));\n" +
-            "    vec3 col2 = hsv2rgb(vec3(mod(195.0 + hue + 38.0, 360.0) / 360.0, 0.70, 1.0));\n" +
-            "    col += 1.6 * lobe2 * (0.35 + 0.65 * col2);\n" +
-            "    // Rim Light (Top-Right-Back)\n" +
-            "    vec3 L3 = normalize(vec3(0.5, 0.7, -0.6));\n" +
-            "    float lobe3 = exp(5.0 * (dot(d, L3) - 1.0));\n" +
-            "    vec3 col3 = hsv2rgb(vec3(mod(195.0 + hue - 40.0, 360.0) / 360.0, 0.65, 1.0));\n" +
-            "    col += 1.4 * lobe3 * (0.35 + 0.65 * col3);\n" +
-            "    // Bottom Bounce\n" +
-            "    vec3 L4 = normalize(vec3(-0.2, -0.7, 0.5));\n" +
-            "    float lobe4 = exp(4.0 * (dot(d, L4) - 1.0));\n" +
-            "    col += 1.2 * lobe4 * vec3(0.90, 0.96, 1.0);\n" +
-            "    return col;\n" +
-            "}\n" +
-            "void main() {\n" +
-            "    vec3 N = normalize(vNormal);\n" +
-            "    vec3 V = normalize(uEyePos - vWorldPos);\n" +
-            "    float baseHue = mod(195.0 + uHue, 360.0) / 360.0;\n" +
-            "    vec3 brandCol = hsv2rgb(vec3(baseHue, 0.72, 0.98));\n" +
-            "    vec3 deepCol  = hsv2rgb(vec3(mod(baseHue + 0.10, 1.0), 0.85, 0.45));\n" +
-            "    if (uIsBack > 0.5) {\n" +
-            "        // Inside the crystal looking at back facets: normal points inside\n" +
-            "        vec3 inN = -N;\n" +
-            "        vec3 inR = reflect(-V, inN);\n" +
-            "        vec3 envCol = studioEnv(inR, uHue);\n" +
-            "        float depth = clamp(length(vLocalPos) * 1.8, 0.3, 2.2);\n" +
-            "        vec3 beerAbsorption = exp(-depth * vec3(0.35, 0.20, 0.12));\n" +
-            "        vec3 internalCol = mix(deepCol, brandCol * envCol, 0.65) * beerAbsorption;\n" +
-            "        vec3 LBack = normalize(vec3(0.5, 0.7, -0.6));\n" +
-            "        vec3 H = normalize(LBack + V);\n" +
-            "        float spec = pow(max(dot(inN, H), 0.0), 24.0) * 0.75;\n" +
-            "        internalCol += vec3(1.0, 1.0, 1.0) * spec;\n" +
-            "        gl_FragColor = vec4(internalCol, 0.65);\n" +
-            "    } else {\n" +
-            "        float NdotV = clamp(dot(N, V), 0.0, 1.0);\n" +
-            "        float f0 = 0.08;\n" +
-            "        float fresnel = f0 + (1.0 - f0) * pow(1.0 - NdotV, 3.2);\n" +
-            "        vec3 R = reflect(-V, N);\n" +
-            "        vec3 reflCol = studioEnv(R, uHue);\n" +
-            "        // Chromatic dispersion through glass (different indices for R, G, B)\n" +
-            "        vec3 Tr = refract(-V, N, 1.0 / 1.50);\n" +
-            "        vec3 Tg = refract(-V, N, 1.0 / 1.53);\n" +
-            "        vec3 Tb = refract(-V, N, 1.0 / 1.57);\n" +
-            "        vec3 envR = studioEnv(Tr, uHue);\n" +
-            "        vec3 envG = studioEnv(Tg, uHue);\n" +
-            "        vec3 envB = studioEnv(Tb, uHue);\n" +
-            "        vec3 refractCol = vec3(envR.r, envG.g, envB.b) * (0.35 + 0.65 * brandCol);\n" +
-            "        // Blinn-Phong specular glints from front Key and Fill lights\n" +
-            "        vec3 L1 = normalize(vec3(-0.55, 0.75, 0.85));\n" +
-            "        vec3 L2 = normalize(vec3(0.75, 0.35, 0.70));\n" +
-            "        vec3 H1 = normalize(L1 + V);\n" +
-            "        vec3 H2 = normalize(L2 + V);\n" +
-            "        float spec1 = pow(max(dot(N, H1), 0.0), 64.0);\n" +
-            "        float spec2 = pow(max(dot(N, H2), 0.0), 32.0);\n" +
-            "        vec3 specGlint = vec3(1.0, 1.0, 1.0) * (spec1 * 1.4 + spec2 * 0.6);\n" +
-            "        vec3 finalCol = mix(refractCol, reflCol, fresnel) + specGlint;\n" +
-            "        float alpha = clamp(0.72 + fresnel * 0.28 + spec1 * 0.35, 0.0, 1.0);\n" +
-            "        gl_FragColor = vec4(finalCol, alpha);\n" +
-            "    }\n" +
-            "}\n";
+    private final Paint mPaint = new Paint();
+    private RuntimeShader mShader;
 
-    private static final String EDGE_VERTEX_SHADER =
-            "uniform mat4 uMVPMatrix;\n" +
-            "attribute vec3 aPosition;\n" +
-            "void main() {\n" +
-            "    gl_Position = uMVPMatrix * vec4(aPosition, 1.0);\n" +
-            "}\n";
-
-    private static final String EDGE_FRAGMENT_SHADER =
-            "precision mediump float;\n" +
-            "uniform vec4 uColor;\n" +
-            "void main() {\n" +
-            "    gl_FragColor = uColor;\n" +
-            "}\n";
-
-    private RenderThread mRenderThread;
     private final int mTouchSlop;
     private VelocityTracker mVelocity;
-    private float mDownX;
-    private float mDownY;
-    private float mLastX;
-    private float mLastY;
+    private float mDownX, mDownY, mLastX, mLastY;
     private boolean mDragging;
-    private boolean mIsTwoFinger = false;
-    private float mLastAngle = 0f;
-    private float mLastSpan = 0f;
+
+    // Orientation state.
+    private float mSpin;          // around the crystal's long axis
+    private float mYaw;           // user, around the world vertical
+    private float mYawVelocity;   // fling, rad/s (friction)
+    private float mPitch;         // user, around the world horizontal (springs back)
+    private float mTime;
+    private long mLastFrame;
+    private final LoxySpringValue mPitchSpring;
+    private final LoxySpringValue mBoost;
+
+    private final float[] mM = new float[9];   // row-major object -> world
+    private final float[] mTmp = new float[9];
+    private final float[] mR = new float[9];
+    private final float[] mHue = new float[3];
 
     public LoxyCrystalView(Context context) {
         this(context, null);
     }
 
     public LoxyCrystalView(Context context, AttributeSet attrs) {
-        this(context, attrs, 0);
-    }
-
-    public LoxyCrystalView(Context context, AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
+        super(context, attrs);
         mTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
-        setOpaque(false);
-        setSurfaceTextureListener(this);
+        mPitchSpring = new LoxySpringValue(0f, SPRING_PITCH, (v, vel, done) -> {
+            if (!mDragging) mPitch = v;
+        });
+        mBoost = new LoxySpringValue(0f, SPRING_BOOST, (v, vel, done) -> { });
+        try {
+            mShader = new RuntimeShader(SHADER);
+        } catch (RuntimeException e) {
+            mShader = null;
+            Log.e(TAG, "crystal shader failed to compile", e);
+        }
+        setClickable(true);
     }
 
-    /** A tap triggers a rapid spin boost that returns smoothly to base speed. */
+    /** A tap: spring-damped burst of spin that settles back to the base speed. */
     public void boost() {
-        if (mRenderThread != null) {
-            mRenderThread.boost();
-        }
+        mBoost.snapTo(Math.min(14f, mBoost.value() + 7f));
+        mBoost.animateTo(0f);
     }
 
     @Override
-    public void onSurfaceTextureAvailable(SurfaceTexture surface, int width, int height) {
-        if (mRenderThread != null) {
-            mRenderThread.terminate();
-        }
-        mRenderThread = new RenderThread(surface, width, height);
-        mRenderThread.start();
+    protected void onDraw(Canvas canvas) {
+        super.onDraw(canvas);
+        if (mShader == null || getWidth() == 0 || getHeight() == 0) return;
+        long now = SystemClock.uptimeMillis();
+        float dt = mLastFrame == 0 ? 0f : Math.min(0.05f, (now - mLastFrame) / 1000f);
+        mLastFrame = now;
+        step(dt);
+        updateUniforms();
+        mPaint.setShader(mShader);
+        canvas.drawRect(0, 0, getWidth(), getHeight(), mPaint);
+        if (isShown()) postInvalidateOnAnimation();
     }
 
     @Override
-    public void onSurfaceTextureSizeChanged(SurfaceTexture surface, int width, int height) {
-        if (mRenderThread != null) {
-            mRenderThread.setSize(width, height);
-        }
-    }
-
-    @Override
-    public boolean onSurfaceTextureDestroyed(SurfaceTexture surface) {
-        if (mRenderThread != null) {
-            mRenderThread.terminate();
-            mRenderThread = null;
-        }
-        return true;
-    }
-
-    @Override
-    public void onSurfaceTextureUpdated(SurfaceTexture surface) {}
-
-    @Override
-    public void onVisibilityAggregated(boolean isVisible) {
-        super.onVisibilityAggregated(isVisible);
-        if (mRenderThread != null) {
-            mRenderThread.setPaused(!isVisible);
-        }
+    protected void onVisibilityChanged(View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        mLastFrame = 0;
+        if (visibility == VISIBLE) invalidate();
     }
 
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        if (mRenderThread != null) {
-            mRenderThread.setPaused(false);
+        mLastFrame = 0;
+        invalidate();
+    }
+
+    private void step(float dt) {
+        mTime += dt;
+        mSpin += (SPIN_SPEED + mBoost.value()) * dt;
+        if (!mDragging) {
+            mYaw += mYawVelocity * dt;
+            mYawVelocity *= (float) Math.exp(-1.6f * dt); // rotational friction
         }
     }
 
-    @Override
-    protected void onDetachedFromWindow() {
-        if (mRenderThread != null) {
-            mRenderThread.setPaused(true);
+    private void updateUniforms() {
+        // object -> world: Rx(pitch + precession) * Ry(yaw) * Rz(tilt) * Ry(spin)
+        float precess = PRECESS_AMP * (float) Math.sin(mTime * PRECESS_SPEED);
+        float roll = 0.10f * (float) Math.sin(mTime * PRECESS_SPEED * 0.61f + 1.3f);
+        rotY(mM, mSpin);
+        rotZ(mR, TILT + roll);
+        mul(mR, mM, mTmp);
+        rotY(mR, mYaw);
+        mul(mR, mTmp, mM);
+        rotX(mR, mPitch + precess);
+        mul(mR, mM, mTmp);
+        System.arraycopy(mTmp, 0, mM, 0, 9);
+
+        RuntimeShader s = mShader;
+        s.setFloatUniform("uSize", getWidth(), getHeight());
+        s.setFloatUniform("uC0", mM[0], mM[3], mM[6]);
+        s.setFloatUniform("uC1", mM[1], mM[4], mM[7]);
+        s.setFloatUniform("uC2", mM[2], mM[5], mM[8]);
+
+        float hue = (mTime / HUE_PERIOD) * 360f;
+        boolean night = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        for (int i = 0; i < 4; i++) {
+            float[] l = LIGHT_DIR[i];
+            float len = (float) Math.sqrt(l[0] * l[0] + l[1] * l[1] + l[2] * l[2]);
+            s.setFloatUniform(LIGHT_DIR_U[i], l[0] / len, l[1] / len, l[2] / len);
+            hsv(BRAND_HUE + hue + LIGHT_HUE[i], mHue);
+            float k = LIGHT_STRENGTH[i];
+            s.setFloatUniform(LIGHT_COL_U[i], k * (0.30f + 0.70f * mHue[0]),
+                    k * (0.30f + 0.70f * mHue[1]), k * (0.30f + 0.70f * mHue[2]));
         }
-        super.onDetachedFromWindow();
+        hsv(BRAND_HUE + hue, mHue);
+        s.setFloatUniform("uTint", 0.35f + 0.65f * mHue[0], 0.35f + 0.65f * mHue[1],
+                0.35f + 0.65f * mHue[2]);
+        // On a light page the studio is brighter so the glass does not read as a dark stone.
+        s.setFloatUniform("uBase", night ? 0.06f : 0.20f);
+        s.setFloatUniform("uCam", CAM_DIST);
+        s.setFloatUniform("uFov", FOV);
     }
 
+    // ---------------------------------------------------------------- touch
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         if (mVelocity == null) mVelocity = VelocityTracker.obtain();
         mVelocity.addMovement(e);
-
-        int pointerCount = e.getPointerCount();
-        int actionMasked = e.getActionMasked();
-
-        if (actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
-            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
-        } else if (actionMasked == MotionEvent.ACTION_POINTER_UP) {
-            mIsTwoFinger = false;
-        }
-
-        if (pointerCount >= 2 && actionMasked != MotionEvent.ACTION_POINTER_UP) {
-            // Multi-touch: two-finger twist (Roll) and pinch (Zoom)
-            float p0x = e.getX(0), p0y = e.getY(0);
-            float p1x = e.getX(1), p1y = e.getY(1);
-            float curAngle = (float) Math.toDegrees(Math.atan2(p1y - p0y, p1x - p0x));
-            float curSpan = (float) Math.hypot(p1x - p0x, p1y - p0y);
-            float midX = (p0x + p1x) * 0.5f;
-            float midY = (p0y + p1y) * 0.5f;
-
-            if (!mIsTwoFinger) {
-                mIsTwoFinger = true;
-                mLastAngle = curAngle;
-                mLastSpan = curSpan;
-                mLastX = midX;
-                mLastY = midY;
-                if (mRenderThread != null) mRenderThread.stopInertia();
-            } else {
-                float dAngle = curAngle - mLastAngle;
-                if (dAngle > 180f) dAngle -= 360f;
-                if (dAngle < -180f) dAngle += 360f;
-
-                float dMidX = midX - mLastX;
-                float dMidY = midY - mLastY;
-                float ratio = mLastSpan > 10f ? curSpan / mLastSpan : 1.0f;
-
-                if (mRenderThread != null) {
-                    mRenderThread.addOrbit(dMidX * 0.55f, dMidY * 0.45f, dAngle * 1.1f);
-                    mRenderThread.adjustScale(ratio);
-                }
-                mLastAngle = curAngle;
-                mLastSpan = curSpan;
-                mLastX = midX;
-                mLastY = midY;
-            }
-            mDragging = true;
-            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
-            return true;
-        }
-
-        // Single-touch handling
-        switch (actionMasked) {
+        float k = 3.2f / Math.max(1f, Math.min(getWidth(), getHeight())); // rad per px
+        switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                if (getParent() != null) {
-                    getParent().requestDisallowInterceptTouchEvent(true);
-                }
-                mDownX = e.getX();
-                mDownY = e.getY();
-                mLastX = mDownX;
-                mLastY = mDownY;
+                mDownX = mLastX = e.getX();
+                mDownY = mLastY = e.getY();
                 mDragging = false;
-                mIsTwoFinger = false;
-                if (mRenderThread != null) {
-                    mRenderThread.stopInertia();
-                }
-                break;
-
-            case MotionEvent.ACTION_MOVE:
-                if (mIsTwoFinger) {
-                    mIsTwoFinger = false;
-                    mLastX = e.getX();
-                    mLastY = e.getY();
-                    break;
-                }
-                float dx = e.getX() - mLastX;
-                float dy = e.getY() - mLastY;
-
+                mYawVelocity = 0f;
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
+                return true;
+            case MotionEvent.ACTION_MOVE: {
                 if (!mDragging && (Math.abs(e.getX() - mDownX) > mTouchSlop
                         || Math.abs(e.getY() - mDownY) > mTouchSlop)) {
                     mDragging = true;
-                    if (getParent() != null) {
-                        getParent().requestDisallowInterceptTouchEvent(true);
-                    }
+                    mPitchSpring.stop();
                 }
-
-                if (mDragging && mRenderThread != null) {
-                    float cx = getWidth() * 0.5f;
-                    float cy = getHeight() * 0.5f;
-                    float vx = e.getX() - cx;
-                    float vy = e.getY() - cy;
-                    float radius = Math.min(cx, cy);
-                    float distFromCenter = radius > 0 ? (float) Math.hypot(vx, vy) / radius : 0f;
-
-                    if (distFromCenter > 0.55f) {
-                        // Outer rim drag: spin Roll (Z) and Pitch/Yaw
-                        double aCurr = Math.atan2(vy, vx);
-                        double aLast = Math.atan2(mLastY - cy, mLastX - cx);
-                        double dTheta = Math.toDegrees(aCurr - aLast);
-                        if (dTheta > 180.0) dTheta -= 360.0;
-                        if (dTheta < -180.0) dTheta += 360.0;
-                        float dRoll = (float) dTheta * 1.2f;
-                        mRenderThread.addOrbit(dx * 0.35f, dy * 0.30f, dRoll);
-                    } else {
-                        // Center drag: full 3D Pitch (X) and Yaw (Y) in screen space
-                        mRenderThread.addOrbit(dx * 0.55f, dy * 0.45f, 0f);
-                    }
+                if (mDragging) {
+                    mYaw += (e.getX() - mLastX) * k;
+                    mPitch = clamp(mPitch + (e.getY() - mLastY) * k, -1.25f, 1.25f);
                 }
                 mLastX = e.getX();
                 mLastY = e.getY();
-                break;
-
+                return true;
+            }
             case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
-                if (getParent() != null) {
-                    getParent().requestDisallowInterceptTouchEvent(false);
-                }
-                if (mDragging && mRenderThread != null && !mIsTwoFinger) {
+            case MotionEvent.ACTION_CANCEL: {
+                if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
+                if (mDragging) {
                     mVelocity.computeCurrentVelocity(1000);
-                    float cx = getWidth() * 0.5f;
-                    float cy = getHeight() * 0.5f;
-                    float vx = mLastX - cx;
-                    float vy = mLastY - cy;
-                    float radius = Math.min(cx, cy);
-                    float dist = radius > 0 ? (float) Math.hypot(vx, vy) / radius : 0f;
-                    float vRoll = 0f;
-                    if (dist > 0.55f) {
-                        // Tangential velocity provides Roll inertia
-                        float crossVal = (vx * mVelocity.getYVelocity() - vy * mVelocity.getXVelocity()) / (radius * radius + 1f);
-                        vRoll = crossVal * 12.0f;
-                    }
-                    mRenderThread.setOrbitVelocity(
-                            mVelocity.getXVelocity() * 0.08f,
-                            mVelocity.getYVelocity() * 0.06f,
-                            vRoll);
-                } else if (actionMasked == MotionEvent.ACTION_UP && !mDragging) {
-                    if (!performClick()) {
-                        boost();
-                    }
+                    mYawVelocity = clamp(mVelocity.getXVelocity() * k, -12f, 12f);
+                    float vPitch = clamp(mVelocity.getYVelocity() * k, -8f, 8f);
+                    mDragging = false;
+                    // The tip springs back upright, carrying the fling's velocity.
+                    mPitchSpring.snapTo(mPitch);
+                    mPitchSpring.kick(vPitch);
+                    mPitchSpring.animateTo(0f);
+                } else if (e.getActionMasked() == MotionEvent.ACTION_UP) {
+                    performClick();
                 }
-                mDragging = false;
-                mIsTwoFinger = false;
-                if (mVelocity != null) {
-                    mVelocity.recycle();
-                    mVelocity = null;
-                }
-                break;
+                mVelocity.recycle();
+                mVelocity = null;
+                return true;
+            }
+            default:
+                return true;
         }
-        return true;
     }
 
     @Override
     public boolean performClick() {
-        return super.performClick();
+        if (!super.performClick()) boost();
+        return true;
     }
 
-    private static class RenderThread extends Thread {
-        private final SurfaceTexture mSurfaceTexture;
-        private int mWidth;
-        private int mHeight;
-        private volatile boolean mRunning = true;
-        private volatile boolean mPaused = false;
+    // ---------------------------------------------------------------- maths
+    private static float clamp(float v, float lo, float hi) {
+        return Math.max(lo, Math.min(hi, v));
+    }
 
-        private final float[] mOrbitMatrix = new float[16];
-        private float mOrbitPitchVelocity = 0f; // angular velocity around screen X
-        private float mOrbitYawVelocity = 0f;   // angular velocity around screen Y
-        private float mOrbitRollVelocity = 0f;  // angular velocity around screen Z
-        private float mScale = 1.0f;
-        private float mSpinAngle = 0f;
-        private float mBoostSpeed = 0f;
-        private float mHue = 0f;
-        private float mTime = 0f;
+    private static void rotX(float[] m, float a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        set(m, 1, 0, 0, 0, c, -s, 0, s, c);
+    }
 
-        private EGLDisplay mEglDisplay;
-        private EGLConfig mEglConfig;
-        private EGLContext mEglContext;
-        private EGLSurface mEglSurface;
+    private static void rotY(float[] m, float a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        set(m, c, 0, s, 0, 1, 0, -s, 0, c);
+    }
 
-        private int mProgram;
-        private int mEdgeProgram;
-        private int muMVPMatrixHandle;
-        private int muModelMatrixHandle;
-        private int muNormalMatrixHandle;
-        private int muEyePosHandle;
-        private int muHueHandle;
-        private int muIsBackHandle;
-        private int maPositionHandle;
-        private int maNormalHandle;
+    private static void rotZ(float[] m, float a) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        set(m, c, -s, 0, s, c, 0, 0, 0, 1);
+    }
 
-        private int mEdgeMVPHandle;
-        private int mEdgeColorHandle;
-        private int mEdgePosHandle;
+    private static void set(float[] m, float a, float b, float c, float d, float e, float f,
+            float g, float h, float i) {
+        m[0] = a; m[1] = b; m[2] = c;
+        m[3] = d; m[4] = e; m[5] = f;
+        m[6] = g; m[7] = h; m[8] = i;
+    }
 
-        private FloatBuffer mVertexBuffer;
-        private FloatBuffer mNormalBuffer;
-        private FloatBuffer mEdgeBuffer;
-
-        private final float[] mMVPMatrix = new float[16];
-        private final float[] mProjMatrix = new float[16];
-        private final float[] mViewMatrix = new float[16];
-        private final float[] mModelMatrix = new float[16];
-        private final float[] mViewProjMatrix = new float[16];
-        private final float[] mNormalMatrix = new float[9];
-        private final float[] mTempMatrix = new float[16];
-        private final float[] mDeltaMatrix = new float[16];
-
-        RenderThread(SurfaceTexture surfaceTexture, int width, int height) {
-            mSurfaceTexture = surfaceTexture;
-            mWidth = Math.max(1, width);
-            mHeight = Math.max(1, height);
-            Matrix.setIdentityM(mOrbitMatrix, 0);
-        }
-
-        synchronized void setSize(int width, int height) {
-            mWidth = Math.max(1, width);
-            mHeight = Math.max(1, height);
-        }
-
-        synchronized void setPaused(boolean paused) {
-            mPaused = paused;
-            notifyAll();
-        }
-
-        void terminate() {
-            mRunning = false;
-            synchronized (this) {
-                notifyAll();
-            }
-            interrupt();
-            try {
-                join(1000);
-            } catch (InterruptedException ignored) {}
-        }
-
-        synchronized void boost() {
-            mBoostSpeed += 450f;
-            mOrbitYawVelocity += 60f;
-        }
-
-        synchronized void stopInertia() {
-            mOrbitPitchVelocity = 0f;
-            mOrbitYawVelocity = 0f;
-            mOrbitRollVelocity = 0f;
-        }
-
-        /**
-         * Incremental screen-space rotation:
-         * Delta is multiplied on the left of mOrbitMatrix to prevent gimbal lock.
-         */
-        synchronized void addOrbit(float dyaw, float dpitch, float droll) {
-            Matrix.setIdentityM(mDeltaMatrix, 0);
-            if (droll != 0f) Matrix.rotateM(mDeltaMatrix, 0, droll, 0f, 0f, 1f);
-            if (dpitch != 0f) Matrix.rotateM(mDeltaMatrix, 0, dpitch, 1f, 0f, 0f);
-            if (dyaw != 0f) Matrix.rotateM(mDeltaMatrix, 0, dyaw, 0f, 1f, 0f);
-            Matrix.multiplyMM(mTempMatrix, 0, mDeltaMatrix, 0, mOrbitMatrix, 0);
-            System.arraycopy(mTempMatrix, 0, mOrbitMatrix, 0, 16);
-        }
-
-        synchronized void setOrbitVelocity(float vYaw, float vPitch, float vRoll) {
-            mOrbitYawVelocity = vYaw;
-            mOrbitPitchVelocity = vPitch;
-            mOrbitRollVelocity = vRoll;
-        }
-
-        synchronized void adjustScale(float ratio) {
-            mScale = Math.max(0.65f, Math.min(1.85f, mScale * ratio));
-        }
-
-        @Override
-        public void run() {
-            if (!initGL()) {
-                Log.e(TAG, "Failed to initialize EGL/GL");
-                return;
-            }
-            try {
-                initBuffers();
-                initShaders();
-
-                long lastTime = SystemClock.elapsedRealtimeNanos();
-
-                while (mRunning) {
-                    synchronized (this) {
-                        while (mPaused && mRunning) {
-                            try {
-                                wait();
-                            } catch (InterruptedException e) {
-                                return;
-                            }
-                            lastTime = SystemClock.elapsedRealtimeNanos();
-                        }
-                    }
-                    if (!mRunning) break;
-
-                    long now = SystemClock.elapsedRealtimeNanos();
-                    float dt = Math.min(0.06f, (now - lastTime) * 1e-9f);
-                    lastTime = now;
-
-                    update(dt);
-                    draw();
-
-                    if (!EGL14.eglSwapBuffers(mEglDisplay, mEglSurface)) {
-                        break;
-                    }
-
-                    long elapsed = (SystemClock.elapsedRealtimeNanos() - now) / 1000000L;
-                    long sleepMs = Math.max(1L, 16L - elapsed);
-                    try {
-                        Thread.sleep(sleepMs);
-                    } catch (InterruptedException ignored) {
-                        break;
-                    }
-                }
-            } finally {
-                releaseGL();
+    /** out = a * b (row-major 3x3). */
+    private static void mul(float[] a, float[] b, float[] out) {
+        for (int r = 0; r < 3; r++) {
+            for (int col = 0; col < 3; col++) {
+                out[r * 3 + col] = a[r * 3] * b[col] + a[r * 3 + 1] * b[3 + col]
+                        + a[r * 3 + 2] * b[6 + col];
             }
         }
+    }
 
-        private synchronized void update(float dt) {
-            mTime += dt;
-            // Continuous spin around crystal long axis
-            mSpinAngle = (mSpinAngle + (32f + mBoostSpeed) * dt) % 360f;
-            mBoostSpeed *= Math.max(0f, 1f - 2.8f * dt);
-
-            // Screen-space orbit momentum decay
-            if (Math.abs(mOrbitPitchVelocity) > 0.01f || Math.abs(mOrbitYawVelocity) > 0.01f
-                    || Math.abs(mOrbitRollVelocity) > 0.01f) {
-                addOrbit(mOrbitYawVelocity * dt, mOrbitPitchVelocity * dt, mOrbitRollVelocity * dt);
-                float decay = Math.max(0f, 1f - 2.6f * dt);
-                mOrbitPitchVelocity *= decay;
-                mOrbitYawVelocity *= decay;
-                mOrbitRollVelocity *= decay;
-            }
-
-            // Dynamic 40s spectral hue revolution
-            mHue = (mHue + (360f / 40f) * dt) % 360f;
-        }
-
-        private void draw() {
-            GLES20.glViewport(0, 0, mWidth, mHeight);
-            GLES20.glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
-            GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT | GLES20.GL_DEPTH_BUFFER_BIT);
-
-            GLES20.glEnable(GLES20.GL_DEPTH_TEST);
-            GLES20.glDepthFunc(GLES20.GL_LEQUAL);
-            GLES20.glEnable(GLES20.GL_BLEND);
-            GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
-            GLES20.glEnable(GLES20.GL_CULL_FACE);
-
-            float aspect = (float) mWidth / (float) mHeight;
-            Matrix.perspectiveM(mProjMatrix, 0, 36f, aspect, 0.5f, 20f);
-
-            // Camera looking at crystal from eye (0, 0, 3.4)
-            Matrix.setLookAtM(mViewMatrix, 0, 0f, 0f, 3.4f, 0f, 0f, 0f, 0f, 1f, 0f);
-            Matrix.multiplyMM(mViewProjMatrix, 0, mProjMatrix, 0, mViewMatrix, 0);
-
-            // Model Transform
-            Matrix.setIdentityM(mModelMatrix, 0);
-
-            // Floating levitation
-            float floatY = (float) Math.sin(mTime * 1.6f) * 0.035f;
-            Matrix.translateM(mModelMatrix, 0, 0f, floatY, 0f);
-
-            // Scale (pinch zoom)
-            Matrix.scaleM(mModelMatrix, 0, mScale, mScale, mScale);
-
-            // View-space user orbit rotation (gimbal-lock free)
-            Matrix.multiplyMM(mModelMatrix, 0, mModelMatrix, 0, mOrbitMatrix, 0);
-
-            // Iconic Loxy tilt (-24 deg lean around Z)
-            Matrix.rotateM(mModelMatrix, 0, -24f, 0f, 0f, 1f);
-
-            // Continuous ambient spin around crystal long axis
-            Matrix.rotateM(mModelMatrix, 0, mSpinAngle, 0f, 1f, 0f);
-
-            Matrix.multiplyMM(mMVPMatrix, 0, mViewProjMatrix, 0, mModelMatrix, 0);
-
-            // Normal matrix (upper-left 3x3 of orthogonal model matrix)
-            mNormalMatrix[0] = mModelMatrix[0];
-            mNormalMatrix[1] = mModelMatrix[1];
-            mNormalMatrix[2] = mModelMatrix[2];
-            mNormalMatrix[3] = mModelMatrix[4];
-            mNormalMatrix[4] = mModelMatrix[5];
-            mNormalMatrix[5] = mModelMatrix[6];
-            mNormalMatrix[6] = mModelMatrix[8];
-            mNormalMatrix[7] = mModelMatrix[9];
-            mNormalMatrix[8] = mModelMatrix[10];
-
-            // Setup crystal program
-            GLES20.glUseProgram(mProgram);
-            GLES20.glUniformMatrix4fv(muMVPMatrixHandle, 1, false, mMVPMatrix, 0);
-            GLES20.glUniformMatrix4fv(muModelMatrixHandle, 1, false, mModelMatrix, 0);
-            GLES20.glUniformMatrix3fv(muNormalMatrixHandle, 1, false, mNormalMatrix, 0);
-            GLES20.glUniform3f(muEyePosHandle, 0f, 0f, 3.4f);
-            GLES20.glUniform1f(muHueHandle, mHue);
-
-            mVertexBuffer.position(0);
-            GLES20.glEnableVertexAttribArray(maPositionHandle);
-            GLES20.glVertexAttribPointer(maPositionHandle, 3, GLES20.GL_FLOAT, false, 0, mVertexBuffer);
-
-            mNormalBuffer.position(0);
-            GLES20.glEnableVertexAttribArray(maNormalHandle);
-            GLES20.glVertexAttribPointer(maNormalHandle, 3, GLES20.GL_FLOAT, false, 0, mNormalBuffer);
-
-            // PASS 1: BACK FACETS (Internal glass transmission & Beer-Lambert absorption)
-            GLES20.glCullFace(GLES20.GL_FRONT);
-            GLES20.glDepthMask(false);
-            GLES20.glUniform1f(muIsBackHandle, 1.0f);
-            GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, POSITIONS.length / 3);
-
-            // PASS 2: FRONT FACETS (Glass surface refraction, chromatic dispersion & Fresnel specular)
-            GLES20.glCullFace(GLES20.GL_BACK);
-            GLES20.glDepthMask(true);
-            GLES20.glEnable(GLES20.GL_POLYGON_OFFSET_FILL);
-            GLES20.glPolygonOffset(1.0f, 1.0f);
-            GLES20.glUniform1f(muIsBackHandle, 0.0f);
-            GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, POSITIONS.length / 3);
-            GLES20.glDisable(GLES20.GL_POLYGON_OFFSET_FILL);
-
-            GLES20.glDisableVertexAttribArray(maPositionHandle);
-            GLES20.glDisableVertexAttribArray(maNormalHandle);
-
-            // PASS 3: FACET WIREFRAME EDGES (Glinting facet boundaries)
-            GLES20.glDisable(GLES20.GL_CULL_FACE);
-            GLES20.glDepthMask(false);
-            GLES20.glUseProgram(mEdgeProgram);
-            GLES20.glUniformMatrix4fv(mEdgeMVPHandle, 1, false, mMVPMatrix, 0);
-            GLES20.glUniform4f(mEdgeColorHandle, 0.92f, 0.97f, 1.0f, 0.85f);
-            GLES20.glLineWidth(2.4f);
-
-            mEdgeBuffer.position(0);
-            GLES20.glEnableVertexAttribArray(mEdgePosHandle);
-            GLES20.glVertexAttribPointer(mEdgePosHandle, 3, GLES20.GL_FLOAT, false, 0, mEdgeBuffer);
-
-            GLES20.glDrawArrays(GLES20.GL_LINES, 0, EDGES.length / 3);
-
-            GLES20.glDisableVertexAttribArray(mEdgePosHandle);
-            GLES20.glDepthMask(true);
-        }
-
-        private void initBuffers() {
-            ByteBuffer pb = ByteBuffer.allocateDirect(POSITIONS.length * 4);
-            pb.order(ByteOrder.nativeOrder());
-            mVertexBuffer = pb.asFloatBuffer();
-            mVertexBuffer.put(POSITIONS);
-            mVertexBuffer.position(0);
-
-            ByteBuffer nb = ByteBuffer.allocateDirect(NORMALS.length * 4);
-            nb.order(ByteOrder.nativeOrder());
-            mNormalBuffer = nb.asFloatBuffer();
-            mNormalBuffer.put(NORMALS);
-            mNormalBuffer.position(0);
-
-            ByteBuffer eb = ByteBuffer.allocateDirect(EDGES.length * 4);
-            eb.order(ByteOrder.nativeOrder());
-            mEdgeBuffer = eb.asFloatBuffer();
-            mEdgeBuffer.put(EDGES);
-            mEdgeBuffer.position(0);
-        }
-
-        private void initShaders() {
-            mProgram = createProgram(VERTEX_SHADER, FRAGMENT_SHADER);
-            muMVPMatrixHandle = GLES20.glGetUniformLocation(mProgram, "uMVPMatrix");
-            muModelMatrixHandle = GLES20.glGetUniformLocation(mProgram, "uModelMatrix");
-            muNormalMatrixHandle = GLES20.glGetUniformLocation(mProgram, "uNormalMatrix");
-            muEyePosHandle = GLES20.glGetUniformLocation(mProgram, "uEyePos");
-            muHueHandle = GLES20.glGetUniformLocation(mProgram, "uHue");
-            muIsBackHandle = GLES20.glGetUniformLocation(mProgram, "uIsBack");
-            maPositionHandle = GLES20.glGetAttribLocation(mProgram, "aPosition");
-            maNormalHandle = GLES20.glGetAttribLocation(mProgram, "aNormal");
-
-            mEdgeProgram = createProgram(EDGE_VERTEX_SHADER, EDGE_FRAGMENT_SHADER);
-            mEdgeMVPHandle = GLES20.glGetUniformLocation(mEdgeProgram, "uMVPMatrix");
-            mEdgeColorHandle = GLES20.glGetUniformLocation(mEdgeProgram, "uColor");
-            mEdgePosHandle = GLES20.glGetAttribLocation(mEdgeProgram, "aPosition");
-        }
-
-        private static int loadShader(int type, String shaderCode) {
-            int shader = GLES20.glCreateShader(type);
-            GLES20.glShaderSource(shader, shaderCode);
-            GLES20.glCompileShader(shader);
-            int[] compiled = new int[1];
-            GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, compiled, 0);
-            if (compiled[0] == 0) {
-                Log.e(TAG, "Could not compile shader " + type + ": " + GLES20.glGetShaderInfoLog(shader));
-                GLES20.glDeleteShader(shader);
-                shader = 0;
-            }
-            return shader;
-        }
-
-        private static int createProgram(String vertexSource, String fragmentSource) {
-            int vertexShader = loadShader(GLES20.GL_VERTEX_SHADER, vertexSource);
-            if (vertexShader == 0) return 0;
-            int pixelShader = loadShader(GLES20.GL_FRAGMENT_SHADER, fragmentSource);
-            if (pixelShader == 0) return 0;
-
-            int program = GLES20.glCreateProgram();
-            if (program != 0) {
-                GLES20.glAttachShader(program, vertexShader);
-                GLES20.glAttachShader(program, pixelShader);
-                GLES20.glLinkProgram(program);
-                int[] linkStatus = new int[1];
-                GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, linkStatus, 0);
-                if (linkStatus[0] != GLES20.GL_TRUE) {
-                    Log.e(TAG, "Could not link program: " + GLES20.glGetProgramInfoLog(program));
-                    GLES20.glDeleteProgram(program);
-                    program = 0;
-                }
-            }
-            return program;
-        }
-
-        private boolean initGL() {
-            mEglDisplay = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
-            if (mEglDisplay == EGL14.EGL_NO_DISPLAY) return false;
-
-            int[] version = new int[2];
-            if (!EGL14.eglInitialize(mEglDisplay, version, 0, version, 1)) return false;
-
-            int[] attribList = {
-                    EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
-                    EGL14.EGL_RED_SIZE, 8,
-                    EGL14.EGL_GREEN_SIZE, 8,
-                    EGL14.EGL_BLUE_SIZE, 8,
-                    EGL14.EGL_ALPHA_SIZE, 8,
-                    EGL14.EGL_DEPTH_SIZE, 16,
-                    EGL14.EGL_NONE
-            };
-
-            EGLConfig[] configs = new EGLConfig[1];
-            int[] numConfig = new int[1];
-            if (!EGL14.eglChooseConfig(mEglDisplay, attribList, 0, configs, 0, configs.length, numConfig, 0)
-                    || numConfig[0] == 0) {
-                return false;
-            }
-            mEglConfig = configs[0];
-
-            int[] ctxAttribs = {
-                    EGL14.EGL_CONTEXT_CLIENT_VERSION, 2,
-                    EGL14.EGL_NONE
-            };
-            mEglContext = EGL14.eglCreateContext(mEglDisplay, mEglConfig, EGL14.EGL_NO_CONTEXT, ctxAttribs, 0);
-            if (mEglContext == EGL14.EGL_NO_CONTEXT) return false;
-
-            int[] surfaceAttribs = { EGL14.EGL_NONE };
-            mEglSurface = EGL14.eglCreateWindowSurface(mEglDisplay, mEglConfig, mSurfaceTexture, surfaceAttribs, 0);
-            if (mEglSurface == EGL14.EGL_NO_SURFACE) return false;
-
-            return EGL14.eglMakeCurrent(mEglDisplay, mEglSurface, mEglSurface, mEglContext);
-        }
-
-        private void releaseGL() {
-            if (mProgram != 0) {
-                GLES20.glDeleteProgram(mProgram);
-                mProgram = 0;
-            }
-            if (mEdgeProgram != 0) {
-                GLES20.glDeleteProgram(mEdgeProgram);
-                mEdgeProgram = 0;
-            }
-            if (mEglDisplay != EGL14.EGL_NO_DISPLAY) {
-                EGL14.eglMakeCurrent(mEglDisplay, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
-                if (mEglSurface != EGL14.EGL_NO_SURFACE) {
-                    EGL14.eglDestroySurface(mEglDisplay, mEglSurface);
-                }
-                if (mEglContext != EGL14.EGL_NO_CONTEXT) {
-                    EGL14.eglDestroyContext(mEglDisplay, mEglContext);
-                }
-                EGL14.eglTerminate(mEglDisplay);
-            }
-            mEglDisplay = EGL14.EGL_NO_DISPLAY;
-            mEglContext = EGL14.EGL_NO_CONTEXT;
-            mEglSurface = EGL14.EGL_NO_SURFACE;
-        }
+    /** Fully saturated colour of hue {@code deg} into {@code out} (0..1). */
+    private static void hsv(float deg, float[] out) {
+        float h = ((deg % 360f) + 360f) % 360f / 60f;
+        float x = 1f - Math.abs(h % 2f - 1f);
+        float r, g, b;
+        if (h < 1) { r = 1; g = x; b = 0; }
+        else if (h < 2) { r = x; g = 1; b = 0; }
+        else if (h < 3) { r = 0; g = 1; b = x; }
+        else if (h < 4) { r = 0; g = x; b = 1; }
+        else if (h < 5) { r = x; g = 0; b = 1; }
+        else { r = 1; g = 0; b = x; }
+        out[0] = r; out[1] = g; out[2] = b;
     }
 }

@@ -86,13 +86,13 @@ public class LoxyAboutFragment extends InstrumentedFragment {
 
         // ---------------- header: crystal + badge (top third, view only)
         FrameLayout header = new FrameLayout(ctx);
-        // Real 3D glass crystal (AGSL ray traced), slow spin and hue cycle; 2D logo fallback.
+        // Real 3D glass crystal (AGSL ray traced per pixel): spins, precesses, drag to turn.
         LoxyCrystalView crystal = new LoxyCrystalView(ctx);
         crystal.setContentDescription(getString(R.string.loxy_about_logo_desc));
-        header.addView(crystal, new FrameLayout.LayoutParams(dp(ctx, 170), dp(ctx, 220),
-                Gravity.CENTER));
+        header.addView(crystal, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 280), Gravity.CENTER));
         col.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(ctx, 230)));
+                dp(ctx, 284)));
         mCrystal = crystal;
         crystal.setOnClickListener(v -> onCrystalTap(ctx));
 
