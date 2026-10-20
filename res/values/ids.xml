@@ -62,4 +62,5 @@
     <item type="id" name="display_block_selection_marker" />
 
     <item type="id" name="satellite_prompt_notification_id" />
+    <item type="id" name="loxy_seekbar" />
 </resources>

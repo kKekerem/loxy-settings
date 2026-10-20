@@ -153,6 +153,10 @@ import com.android.settings.loxy.LoxyHiddenAppsFragment;
 import com.android.settings.loxy.LoxyAppStylesFragment;
 import com.android.settings.loxy.LoxyAboutFragment;
 import com.android.settings.loxy.LoxyPageFragment;
+import com.android.settings.loxy.LoxyLockWidgetsFragment;
+import com.android.settings.loxy.LoxyLockShortcutsFragment;
+import com.android.settings.loxy.LoxyVolumePositionFragment;
+import com.android.settings.loxy.LoxyWallpaperFragment;
 import com.android.settings.location.WifiScanningFragment;
 import com.android.settings.network.MobileNetworkListFragment;
 import com.android.settings.network.NetworkDashboardFragment;
@@ -243,6 +247,10 @@ public class SettingsGateway {
             LoxyAppStylesFragment.class.getName(),
             LoxyAboutFragment.class.getName(),
             LoxyPageFragment.class.getName(),
+            LoxyLockWidgetsFragment.class.getName(),
+            LoxyLockShortcutsFragment.class.getName(),
+            LoxyVolumePositionFragment.class.getName(),
+            LoxyWallpaperFragment.class.getName(),
             AdvancedConnectedDeviceDashboardFragment.class.getName(),
             CreateShortcut.class.getName(),
             BluetoothPairingDetail.class.getName(),

@@ -66,6 +66,7 @@
                 android:layout_gravity="center_vertical"
                 android:paddingStart="0dp"
                 android:paddingEnd="12dp"
+                android:splitTrack="false"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"/>
 

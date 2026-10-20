@@ -27,7 +27,7 @@
             android:title="@string/lxs_loxy_action_bootanim_reset_t"
             android:summary="@string/lxs_loxy_action_bootanim_reset_s"
             android:persistent="false" />
-        <SeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySeekBarPreference
             android:key="loxy_pba_ms"
             android:title="@string/lxs_loxy_pba_ms_t"
             app:min="300"

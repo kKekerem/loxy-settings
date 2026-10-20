@@ -12,7 +12,7 @@
     <PreferenceCategory
         android:key="lxcat_scale"
         android:title="@string/lxs_cat_scale">
-        <SeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySeekBarPreference
             android:key="loxy_ui_scale"
             android:title="@string/lxs_loxy_ui_scale_t"
             app:min="75"

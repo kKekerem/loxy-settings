@@ -24,7 +24,7 @@
     <PreferenceCategory
         android:key="lxcat_glass"
         android:title="@string/lxs_cat_glass">
-        <SeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySeekBarPreference
             android:key="loxy_glass_blur"
             android:title="@string/lxs_loxy_glass_blur_t"
             app:min="8"
@@ -32,7 +32,7 @@
             app:seekBarIncrement="1"
             app:showSeekBarValue="true"
             android:defaultValue="28" />
-        <SeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySeekBarPreference
             android:key="loxy_glass_tint"
             android:title="@string/lxs_loxy_glass_tint_t"
             app:min="0"

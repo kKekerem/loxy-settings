@@ -125,8 +125,40 @@ public class LoxySecureDataStore extends PreferenceDataStore {
                 putOverlayCategory(CAT_SHAPE, value);
                 break;
             case V_ACCENT:
-                Settings.Secure.putInt(mResolver, LoxyKeys.ACCENT_COLOR, parseColor(value));
+            case "loxy_v_accent_hex": {
+                int c = parseColor(value);
+                if (c == 0 || "auto".equals(value) || value == null || value.isEmpty()) {
+                    Settings.Secure.putString(mResolver, LoxyKeys.ACCENT_COLOR, "auto");
+                    try {
+                        JSONObject json = overlayJson();
+                        json.remove("android.theme.customization.system_palette");
+                        json.remove("android.theme.customization.accent_color");
+                        json.remove("android.theme.customization.color_source");
+                        json.remove("android.theme.customization.seed_color_list");
+                        json.put("_applied_timestamp", System.currentTimeMillis());
+                        Settings.Secure.putString(mResolver,
+                                Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES, json.toString());
+                    } catch (JSONException e) {
+                        Log.w(TAG, "clear accent overlay json", e);
+                    }
+                } else {
+                    String hex = String.format("%06X", c & 0xFFFFFF);
+                    Settings.Secure.putString(mResolver, LoxyKeys.ACCENT_COLOR, "#" + hex);
+                    try {
+                        JSONObject json = overlayJson();
+                        json.put("android.theme.customization.system_palette", hex);
+                        json.put("android.theme.customization.accent_color", hex);
+                        json.put("android.theme.customization.color_source", "preset");
+                        json.put("_applied_timestamp", System.currentTimeMillis());
+                        Settings.Secure.putString(mResolver,
+                                Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES, json.toString());
+                    } catch (JSONException e) {
+                        Log.w(TAG, "put accent overlay json", e);
+                    }
+                }
+                com.android.settings.loxy.ltd.LoxyCardDrawable.resetColorCache();
                 break;
+            }
             case V_CLOCK_FACE:
                 putClockFace(value);
                 break;
@@ -163,9 +195,22 @@ public class LoxySecureDataStore extends PreferenceDataStore {
                 return getOverlayCategory(CAT_FONT, defValue);
             case V_SHAPE:
                 return getOverlayCategory(CAT_SHAPE, defValue);
-            case V_ACCENT: {
-                int c = Settings.Secure.getInt(mResolver, LoxyKeys.ACCENT_COLOR, 0);
-                return c == 0 ? defValue : String.format("#%06X", c & 0xFFFFFF);
+            case V_ACCENT:
+            case "loxy_v_accent_hex": {
+                String val = Settings.Secure.getString(mResolver, LoxyKeys.ACCENT_COLOR);
+                if (val == null || val.isEmpty() || "auto".equals(val)) {
+                    if (V_ACCENT.equals(key)) return "auto";
+                    String pal = overlayJson().optString("android.theme.customization.system_palette", "");
+                    if (!pal.isEmpty()) return pal.startsWith("#") ? pal : "#" + pal;
+                    return defValue;
+                }
+                if (val.startsWith("#")) return val;
+                try {
+                    int c = Integer.parseInt(val);
+                    return String.format("#%06X", c & 0xFFFFFF);
+                } catch (NumberFormatException e) {
+                    return val;
+                }
             }
             case V_CLOCK_FACE:
                 return getClockFace(defValue);
@@ -212,8 +257,35 @@ public class LoxySecureDataStore extends PreferenceDataStore {
             json.put("_applied_timestamp", System.currentTimeMillis());
             Settings.Secure.putString(mResolver,
                     Settings.Secure.THEME_CUSTOMIZATION_OVERLAY_PACKAGES, json.toString());
+            applyOverlayDirect(category, pkg);
         } catch (JSONException e) {
             Log.w(TAG, "overlay json", e);
+        }
+    }
+
+
+    private static void applyOverlayDirect(String category, String pkg) {
+        try {
+            android.content.om.IOverlayManager om = android.content.om.IOverlayManager.Stub
+                    .asInterface(android.os.ServiceManager.getService(
+                            android.content.Context.OVERLAY_SERVICE));
+            if (om == null) return;
+            if (pkg != null && !pkg.isEmpty() && !"default".equals(pkg)) {
+                om.setEnabledExclusiveInCategory(pkg, android.os.UserHandle.USER_SYSTEM);
+            } else {
+                java.util.List<android.content.om.OverlayInfo> list =
+                        om.getOverlayInfosForTarget("android", android.os.UserHandle.USER_SYSTEM);
+                if (list != null) {
+                    for (android.content.om.OverlayInfo info : list) {
+                        if (category.equals(info.category) && info.isEnabled()) {
+                            om.setEnabled(info.packageName, false,
+                                    android.os.UserHandle.USER_SYSTEM);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "applyOverlayDirect failed", e);
         }
     }
 

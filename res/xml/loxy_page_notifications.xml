@@ -59,7 +59,7 @@
             android:entryValues="@array/loxy_edge_style_values"
             android:defaultValue="line"
             app:useSimpleSummaryProvider="true" />
-        <SeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySeekBarPreference
             android:key="loxy_edge_width"
             android:title="@string/lxs_loxy_edge_width_t"
             app:min="1"
@@ -67,7 +67,7 @@
             app:seekBarIncrement="1"
             app:showSeekBarValue="true"
             android:defaultValue="4" />
-        <SeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySeekBarPreference
             android:key="loxy_edge_duration"
             android:title="@string/lxs_loxy_edge_duration_t"
             app:min="800"

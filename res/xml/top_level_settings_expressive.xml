@@ -122,6 +122,7 @@
             settings:highlightableMenuKey="@string/menu_key_wallpaper"
             settings:controller="com.android.settings.display.TopLevelWallpaperPreferenceController"/>
 
+
         <com.android.settings.widget.HomepagePreference
             android:fragment="com.android.settings.loxy.LoxyDashboardFragment"
             android:icon="@drawable/ic_homepage_system_dashboard"

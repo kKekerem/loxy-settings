@@ -19,7 +19,7 @@
             android:entryValues="@array/loxy_home_grid_values"
             android:defaultValue=""
             app:useSimpleSummaryProvider="true" />
-        <SeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySeekBarPreference
             android:key="loxy_icon_size"
             android:title="@string/lxs_loxy_icon_size_t"
             app:min="70"
@@ -34,6 +34,14 @@
             android:entryValues="@array/loxy_icon_labels_values"
             android:defaultValue="show"
             app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="lx_home_icons_sub"
+            android:title="@string/lxs_lx_home_icons_sub_t"
+            android:summary="@string/lxs_lx_home_icons_sub_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_icons" />
+        </Preference>
         <ListPreference
             android:key="loxy_folder_style"
             android:title="@string/lxs_loxy_folder_style_t"

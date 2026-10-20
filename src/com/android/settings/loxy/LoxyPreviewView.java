@@ -49,6 +49,14 @@ public class LoxyPreviewView extends View {
     private String mNotifCard = "pixel";
     private String mIsland = "auto";
     private String mScreenOff = "fade";
+    private String mWallEffect = "rain";
+    private boolean mLock3dObject = true;
+    private float mCrystalSpin = 0f;
+    private float mCrystalTilt = 0f;
+    private float mCrystalVelocity = 0f;
+    private float mDownTouchX = 0f;
+    private float mDownTouchY = 0f;
+    private boolean mDraggingCrystal = false;
     private float mTest;
     private LoxySpringValue mTestSpring;
     // Values waiting for "Uygula" (apply mode = button); the preview shows them already.
@@ -70,6 +78,7 @@ public class LoxyPreviewView extends View {
             invalidate();
             if (done && v > 0.99f) mTestSpring.animateTo(0f);
         });
+        setClickable(true);
         refresh();
     }
 
@@ -93,7 +102,7 @@ public class LoxyPreviewView extends View {
                 mBg = 0xFF121316; mSurface = 0xFF24262B; mOnSurface = 0xFFE6E7EB; mDarkUi = true;
         }
         int accent = num(cr, LoxyKeys.ACCENT_COLOR, 0);
-        mAccent = accent != 0 ? accent : 0xFF38BDF8;
+        mAccent = accent != 0 ? accent : com.loxy.common.LoxyDesign.accent(getContext());
         mClockFace = str(cr, LoxyKeys.CLOCK_STYLE, "LOXY_GLASS");
         mClockPos = str(cr, LoxyKeys.CLOCK_POSITION, "top");
         mClockGlass = bool(cr, LoxyKeys.CLOCK_GLASS, true);
@@ -111,6 +120,8 @@ public class LoxyPreviewView extends View {
         mNotifCard = str(cr, LoxyKeys.NOTIF_CARD_STYLE, "pixel");
         mIsland = str(cr, LoxyKeys.ISLAND_MODE, "auto");
         mScreenOff = str(cr, LoxyKeys.SCREEN_OFF_ANIM, "fade");
+        mWallEffect = str(cr, LoxyKeys.WALL_EFFECT, "rain");
+        mLock3dObject = bool(cr, "loxy_lock_3d_object", true);
         mAppear.snapTo(0.96f);
         mAppear.animateTo(1f);
         invalidate();
@@ -242,10 +253,52 @@ public class LoxyPreviewView extends View {
     public void playTest() {
         mTestSpring.snapTo(0f);
         mTestSpring.animateTo(1f);
-        if ("loxy_page_lockscreen".equals(mPage)) {
+        if ("loxy_page_lockscreen".equals(mPage) || "loxy_page_display".equals(mPage)) {
             mAppear.snapTo(0.85f);
             mAppear.animateTo(1f);
+            mCrystalVelocity = 0.42f;
         }
+    }
+
+    @Override
+    public boolean onTouchEvent(android.view.MotionEvent event) {
+        if ("loxy_page_lockscreen".equals(mPage) || "loxy_page_display".equals(mPage)) {
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    mDownTouchX = event.getX();
+                    mDownTouchY = event.getY();
+                    mDraggingCrystal = true;
+                    if (getParent() != null) {
+                        getParent().requestDisallowInterceptTouchEvent(true);
+                    }
+                    return true;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    if (mDraggingCrystal) {
+                        float dx = event.getX() - mDownTouchX;
+                        float dy = event.getY() - mDownTouchY;
+                        mCrystalSpin += dx * 0.02f;
+                        mCrystalTilt = Math.max(-0.55f, Math.min(0.55f, mCrystalTilt - dy * 0.01f));
+                        mCrystalVelocity = dx * 0.035f;
+                        mDownTouchX = event.getX();
+                        mDownTouchY = event.getY();
+                        invalidate();
+                    }
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    mDraggingCrystal = false;
+                    mCrystalVelocity = Math.max(-0.25f, Math.min(0.25f, mCrystalVelocity));
+                    performClick();
+                    invalidate();
+                    return true;
+            }
+        }
+        return super.onTouchEvent(event);
+    }
+
+    @Override
+    public boolean performClick() {
+        return super.performClick();
     }
 
     private void drawPageExtras(Canvas c, RectF screen, float d) {
@@ -294,7 +347,168 @@ public class LoxyPreviewView extends View {
                         screen.centerX() + w / 2, screen.top + 6 * d + h);
                 drawSquircle(c, p, h / 2, LoxySquircle.N_CARD);
             }
+        } else if ("loxy_page_lockscreen".equals(mPage) || "loxy_page_display".equals(mPage)) {
+            drawLockscreenPreview(c, screen, d);
         }
+    }
+
+    private void drawLockscreenPreview(Canvas c, RectF screen, float d) {
+        int save = c.save();
+        mPath.reset();
+        LoxySquircle.addRect(mPath, screen, 23 * d, LoxySquircle.N_ICON);
+        c.clipPath(mPath);
+
+        // Update 3D crystal spin physics
+        if (!mDraggingCrystal) {
+            mCrystalSpin += 0.016f + mCrystalVelocity;
+            mCrystalVelocity *= 0.96f;
+            mCrystalTilt *= 0.95f;
+        }
+
+        float cx = screen.centerX();
+        float cy = screen.top + screen.height() * 0.52f;
+        float cw = screen.width() * 0.27f;
+        float ch = screen.height() * 0.18f;
+
+        float rot = mCrystalSpin;
+        float cosR = (float) Math.cos(rot);
+        float sinR = (float) Math.sin(rot);
+
+        // 3D projected crystal facet vertices with rotation & tilt
+        float topApexX = cx, topApexY = cy - ch;
+        float botApexX = cx, botApexY = cy + ch;
+        float midLeftX = cx - cw * cosR, midLeftY = cy + cw * 0.18f * sinR + mCrystalTilt * ch;
+        float midRightX = cx + cw * cosR, midRightY = cy - cw * 0.18f * sinR - mCrystalTilt * ch;
+        float shoulderLX = cx - cw * 0.65f * cosR + cw * 0.25f * sinR;
+        float shoulderLY = cy - ch * 0.45f + mCrystalTilt * ch * 0.4f;
+        float shoulderRX = cx + cw * 0.65f * cosR - cw * 0.25f * sinR;
+        float shoulderRY = cy - ch * 0.45f - mCrystalTilt * ch * 0.4f;
+        float centerPeakX = cx + cw * 0.45f * sinR;
+        float centerPeakY = cy - ch * 0.08f + mCrystalTilt * ch * 0.5f;
+
+        if (mLock3dObject) {
+            // Glowing 3D crystal translucent facet fills
+            Paint polyPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            polyPaint.setStyle(Paint.Style.FILL);
+            polyPaint.setColor(withAlpha(mAccent, 55));
+
+            Path facetPath = new Path();
+            facetPath.moveTo(topApexX, topApexY);
+            facetPath.lineTo(shoulderLX, shoulderLY);
+            facetPath.lineTo(centerPeakX, centerPeakY);
+            facetPath.close();
+            c.drawPath(facetPath, polyPaint);
+
+            facetPath.reset();
+            facetPath.moveTo(topApexX, topApexY);
+            facetPath.lineTo(shoulderRX, shoulderRY);
+            facetPath.lineTo(centerPeakX, centerPeakY);
+            facetPath.close();
+            c.drawPath(facetPath, polyPaint);
+
+            polyPaint.setColor(withAlpha(mAccent, 35));
+            facetPath.reset();
+            facetPath.moveTo(shoulderLX, shoulderLY);
+            facetPath.lineTo(midLeftX, midLeftY);
+            facetPath.lineTo(centerPeakX, centerPeakY);
+            facetPath.close();
+            c.drawPath(facetPath, polyPaint);
+
+            facetPath.reset();
+            facetPath.moveTo(shoulderRX, shoulderRY);
+            facetPath.lineTo(midRightX, midRightY);
+            facetPath.lineTo(centerPeakX, centerPeakY);
+            facetPath.close();
+            c.drawPath(facetPath, polyPaint);
+
+            // Pavilion bottom facets
+            polyPaint.setColor(withAlpha(mAccent, 70));
+            facetPath.reset();
+            facetPath.moveTo(centerPeakX, centerPeakY);
+            facetPath.lineTo(midLeftX, midLeftY);
+            facetPath.lineTo(botApexX, botApexY);
+            facetPath.close();
+            c.drawPath(facetPath, polyPaint);
+
+            facetPath.reset();
+            facetPath.moveTo(centerPeakX, centerPeakY);
+            facetPath.lineTo(midRightX, midRightY);
+            facetPath.lineTo(botApexX, botApexY);
+            facetPath.close();
+            c.drawPath(facetPath, polyPaint);
+
+            // 3D Crystal facet ridge wireframe
+            Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            linePaint.setStyle(Paint.Style.STROKE);
+            linePaint.setColor(withAlpha(mAccent, 210));
+            linePaint.setStrokeWidth(1.2f * d);
+
+            c.drawLine(topApexX, topApexY, shoulderLX, shoulderLY, linePaint);
+            c.drawLine(topApexX, topApexY, shoulderRX, shoulderRY, linePaint);
+            c.drawLine(shoulderLX, shoulderLY, midLeftX, midLeftY, linePaint);
+            c.drawLine(shoulderRX, shoulderRY, midRightX, midRightY, linePaint);
+            c.drawLine(midLeftX, midLeftY, botApexX, botApexY, linePaint);
+            c.drawLine(midRightX, midRightY, botApexX, botApexY, linePaint);
+            c.drawLine(topApexX, topApexY, centerPeakX, centerPeakY, linePaint);
+            c.drawLine(shoulderLX, shoulderLY, centerPeakX, centerPeakY, linePaint);
+            c.drawLine(shoulderRX, shoulderRY, centerPeakX, centerPeakY, linePaint);
+            c.drawLine(midLeftX, midLeftY, centerPeakX, centerPeakY, linePaint);
+            c.drawLine(midRightX, midRightY, centerPeakX, centerPeakY, linePaint);
+            c.drawLine(centerPeakX, centerPeakY, botApexX, botApexY, linePaint);
+
+            // Protruding crown peak specular highlight
+            Paint glintP = new Paint(Paint.ANTI_ALIAS_FLAG);
+            glintP.setStyle(Paint.Style.FILL);
+            glintP.setColor(0xE0FFFFFF);
+            c.drawCircle(centerPeakX, centerPeakY, 2.2f * d, glintP);
+        }
+
+        // Falling Rain Simulation with 3D Crystal Facet Collision Physics
+        if ("rain".equals(mWallEffect)) {
+            long now = System.currentTimeMillis();
+            Paint dropPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            dropPaint.setStrokeCap(Paint.Cap.ROUND);
+
+            for (int i = 0; i < 34; i++) {
+                float seedX = (float) Math.sin(i * 997.0) * 0.5f + 0.5f;
+                float rx = screen.left + 6 * d + seedX * (screen.width() - 12 * d);
+                float speed = 0.44f + ((i % 5) * 0.14f);
+                float travelDist = screen.height() * 0.88f;
+                float ry = screen.top + ((now * speed + i * 47) % travelDist);
+
+                float cdx = Math.abs(rx - cx);
+                float slopeY = (topApexY) + (ch * 0.94f * (cdx / Math.max(1f, cw))) + mCrystalTilt * ch * 0.35f;
+
+                if (mLock3dObject && cdx <= cw && ry >= slopeY - 3 * d && ry <= slopeY + 18 * d) {
+                    // Splash collision on 3D crystal facet!
+                    dropPaint.setStyle(Paint.Style.FILL);
+                    dropPaint.setColor(0xFFFFFFFF);
+                    c.drawCircle(rx, slopeY, 2.0f * d, dropPaint);
+
+                    dropPaint.setStyle(Paint.Style.STROKE);
+                    dropPaint.setStrokeWidth(1.25f * d);
+                    dropPaint.setColor(withAlpha(mAccent, 245));
+                    float bounceDir = rx >= cx ? 1f : -1f;
+                    c.drawLine(rx, slopeY, rx + bounceDir * 6f * d, slopeY - 4f * d, dropPaint);
+                    c.drawLine(rx, slopeY, rx + bounceDir * 3f * d, slopeY - 6f * d, dropPaint);
+
+                    // Micro spray droplets bouncing off
+                    dropPaint.setStyle(Paint.Style.FILL);
+                    dropPaint.setColor(withAlpha(0xFFBAE6FD, 220));
+                    c.drawCircle(rx + bounceDir * 7f * d, slopeY - 5f * d, 1.2f * d, dropPaint);
+                    c.drawCircle(rx + bounceDir * 4f * d, slopeY - 7f * d, 1.0f * d, dropPaint);
+                } else if (ry < (mLock3dObject && cdx <= cw ? slopeY : screen.bottom - 16 * d)) {
+                    // Falling rain streak
+                    dropPaint.setStyle(Paint.Style.STROKE);
+                    dropPaint.setStrokeWidth(1.15f * d);
+                    dropPaint.setColor(withAlpha(0xFFA0D8EF, 150));
+                    c.drawLine(rx, ry, rx - 1.2f * d, ry - 7.5f * d, dropPaint);
+                }
+            }
+        }
+
+        c.restoreToCount(save);
+        postInvalidateOnAnimation();
     }
 
     private void drawTestOverlay(Canvas c, RectF screen, float d) {

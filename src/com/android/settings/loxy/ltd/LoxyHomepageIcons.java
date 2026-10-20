@@ -7,8 +7,11 @@ package com.android.settings.loxy.ltd;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.DrawableWrapper;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.ShapeDrawable;
 
@@ -16,51 +19,98 @@ import com.loxy.common.LoxyDesign;
 import com.loxy.common.LoxyKeys;
 
 /**
- * Loxy Tasarım Dili homepage icons: AOSP 17 draws every top-level icon as a coloured shape with a
- * glyph on top. LTD uses bare line glyphs whose colour follows
- * {@link LoxyKeys#SETTINGS_ICON_TINT}: {@code category} (the glyph takes the colour the shape
- * had, default), {@code gray} or {@code accent} (wallpaper colour). Size and inset are kept, so
- * rows stay aligned.
+ * Loxy Tasarım Dili Settings icons: strips ALL colored square/circle icon backgrounds
+ * (LayerDrawable, AdaptiveIcon, AdaptiveIconDrawable, InsetDrawable) so every Settings
+ * icon is a clean bare glyph tinted consistently without any background shape.
  */
 public final class LoxyHomepageIcons {
+    private static final int[] PALETTE = {
+        0xFF387AFF, // One UI Cobalt Blue
+        0xFF10B981, // Emerald
+        0xFF8B5CF6, // Amethyst
+        0xFFF59E0B, // Amber
+        0xFFEC4899, // Rose
+        0xFF06B6D4, // Cyan
+        0xFF6366F1, // Indigo
+    };
+
     private LoxyHomepageIcons() {}
 
     public static Drawable restyle(Context context, Drawable icon) {
-        if (!(icon instanceof LayerDrawable)) return icon;
-        LayerDrawable src = (LayerDrawable) icon;
-        if (src.getNumberOfLayers() < 2) return icon;
-        Drawable shape = src.getDrawable(0);
-        Drawable glyph = src.getDrawable(1);
-        if (!(shape instanceof ShapeDrawable) || glyph == null) return icon;
+        if (icon == null || context == null) return icon;
         try {
-            int category = ((ShapeDrawable) shape).getPaint().getColor();
             String mode = LoxyKeys.getString(context.getContentResolver(),
                     LoxyKeys.SETTINGS_ICON_TINT, "category");
-            int tint = "gray".equals(mode) ? LoxyDesign.icon(context)
-                    : "accent".equals(mode) ? LoxyDesign.accent(context)
-                    : category;
-            Drawable.ConstantState cs = glyph.getConstantState();
-            Drawable line = (cs != null ? cs.newDrawable(context.getResources()) : glyph).mutate();
-            line.setTintList(ColorStateList.valueOf(tint));
+            Drawable glyph = extractForegroundGlyph(icon);
+            if (glyph == null) glyph = icon;
 
-            ColorDrawable spacer = new ColorDrawable(Color.TRANSPARENT);
-            LayerDrawable out = new LayerDrawable(new Drawable[] {spacer, line});
-            copyGeometry(src, 0, out, 0);
-            copyGeometry(src, 1, out, 1);
-            return out;
+            Drawable.ConstantState cs = glyph.getConstantState();
+            Drawable clean = (cs != null
+                    ? cs.newDrawable(context.getResources()) : glyph).mutate();
+
+            int tint;
+            if ("gray".equals(mode)) {
+                tint = LoxyDesign.icon(context);
+            } else if ("accent".equals(mode)) {
+                tint = LoxyDesign.accent(context);
+            } else {
+                // Deterministic vibrant One UI category color based on glyph state hash
+                int hash = Math.abs((cs != null ? cs.hashCode() : glyph.hashCode()));
+                tint = PALETTE[hash % PALETTE.length];
+            }
+            clean.setTintList(ColorStateList.valueOf(tint));
+            return clean;
         } catch (RuntimeException e) {
             return icon;
         }
     }
 
-    private static void copyGeometry(LayerDrawable from, int i, LayerDrawable to, int j) {
-        int w = from.getLayerWidth(i);
-        int h = from.getLayerHeight(i);
-        if (w <= 0) w = from.getDrawable(i).getIntrinsicWidth();
-        if (h <= 0) h = from.getDrawable(i).getIntrinsicHeight();
-        if (w > 0 && h > 0) to.setLayerSize(j, w, h);
-        to.setLayerInsetRelative(j, from.getLayerInsetStart(i), from.getLayerInsetTop(i),
-                from.getLayerInsetEnd(i), from.getLayerInsetBottom(i));
-        to.setLayerGravity(j, from.getLayerGravity(i));
+    private static Drawable extractForegroundGlyph(Drawable d) {
+        int guard = 0;
+        Drawable cur = d;
+        while (cur != null && guard++ < 8) {
+            if (cur instanceof AdaptiveIconDrawable) {
+                Drawable fg = ((AdaptiveIconDrawable) cur).getForeground();
+                if (fg != null) {
+                    cur = fg;
+                    continue;
+                }
+                break;
+            }
+            if (cur instanceof LayerDrawable) {
+                LayerDrawable ld = (LayerDrawable) cur;
+                int n = ld.getNumberOfLayers();
+                if (n == 1 && ld.getDrawable(0) != null) {
+                    cur = ld.getDrawable(0);
+                    continue;
+                }
+                if (n >= 2) {
+                    Drawable last = ld.getDrawable(n - 1);
+                    if (last != null) {
+                        cur = last;
+                        continue;
+                    }
+                }
+                break;
+            }
+            if (cur instanceof InsetDrawable) {
+                Drawable inner = ((InsetDrawable) cur).getDrawable();
+                if (inner != null) {
+                    cur = inner;
+                    continue;
+                }
+                break;
+            }
+            if (cur instanceof DrawableWrapper) {
+                Drawable inner = ((DrawableWrapper) cur).getDrawable();
+                if (inner != null) {
+                    cur = inner;
+                    continue;
+                }
+                break;
+            }
+            break;
+        }
+        return cur;
     }
 }

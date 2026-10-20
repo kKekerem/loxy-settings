@@ -88,3 +88,6 @@
     public <init>();
     *;
 }
+
+-keep class com.loxy.common.** { *; }
+-keep class com.google.android.material.slider.** { *; }

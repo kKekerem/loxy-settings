@@ -86,6 +86,9 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
     private String currentPage() {
         Bundle args = getArguments();
         String page = args != null ? args.getString(ARG_PAGE) : null;
+        if (page == null && getActivity() != null && getActivity().getIntent() != null) {
+            page = getActivity().getIntent().getStringExtra(ARG_PAGE);
+        }
         return page != null && PAGES.containsKey(page) ? page : defaultPage();
     }
 
@@ -158,7 +161,11 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
             runAction(key);
             return true;
         }
-        return super.onPreferenceTreeClick(preference);
+        try {
+            return super.onPreferenceTreeClick(preference);
+        } catch (RuntimeException e) {
+            return true;
+        }
     }
 
     private void runAction(String key) {

@@ -13,44 +13,68 @@
         android:key="lxcat_main"
         android:title="@string/lxs_cat_main">
         <Preference
-            android:key="lx_c_look"
-            android:title="@string/lxs_lx_c_look_t"
-            android:summary="@string/lxs_lx_c_look_s"
+            android:key="lx_c_lock_direct"
+            android:title="@string/lxs_page_loxy_page_lockscreen"
+            android:summary="@string/lxs_lx_p_lock_s"
             android:persistent="false"
             android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_cat_look" />
+            <extra android:name="loxy_page" android:value="loxy_page_lockscreen" />
         </Preference>
         <Preference
-            android:key="lx_c_screens"
-            android:title="@string/lxs_lx_c_screens_t"
-            android:summary="@string/lxs_lx_c_screens_s"
+            android:key="lx_c_display_direct"
+            android:title="@string/lxs_page_loxy_page_display"
+            android:summary="@string/lxs_lx_p_display_s"
             android:persistent="false"
             android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_cat_screens" />
+            <extra android:name="loxy_page" android:value="loxy_page_display" />
         </Preference>
         <Preference
-            android:key="lx_c_panels"
-            android:title="@string/lxs_lx_c_panels_t"
-            android:summary="@string/lxs_lx_c_panels_s"
+            android:key="lx_c_motion_direct"
+            android:title="@string/lxs_lx_c_motion_direct_t"
+            android:summary="@string/lxs_lx_c_motion_direct_s"
             android:persistent="false"
             android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_cat_panels" />
+            <extra android:name="loxy_page" android:value="loxy_page_motion" />
         </Preference>
         <Preference
-            android:key="lx_c_motion"
-            android:title="@string/lxs_lx_c_motion_t"
-            android:summary="@string/lxs_lx_c_motion_s"
+            android:key="lx_c_boot_direct"
+            android:title="@string/lxs_lx_c_boot_direct_t"
+            android:summary="@string/lxs_lx_c_boot_direct_s"
             android:persistent="false"
             android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_cat_motion" />
+            <extra android:name="loxy_page" android:value="loxy_page_boot" />
         </Preference>
         <Preference
-            android:key="lx_c_sound"
-            android:title="@string/lxs_lx_c_sound_t"
-            android:summary="@string/lxs_lx_c_sound_s"
+            android:key="lx_c_island_direct"
+            android:title="@string/lxs_lx_c_island_direct_t"
+            android:summary="@string/lxs_lx_c_island_direct_s"
             android:persistent="false"
             android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_cat_sound" />
+            <extra android:name="loxy_page" android:value="loxy_page_island" />
+        </Preference>
+        <Preference
+            android:key="lx_c_materials_direct"
+            android:title="@string/lxs_lx_c_materials_direct_t"
+            android:summary="@string/lxs_lx_c_materials_direct_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_materials" />
+        </Preference>
+        <Preference
+            android:key="lx_c_icons_direct"
+            android:title="@string/lxs_lx_c_icons_direct_t"
+            android:summary="@string/lxs_lx_c_icons_direct_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_icons" />
+        </Preference>
+        <Preference
+            android:key="lx_c_kb_direct"
+            android:title="@string/lxs_lx_c_kb_direct_t"
+            android:summary="@string/lxs_lx_c_kb_direct_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_keyboard" />
         </Preference>
         <Preference
             android:key="lx_c_system"

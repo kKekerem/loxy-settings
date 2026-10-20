@@ -547,7 +547,7 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
                         R.dimen.dashboard_tile_foreground_image_inset);
                 ((AdaptiveIcon) iconDrawable).setBackgroundColor(mContext, tile);
             }
-            preference.setIcon(iconDrawable);
+            preference.setIcon(com.android.settings.loxy.ltd.LoxyHomepageIcons.restyle(preference.getContext(), iconDrawable));
         }, new Handler(Looper.getMainLooper()));
     }
 
@@ -572,7 +572,7 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
         iconDrawable.setTint(mContext.getColor(fgColorId));
         AdaptiveIcon roundedIcon = new AdaptiveIcon(mContext, iconDrawable);
         roundedIcon.setBackgroundColor(mContext.getColor(bgColorId));
-        return roundedIcon;
+        return com.android.settings.loxy.ltd.LoxyHomepageIcons.restyle(mContext, roundedIcon);
     }
 
     @VisibleForTesting

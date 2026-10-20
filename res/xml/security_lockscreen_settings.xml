@@ -21,6 +21,19 @@
     android:title="@string/lockscreen_settings_title">
 
     <PreferenceCategory
+        android:key="loxy_lockscreen_integrated_category"
+        android:title="@string/lxs_page_loxy_page_lockscreen"
+        android:order="-200">
+        <Preference
+            android:key="lx_lockscreen_customization"
+            android:title="@string/lxs_page_loxy_page_lockscreen"
+            android:summary="@string/lxs_lx_p_lock_s"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_lockscreen" />
+        </Preference>
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lockscreen_what_to_show"
         android:title="@string/lockscreen_settings_what_to_show_category">
         <com.android.settings.RestrictedListPreference

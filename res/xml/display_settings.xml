@@ -93,14 +93,37 @@
         android:title="@string/category_name_appearance"
         android:order="-180">
 
-        <com.android.settings.display.darkmode.DarkModePreference
-            android:key="dark_ui_mode"
-            android:title="@string/dark_ui_mode"
-            android:fragment="com.android.settings.display.darkmode.DarkModeSettingsFragment"
-            android:widgetLayout="@null"
-            settings:widgetLayout="@null"
-            settings:controller="com.android.settings.display.DarkUIPreferenceController"
-            settings:keywords="@string/keywords_dark_ui_mode"/>
+        <Preference
+            android:key="lx_disp_theme_mode"
+            android:title="@string/lxs_lx_p_appearance_t"
+            android:summary="@string/lxs_lx_p_appearance_s"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_appearance" />
+        </Preference>
+
+        <Preference
+            android:key="lx_disp_scale_font"
+            android:title="@string/lxs_lx_p_display_t"
+            android:summary="@string/lxs_lx_p_display_s"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_display" />
+        </Preference>
+
+        <Preference
+            android:key="lx_disp_materials"
+            android:title="@string/lxs_lx_p_materials_t"
+            android:summary="@string/lxs_lx_p_materials_s"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_materials" />
+        </Preference>
+
+        <Preference
+            android:key="lx_disp_home_screen"
+            android:title="@string/lxs_page_loxy_page_home"
+            android:summary="@string/lxs_lx_p_home_s"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_home" />
+        </Preference>
 
         <Preference
             android:fragment="com.android.settings.accessibility.TextReadingPreferenceFragment"

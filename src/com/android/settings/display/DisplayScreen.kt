@@ -66,7 +66,7 @@ open class DisplayScreen :
 
     override fun getMetricsCategory() = SettingsEnums.DISPLAY
 
-    override fun isFlagEnabled(context: Context) = Flags.catalystDisplaySettingsScreen()
+    override fun isFlagEnabled(context: Context) = false
 
     override fun hasCompleteHierarchy() = false
 

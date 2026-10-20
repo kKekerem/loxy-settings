@@ -61,6 +61,14 @@ public class LoxyCardDrawable extends Drawable {
     private int mAlpha = 255;
     private LoxySpringValue mPressSpring;
 
+    public static void resetCache() {
+        Colors.resetCache();
+    }
+
+    public static void resetColorCache() {
+        Colors.resetCache();
+    }
+
     protected LoxyCardDrawable(int position, int variant) {
         mPosition = position;
         mVariant = variant;
@@ -203,10 +211,16 @@ public class LoxyCardDrawable extends Drawable {
         }
         canvas.drawPath(mPath, mFill);
 
-        // Liquid glass: a 1 px light edge along the top of the group.
-        if (c.glass && (mPosition == TOP || mPosition == SINGLE)) {
-            mLine.setColor(0x1FFFFFFF);
+        // Seamless border divider: liquid glass has translucent white perimeter;
+        // solid card has a delicate hairline outline to delineate the card seamlessly.
+        if (c.glass) {
+            mLine.setColor(0x2EFFFFFF);
             mLine.setStrokeWidth(Math.max(1f, dp(1f)));
+            canvas.drawPath(mPath, mLine);
+        } else {
+            int outlineColor = (c.theme == LoxyDesign.THEME_LIGHT) ? 0x0A000000 : 0x12FFFFFF;
+            mLine.setColor(outlineColor);
+            mLine.setStrokeWidth(Math.max(1f, dp(0.75f)));
             canvas.drawPath(mPath, mLine);
         }
         canvas.restoreToCount(save);
@@ -299,7 +313,7 @@ public class LoxyCardDrawable extends Drawable {
 
     // ------------------------------------------------------------- colour cache
     /** Theme colours, re-read at most twice a second (they need a Settings.Secure lookup). */
-    static final class Colors {
+    public static final class Colors {
         private static Colors sCache;
         private static long sTime;
         private static int sUiMode = -1;
@@ -309,8 +323,13 @@ public class LoxyCardDrawable extends Drawable {
         int separator;
         int accent;
         int switchOff;
+        int theme;
         int fillAlpha = 255;
         boolean glass;
+
+        public static void resetCache() {
+            sCache = null;
+        }
 
         static Colors get() {
             Context ctx = ActivityThread.currentApplication();
@@ -318,6 +337,7 @@ public class LoxyCardDrawable extends Drawable {
             int uiMode = ctx != null ? ctx.getResources().getConfiguration().uiMode : 0;
             if (sCache != null && now - sTime < 500 && uiMode == sUiMode) return sCache;
             Colors c = new Colors();
+            c.theme = ctx == null ? LoxyDesign.THEME_DARK : LoxyDesign.theme(ctx);
             if (ctx == null) {
                 c.card = LoxyDesign.CARD[LoxyDesign.THEME_DARK];
                 c.cardPressed = LoxyDesign.CARD_PRESSED[LoxyDesign.THEME_DARK];

@@ -32,7 +32,7 @@
             android:defaultValue="auto"
             app:useSimpleSummaryProvider="true" />
         <EditTextPreference
-            android:key="loxy_v_accent"
+            android:key="loxy_v_accent_hex"
             android:title="@string/lxs_accent_hex_t"
             android:dialogTitle="@string/lxs_accent_hex_d"
             app:useSimpleSummaryProvider="true" />

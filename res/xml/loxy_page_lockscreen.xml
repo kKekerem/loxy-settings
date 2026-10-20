@@ -20,6 +20,23 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="lxcat_fx"
+        android:title="@string/lxs_cat_fx">
+        <ListPreference
+            android:key="loxy_wall_effect"
+            android:title="@string/lxs_loxy_wall_effect_t"
+            android:entries="@array/loxy_wall_effect_entries"
+            android:entryValues="@array/loxy_wall_effect_values"
+            android:defaultValue="rain"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_lock_3d_object"
+            android:title="3D Kristal Obje"
+            android:summary="Kilit ekranında 3D kristal obje göster ve yağmurla etkileşime sok"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_clock"
         android:title="@string/lxs_cat_clock">
         <ListPreference
@@ -34,7 +51,7 @@
             android:title="@string/lxs_loxy_clock_glass_t"
             android:summary="@string/lxs_loxy_clock_glass_s"
             android:defaultValue="true" />
-        <SeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySeekBarPreference
             android:key="loxy_clock_alpha"
             android:title="@string/lxs_loxy_clock_alpha_t"
             app:min="10"
@@ -42,7 +59,7 @@
             app:seekBarIncrement="1"
             app:showSeekBarValue="true"
             android:defaultValue="70" />
-        <SeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySeekBarPreference
             android:key="loxy_clock_weight"
             android:title="@string/lxs_loxy_clock_weight_t"
             app:min="100"
@@ -57,7 +74,7 @@
             android:entryValues="@array/loxy_clock_color_values"
             android:defaultValue="0"
             app:useSimpleSummaryProvider="true" />
-        <SeekBarPreference
+        <com.android.settings.loxy.ltd.LoxySeekBarPreference
             android:key="loxy_clock_size"
             android:title="@string/lxs_loxy_clock_size_t"
             app:min="50"
@@ -77,6 +94,14 @@
     <PreferenceCategory
         android:key="lxcat_widgets"
         android:title="@string/lxs_cat_widgets">
+        <Preference
+            android:key="lx_lock_aod_sub"
+            android:title="@string/lxs_lx_lock_aod_sub_t"
+            android:summary="@string/lxs_lx_lock_aod_sub_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_aod" />
+        </Preference>
         <Preference
             android:key="lx_lock_widgets"
             android:title="@string/lxs_lx_lock_widgets_t"

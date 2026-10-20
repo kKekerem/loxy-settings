@@ -19,6 +19,32 @@
                   android:title="@string/configure_notification_settings"
                   android:key="configure_notification_settings">
 
+        <PreferenceCategory
+        android:key="loxy_notif_integrated_category"
+        android:title="@string/lxs_lx_c_island_direct_t">
+        <Preference
+            android:key="lx_ntf_style_entry"
+            android:title="@string/lxs_lx_p_notif_t"
+            android:summary="@string/lxs_lx_p_notif_s"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_notifications" />
+        </Preference>
+        <Preference
+            android:key="lx_ntf_island_entry"
+            android:title="@string/lxs_lx_p_island_t"
+            android:summary="@string/lxs_lx_p_island_s"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_island" />
+        </Preference>
+        <Preference
+            android:key="lx_ntf_statusbar_entry"
+            android:title="@string/lxs_lx_p_sb_t"
+            android:summary="@string/lxs_lx_p_sb_s"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_statusbar" />
+        </Preference>
+    </PreferenceCategory>
+
     <PreferenceCategory
         android:key="general_notifications_category"
         android:title="@string/general_notification_header">
