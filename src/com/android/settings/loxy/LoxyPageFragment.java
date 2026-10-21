@@ -129,6 +129,40 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
             ((LoxyPreviewPreference) preview).refresh();
         }
         updateApplyRow();
+        applyComponentVariant(key);
+    }
+
+    /**
+     * Component variants reach the rest of Settings right away: sliders re-bind with the new
+     * style; the switch style is a theme overlay, so the activity is recreated (only once the
+     * value is really stored, not while it waits for "Uygula").
+     */
+    private void applyComponentVariant(String key) {
+        if (getActivity() == null || mStore == null) return;
+        boolean commit = LoxyKeys.APPLY_MODE.equals(key);
+        boolean staged = mStore.stagedValues().containsKey(key);
+        if (LoxyKeys.SLIDER_STYLE.equals(key) || commit) {
+            if (getListView() != null && getListView().getAdapter() != null) {
+                getListView().getAdapter().notifyDataSetChanged();
+            }
+        }
+        if ((LoxyKeys.SWITCH_STYLE.equals(key) && !staged) || commit) {
+            String now = LoxyKeys.getString(getContext().getContentResolver(),
+                    LoxyKeys.SWITCH_STYLE, com.loxy.common.LoxyDesign.SWITCH_STYLE_M3);
+            if (!now.equals(mAppliedSwitchStyle)) {
+                mAppliedSwitchStyle = now;
+                getActivity().recreate();
+            }
+        }
+    }
+
+    private String mAppliedSwitchStyle;
+
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        mAppliedSwitchStyle = LoxyKeys.getString(getContext().getContentResolver(),
+                LoxyKeys.SWITCH_STYLE, com.loxy.common.LoxyDesign.SWITCH_STYLE_M3);
     }
 
     /** "Uygula" only exists in button mode and is enabled while something waits. */

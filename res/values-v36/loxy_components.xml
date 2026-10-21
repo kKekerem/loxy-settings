@@ -19,4 +19,10 @@
     <style name="ThemeOverlay.Loxy.SwitchPill" parent="">
         <item name="expressiveSwitchStyle">@style/Loxy.Switch.Pill</item>
     </style>
+
+    <!-- The stock SettingsLib style, used by the Loxy UI preview to show the default variant
+         even while the activity runs with the "Hap" overlay. -->
+    <style name="ThemeOverlay.Loxy.SwitchM3" parent="">
+        <item name="expressiveSwitchStyle">@style/SettingslibSwitchStyle.Expressive</item>
+    </style>
 </resources>

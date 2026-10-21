@@ -57,6 +57,31 @@ public final class LoxyComponentStyle {
 
     // ---------------------------------------------------------------- slider
     /**
+     * The expressive Material 3 sizes SettingsLib's SliderPreference applies to its Slider,
+     * for a Slider that is not inside a SliderPreference (the Loxy UI preview).
+     */
+    public static void applyExpressive(Context ctx, Slider slider) {
+        android.content.res.Resources res = ctx.getResources();
+        slider.setTrackHeight(res.getDimensionPixelSize(
+                R.dimen.settingslib_expressive_slider_track_height));
+        slider.setTrackInsideCornerSize(res.getDimensionPixelSize(
+                R.dimen.settingslib_expressive_slider_track_inside_corner_size));
+        slider.setTrackStopIndicatorSize(res.getDimensionPixelSize(
+                R.dimen.settingslib_expressive_slider_track_stop_indicator_size));
+        slider.setThumbWidth(res.getDimensionPixelSize(
+                R.dimen.settingslib_expressive_slider_thumb_width));
+        slider.setThumbHeight(res.getDimensionPixelSize(
+                R.dimen.settingslib_expressive_slider_thumb_height));
+        slider.setThumbElevation(res.getDimensionPixelSize(
+                R.dimen.settingslib_expressive_slider_thumb_elevation));
+        slider.setThumbStrokeWidth(res.getDimensionPixelSize(
+                R.dimen.settingslib_expressive_slider_thumb_stroke_width));
+        slider.setThumbTrackGapSize(res.getDimensionPixelSize(
+                R.dimen.settingslib_expressive_slider_thumb_track_gap_size));
+        slider.setLabelBehavior(com.google.android.material.slider.LabelFormatter.LABEL_GONE);
+    }
+
+    /**
      * Styles a Material {@link Slider} for the given variant at rest ({@code press} = 0) or
      * fully pressed ({@code press} = 1). "m3" keeps SettingsLib's expressive values, which
      * SliderPreference has already applied when this is called.

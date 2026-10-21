@@ -37,6 +37,9 @@
     <string name="loxy_about_uptime">Açık kalma süresi</string>
     <string name="loxy_about_crystal_hint">Döndürmek için sürükle</string>
     <string name="loxy_preview_empty_notifs">Bildirim yok</string>
+    <string name="loxy_preview_sound">Ses</string>
+    <string name="loxy_preview_haptic">Titreşim</string>
+    <string name="loxy_preview_slider">Kaydırıcı</string>
     <string name="loxy_app_style_default">Varsayılan</string>
     <string name="loxy_app_style_has_color">Özel renk</string>
     <string name="loxy_app_style_has_edge">Kenar ışığı</string>

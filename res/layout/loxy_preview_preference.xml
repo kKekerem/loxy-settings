@@ -1,14 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Loxy OS: live preview header (top third of the page, view only). -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Loxy OS: live preview header of every Loxy UI page (top third of the page).
+     loxy_preview draws the page's scene; loxy_preview_components holds the REAL Material
+     components (switch / slider variants) on the "Tema ve renk" page. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="12dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingStart="8dp"
+    android:paddingEnd="8dp"
+    android:paddingTop="8dp"
     android:paddingBottom="16dp">
 
     <com.android.settings.loxy.LoxyPreviewView
         android:id="@+id/loxy_preview"
-        android:layout_width="match_parent"
-        android:layout_height="260dp"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="264dp"
         android:importantForAccessibility="no" />
-</FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/loxy_preview_components"
+        android:layout_width="0dp"
+        android:layout_weight="1.25"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:orientation="vertical"
+        android:visibility="gone" />
+</LinearLayout>
