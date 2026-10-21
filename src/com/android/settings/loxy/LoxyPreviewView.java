@@ -448,9 +448,9 @@ public class LoxyPreviewView extends View {
                 drawHomePhone(c, w * 0.70f, h, false);
                 break;
             default: // loxy_ui_main
-                drawLockPhone(c, w * 0.19f, h, false);
+                drawLockPhone(c, w * 0.17f, h, false);
                 drawHomePhone(c, w * 0.50f, h, false);
-                drawSettingsPhone(c, w * 0.81f, h);
+                drawSettingsPhone(c, w * 0.83f, h);
         }
         if (animatedPage() || mTest > 0.001f) postInvalidateOnAnimation();
     }
