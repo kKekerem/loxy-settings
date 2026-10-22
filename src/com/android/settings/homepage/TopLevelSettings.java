@@ -191,6 +191,20 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
         super.onStart();
     }
 
+    /** Loxy RegiStar "Ayarlar düzeni": keys this page hid (so they can come back). */
+    private final java.util.Set<String> mLoxyHidden = new java.util.HashSet<>();
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // Loxy: hide / reorder homepage entries (loxy_settings_layout), after the controllers
+        // updated their state.
+        if (getContext() != null) {
+            com.android.settings.loxy.LoxySettingsLayout.apply(getPreferenceScreen(),
+                    getContext().getContentResolver(), mLoxyHidden);
+        }
+    }
+
     void setDefaultHighlightIfNeeded() {
         if (isOnlyOneActivityInTask() && !isActivityEmbedded()) {
             // Set default highlight menu key for 1-pane homepage since it will show the placeholder

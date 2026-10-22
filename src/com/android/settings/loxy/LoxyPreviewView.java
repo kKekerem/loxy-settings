@@ -205,8 +205,14 @@ public class LoxyPreviewView extends View {
             invalidate();
             if (done && v > 0.99f) mTestSpring.animateTo(0f);
         });
+        mScenes = new LoxyScenes(context);
         refresh();
     }
+
+    /** Scenes of the newer pages (icons, motion tuning, navigation, multi-window...). */
+    private final LoxyScenes mScenes;
+    private final LoxyIconAssets.Listener mAssetsListener = this::invalidate;
+    private int mLiquid = 70;
 
     // ================================================================== public API
     /** The Loxy UI page this preview belongs to (changes the scene). */
@@ -331,6 +337,12 @@ public class LoxyPreviewView extends View {
         mQuality = str(cr, LoxyKeys.QUALITY_MODE, "auto");
         mQualityTier = LoxyKeys.getInt(cr, LoxyKeys.QUALITY_TIER, 1);
 
+        mLiquid = num(cr, LoxyKeys.GLASS_LIQUID, 70);
+        if (mScenes != null) {
+            mScenes.refresh(mStaged, mAccent, mCard, mOnSurface, mThemeIdx);
+            LoxyIconAssets.ensure(getContext(), mAssetsListener);
+        }
+
         readLiveData();
         ensureAssets();
         mAppear.snapTo(0.97f);
@@ -351,6 +363,7 @@ public class LoxyPreviewView extends View {
         synchronized (LOCK) {
             sWaiting.remove(this);
         }
+        LoxyIconAssets.remove(mAssetsListener);
         super.onDetachedFromWindow();
     }
 
@@ -377,9 +390,18 @@ public class LoxyPreviewView extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
         if (w <= 0 || h <= 0) return;
+        if (LoxyScenes.handles(mPage)) {
+            mScenes.draw(mPage, c, w, h);
+            if (mScenes.animating(mPage)) postInvalidateOnAnimation();
+            return;
+        }
         switch (mPage) {
             case "loxy_page_appearance":
                 drawSettingsPhone(c, w / 2f, h);
+                break;
+            case "loxy_page_log":
+                drawNotifPhone(c, w * 0.30f, h);
+                drawSettingsPhone(c, w * 0.70f, h);
                 break;
             case "loxy_cat_look":
                 drawSettingsPhone(c, w * 0.30f, h);
@@ -519,12 +541,15 @@ public class LoxyPreviewView extends View {
         c.clipPath(p);
         switch (material) {
             case LoxyMaterial.GLASS: {
+                // "Cam yoğunluğu" (loxy_glass_liquid, default 70) scales blur and tint together.
+                float liquid = Math.max(0f, Math.min(100f, mLiquid)) / 70f;
                 Bitmap b = lock && sLockWall != null ? sLockWall : sWall;
                 if (b != null) {
-                    Bitmap blur = blurred(b, mGlassBlur);
+                    Bitmap blur = blurred(b, Math.max(2, Math.round(mGlassBlur * liquid)));
                     drawCover(c, blur, screen, 255);
                 }
-                mPaint.setColor(LoxyDesign.withAlpha(mCard, 0.25f + 0.6f * mGlassTint / 100f));
+                mPaint.setColor(LoxyDesign.withAlpha(mCard,
+                        Math.min(0.95f, (0.25f + 0.6f * mGlassTint / 100f) * liquid)));
                 c.drawRect(area, mPaint);
                 mStroke.setShader(null);
                 mStroke.setStrokeWidth(Math.max(1f, mD * 0.6f));

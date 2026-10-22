@@ -118,10 +118,17 @@ final class LoxyIconAssets {
         }
     }
 
-    /** Starts loading (once) and calls {@code l} on the main thread when the data is there. */
+    /** Icon pack the loaded glyphs come from ("" = none). */
+    private static String sPack = "";
+
+    /**
+     * Starts loading (once, or again when the icon pack changed) and calls {@code l} on the
+     * main thread when the data is there.
+     */
     static void ensure(Context context, Listener l) {
+        final String pack = currentPack(context);
         synchronized (LOCK) {
-            if (sIcons != null) return;
+            if (sIcons != null && pack.equals(sPack)) return;
             if (l != null && !sWaiting.contains(l)) sWaiting.add(l);
             if (sLoading) return;
             sLoading = true;
@@ -130,11 +137,13 @@ final class LoxyIconAssets {
         final int px = Math.round(72 * app.getResources().getDisplayMetrics().density);
         new Thread(() -> {
             List<Icon> icons = load(app, px);
+            applyPack(app, pack, icons, px);
             Bitmap wall = loadWallpaper(app);
             final List<Listener> notify;
             synchronized (LOCK) {
                 sWall = wall;
                 sIcons = icons;
+                sPack = pack;
                 sLoading = false;
                 notify = new ArrayList<>(sWaiting);
                 sWaiting.clear();
@@ -220,6 +229,65 @@ final class LoxyIconAssets {
         c.drawBitmap(icon.fore, 0, 0, null);
         Bitmap one = Bitmap.createScaledBitmap(icon.flat, 1, 1, true);
         icon.color = one.getPixel(0, 0) | 0xFF000000;
+    }
+
+    // ------------------------------------------------------------------ icon pack
+    private static String currentPack(Context ctx) {
+        try {
+            String p = com.loxy.common.LoxyKeys.getString(ctx.getContentResolver(),
+                    com.loxy.common.LoxyKeys.ICON_PACK, "");
+            // "loxy" is Launcher3's built-in set (not a package): previews keep app glyphs.
+            return "loxy".equals(p) ? "" : p;
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
+    /**
+     * Glyphs from a standard ADW / Nova icon pack (appfilter.xml: ComponentInfo{pkg/cls} ->
+     * drawable), e.g. the bundled Lawnicons. The pack glyph replaces the monochrome layer, as in
+     * the launcher's glyph order (spec §1.1: monochrome layer, pack glyph, silhouette).
+     */
+    private static void applyPack(Context ctx, String pack, List<Icon> icons, int px) {
+        if (pack.isEmpty() || icons.isEmpty()) return;
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            android.content.res.Resources res = pm.getResourcesForApplication(pack);
+            int xml = res.getIdentifier("appfilter", "xml", pack);
+            if (xml == 0) return;
+            java.util.Map<String, String> map = new java.util.HashMap<>();
+            try (android.content.res.XmlResourceParser p = res.getXml(xml)) {
+                int ev;
+                while ((ev = p.next()) != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                    if (ev != org.xmlpull.v1.XmlPullParser.START_TAG || !"item".equals(p.getName())) {
+                        continue;
+                    }
+                    String comp = p.getAttributeValue(null, "component");
+                    String draw = p.getAttributeValue(null, "drawable");
+                    if (comp == null || draw == null) continue;
+                    int a = comp.indexOf('{'), b = comp.indexOf('/');
+                    if (a < 0 || b < a) continue;
+                    map.putIfAbsent(comp.substring(a + 1, b), draw);
+                }
+            }
+            for (Icon icon : icons) {
+                String name = map.get(icon.pkg);
+                if (name == null) continue;
+                int id = res.getIdentifier(name, "drawable", pack);
+                if (id == 0) continue;
+                Drawable d = res.getDrawable(id, null);
+                if (d == null) continue;
+                Bitmap b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888);
+                int in = px / 6;
+                d.setBounds(in, in, px - in, px - in);
+                d.draw(new Canvas(b));
+                icon.glyph = b;
+                icon.hasMono = true;
+            }
+        } catch (PackageManager.NameNotFoundException | RuntimeException
+                | org.xmlpull.v1.XmlPullParserException | java.io.IOException e) {
+            // pack missing or unreadable: keep the apps' own glyphs
+        }
     }
 
     private static Bitmap render(Drawable d, int px, int ext) {
