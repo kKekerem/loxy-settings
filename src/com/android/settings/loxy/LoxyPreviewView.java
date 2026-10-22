@@ -99,7 +99,9 @@ public class LoxyPreviewView extends View {
     private final RectF mR = new RectF();
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final LoxySpringValue mAppear;
-    private final LoxySpringValue mTestSpring;
+    // Not final: its own listener re-targets it (a final field is not definitely assigned
+    // inside a lambda created in the constructor).
+    private LoxySpringValue mTestSpring;
     private float mTest;
     private float mD;
 

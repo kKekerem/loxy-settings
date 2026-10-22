@@ -138,8 +138,9 @@ public class LoxyPreviewPreference extends Preference {
             TextView label = new TextView(ctx);
             label.setTextAppearance(R.style.TextAppearance_SettingsLib_TitleMedium);
             label.setTextColor(LoxyDesign.textPrimary(ctx));
-            View v = inflater.inflate(R.layout.settingslib_expressive_preference_switch, row,
-                    false);
+            // SettingsLib's own switch widget layout (library R: Settings' R has no copy).
+            View v = inflater.inflate(com.android.settingslib.widget.theme.R.layout
+                    .settingslib_expressive_preference_switch, row, false);
             row.addView(label, new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             row.addView(v);
@@ -156,8 +157,10 @@ public class LoxyPreviewPreference extends Preference {
 
         // SettingsLib's Material Slider in the selected variant (+ spring touch reaction).
         View sliderRoot = LayoutInflater.from(ctx).inflate(
-                R.layout.settingslib_expressive_layout_slider, mComponents, false);
-        Slider slider = sliderRoot.findViewById(R.id.slider);
+                com.android.settingslib.widget.preference.slider.R.layout
+                        .settingslib_expressive_layout_slider, mComponents, false);
+        Slider slider = sliderRoot.findViewById(
+                com.android.settingslib.widget.preference.slider.R.id.slider);
         if (slider != null) {
             slider.setValueFrom(0f);
             slider.setValueTo(100f);

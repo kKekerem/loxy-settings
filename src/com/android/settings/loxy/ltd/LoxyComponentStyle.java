@@ -62,22 +62,24 @@ public final class LoxyComponentStyle {
      */
     public static void applyExpressive(Context ctx, Slider slider) {
         android.content.res.Resources res = ctx.getResources();
+        // The dimens belong to SettingsLibSliderPreference: Settings' own R does not carry
+        // library resources (resource processor), so use the library's R class.
         slider.setTrackHeight(res.getDimensionPixelSize(
-                R.dimen.settingslib_expressive_slider_track_height));
+                com.android.settingslib.widget.preference.slider.R.dimen.settingslib_expressive_slider_track_height));
         slider.setTrackInsideCornerSize(res.getDimensionPixelSize(
-                R.dimen.settingslib_expressive_slider_track_inside_corner_size));
+                com.android.settingslib.widget.preference.slider.R.dimen.settingslib_expressive_slider_track_inside_corner_size));
         slider.setTrackStopIndicatorSize(res.getDimensionPixelSize(
-                R.dimen.settingslib_expressive_slider_track_stop_indicator_size));
+                com.android.settingslib.widget.preference.slider.R.dimen.settingslib_expressive_slider_track_stop_indicator_size));
         slider.setThumbWidth(res.getDimensionPixelSize(
-                R.dimen.settingslib_expressive_slider_thumb_width));
+                com.android.settingslib.widget.preference.slider.R.dimen.settingslib_expressive_slider_thumb_width));
         slider.setThumbHeight(res.getDimensionPixelSize(
-                R.dimen.settingslib_expressive_slider_thumb_height));
+                com.android.settingslib.widget.preference.slider.R.dimen.settingslib_expressive_slider_thumb_height));
         slider.setThumbElevation(res.getDimensionPixelSize(
-                R.dimen.settingslib_expressive_slider_thumb_elevation));
+                com.android.settingslib.widget.preference.slider.R.dimen.settingslib_expressive_slider_thumb_elevation));
         slider.setThumbStrokeWidth(res.getDimensionPixelSize(
-                R.dimen.settingslib_expressive_slider_thumb_stroke_width));
+                com.android.settingslib.widget.preference.slider.R.dimen.settingslib_expressive_slider_thumb_stroke_width));
         slider.setThumbTrackGapSize(res.getDimensionPixelSize(
-                R.dimen.settingslib_expressive_slider_thumb_track_gap_size));
+                com.android.settingslib.widget.preference.slider.R.dimen.settingslib_expressive_slider_thumb_track_gap_size));
         slider.setLabelBehavior(com.google.android.material.slider.LabelFormatter.LABEL_GONE);
     }
 
