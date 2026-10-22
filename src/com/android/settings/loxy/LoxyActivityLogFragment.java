@@ -295,7 +295,8 @@ public class LoxyActivityLogFragment extends SettingsPreferenceFragment {
                     R.string.loxy_gl_log_chip_settings};
             for (int i = 0; i < values.length; i++) {
                 final String v = values[i];
-                Chip c = new Chip(m3);
+                Chip c = (Chip) android.view.LayoutInflater.from(m3).inflate(
+                        R.layout.loxy_filter_chip, group, false);
                 c.setId(View.generateViewId());
                 c.setText(names[i]);
                 c.setCheckable(true);

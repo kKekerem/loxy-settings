@@ -65,8 +65,8 @@ final class LoxyIconAssets {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private static Bitmap sBlurSrc;
-    private static Bitmap sBlur;
-    private static int sBlurPasses;
+    /** One blurred copy per pass count (1..5), made on first use. */
+    private static final Bitmap[] sBlur = new Bitmap[6];
 
     /** The loaded icons (empty until ready, never null). */
     static List<Icon> icons() {
@@ -100,7 +100,11 @@ final class LoxyIconAssets {
         if (src == null) return null;
         int passes = 1 + Math.round(Math.max(0, Math.min(100, frost)) / 100f * 4f);
         synchronized (LOCK) {
-            if (sBlur != null && sBlurSrc == src && sBlurPasses == passes) return sBlur;
+            if (sBlurSrc != src) {
+                java.util.Arrays.fill(sBlur, null);
+                sBlurSrc = src;
+            }
+            if (sBlur[passes] != null) return sBlur[passes];
             Bitmap b = src;
             List<int[]> sizes = new ArrayList<>();
             for (int i = 0; i < passes; i++) {
@@ -111,9 +115,7 @@ final class LoxyIconAssets {
             for (int i = sizes.size() - 1; i >= 0; i--) {
                 b = Bitmap.createScaledBitmap(b, sizes.get(i)[0], sizes.get(i)[1], true);
             }
-            sBlurSrc = src;
-            sBlur = b;
-            sBlurPasses = passes;
+            sBlur[passes] = b;
             return b;
         }
     }
@@ -134,7 +136,7 @@ final class LoxyIconAssets {
             sLoading = true;
         }
         final Context app = context.getApplicationContext();
-        final int px = Math.round(72 * app.getResources().getDisplayMetrics().density);
+        final int px = Math.round(64 * app.getResources().getDisplayMetrics().density);
         new Thread(() -> {
             List<Icon> icons = load(app, px);
             applyPack(app, pack, icons, px);

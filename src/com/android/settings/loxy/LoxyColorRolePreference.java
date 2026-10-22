@@ -198,7 +198,9 @@ public class LoxyColorRolePreference extends Preference {
     }
 
     private static Chip chip(Context m3, String text, int color, String role) {
-        Chip c = new Chip(m3);
+        // The stock Material 3 filter chip (style in res/layout/loxy_filter_chip.xml).
+        Chip c = (Chip) android.view.LayoutInflater.from(m3).inflate(R.layout.loxy_filter_chip,
+                null, false);
         c.setText(text);
         c.setTag(role);
         c.setCheckable(true);

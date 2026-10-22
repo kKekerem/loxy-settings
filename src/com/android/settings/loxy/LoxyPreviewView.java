@@ -338,7 +338,7 @@ public class LoxyPreviewView extends View {
         mQualityTier = LoxyKeys.getInt(cr, LoxyKeys.QUALITY_TIER, 1);
 
         mLiquid = num(cr, LoxyKeys.GLASS_LIQUID, 70);
-        if (mScenes != null) {
+        if (mScenes != null && LoxyScenes.handles(mPage)) {
             mScenes.refresh(mStaged, mAccent, mCard, mOnSurface, mThemeIdx);
             LoxyIconAssets.ensure(getContext(), mAssetsListener);
         }
