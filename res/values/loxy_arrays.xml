@@ -304,6 +304,9 @@
         <item>Durum çubuğu kapsülü</item>
         <item>Kristal kırılma dalgası</item>
         <item>Kilit ekranında sıvı dolum</item>
+        <item>Alttan yükselen dalga</item>
+        <item>Girişten yayılan halkalar</item>
+        <item>Dolan şimşek</item>
         <item>Kapalı</item>
     </string-array>
     <string-array name="loxy_charge_anim_values" translatable="false">
@@ -311,6 +314,9 @@
         <item>capsule</item>
         <item>crystal</item>
         <item>liquid</item>
+        <item>wave</item>
+        <item>rings</item>
+        <item>bolt</item>
         <item>off</item>
     </string-array>
     <string-array name="loxy_fp_anim_entries" translatable="false">
@@ -320,6 +326,10 @@
         <item>Kuantum parlaması</item>
         <item>Halka dolumu</item>
         <item>Nokta matris tarama</item>
+        <item>Aurora</item>
+        <item>Cam mercek</item>
+        <item>Çiçeklenme</item>
+        <item>Nabız</item>
         <item>Minimal</item>
         <item>Kapalı</item>
     </string-array>
@@ -330,8 +340,78 @@
         <item>quantum</item>
         <item>ring</item>
         <item>dotscan</item>
+        <item>aurora</item>
+        <item>glass</item>
+        <item>bloom</item>
+        <item>pulse</item>
         <item>minimal</item>
         <item>off</item>
+    </string-array>
+    <string-array name="loxy_face_anim_entries" translatable="false">
+        <item>Halka tarama</item>
+        <item>Tarama çizgisi</item>
+        <item>Parlama nabzı</item>
+        <item>Parçacıklar</item>
+        <item>Kilit dönüşümü</item>
+        <item>İris</item>
+        <item>Adada onay</item>
+        <item>Varsayılan (AOSP)</item>
+        <item>Kapalı</item>
+    </string-array>
+    <string-array name="loxy_face_anim_values" translatable="false">
+        <item>ring_sweep</item>
+        <item>scan_line</item>
+        <item>glow_pulse</item>
+        <item>particles</item>
+        <item>lock_morph</item>
+        <item>iris</item>
+        <item>island_check</item>
+        <item>aosp</item>
+        <item>off</item>
+    </string-array>
+    <string-array name="loxy_button_anim_entries" translatable="false">
+        <item>Kenar parlaması</item>
+        <item>Dalga</item>
+        <item>Sıvı damla</item>
+        <item>Çizgi süpürme</item>
+        <item>Nabız</item>
+        <item>Kıvılcım (parçacık saçılır)</item>
+        <item>Cam kapsül</item>
+        <item>Kapalı</item>
+    </string-array>
+    <string-array name="loxy_button_anim_values" translatable="false">
+        <item>edge_glow</item>
+        <item>ripple</item>
+        <item>liquid_drop</item>
+        <item>line_sweep</item>
+        <item>pulse</item>
+        <item>spark</item>
+        <item>glass</item>
+        <item>off</item>
+    </string-array>
+    <string-array name="loxy_unlock_effect_entries" translatable="false">
+        <item>Yok</item>
+        <item>Solma</item>
+        <item>Girdap</item>
+        <item>Perde</item>
+        <item>Dalgalanma</item>
+        <item>Mozaik</item>
+        <item>Dalga</item>
+        <item>İris</item>
+        <item>Çözülme</item>
+        <item>Yakınlaşma bulanıklığı</item>
+    </string-array>
+    <string-array name="loxy_unlock_effect_values" translatable="false">
+        <item>none</item>
+        <item>fade</item>
+        <item>swirl</item>
+        <item>curtain</item>
+        <item>ripple</item>
+        <item>mosaic</item>
+        <item>wave</item>
+        <item>iris</item>
+        <item>dissolve</item>
+        <item>zoom_blur</item>
     </string-array>
     <string-array name="loxy_unlock_anim_entries" translatable="false">
         <item>Yakınlaşma</item>
@@ -347,7 +427,13 @@
         <item>Kristal küçülme</item>
         <item>Dikey perde</item>
         <item>Çentiğe çekilme</item>
-        <item>Kapalı</item>
+        <item>İris</item>
+        <item>Nabız halkası</item>
+        <item>Sıvı perde</item>
+        <item>Noktalar</item>
+        <item>Panjur</item>
+        <item>Squircle</item>
+        <item>Varsayılan (AOSP)</item>
     </string-array>
     <string-array name="loxy_screen_anim_values" translatable="false">
         <item>fade</item>
@@ -355,6 +441,12 @@
         <item>crystal</item>
         <item>sweep</item>
         <item>notch</item>
+        <item>iris</item>
+        <item>pulse_ring</item>
+        <item>liquid_curtain</item>
+        <item>dots</item>
+        <item>blinds</item>
+        <item>squircle</item>
         <item>off</item>
     </string-array>
     <string-array name="loxy_island_mode_entries" translatable="false">
@@ -409,10 +501,22 @@
     </string-array>
     <string-array name="loxy_notif_anim_entries" translatable="false">
         <item>Çentikten kopma</item>
+        <item>Yaylı düşüş</item>
+        <item>Yandan kayma</item>
+        <item>Büyüyerek belirme</item>
+        <item>Damladan açılma</item>
+        <item>Yükselerek belirme</item>
+        <item>Kapak gibi inme</item>
         <item>Varsayılan (AOSP)</item>
     </string-array>
     <string-array name="loxy_notif_anim_values" translatable="false">
         <item>notch_detach</item>
+        <item>spring_drop</item>
+        <item>slide_side</item>
+        <item>pop</item>
+        <item>droplet</item>
+        <item>fade_rise</item>
+        <item>flip</item>
         <item>aosp</item>
     </string-array>
     <string-array name="loxy_headsup_anim_entries" translatable="false">

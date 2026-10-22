@@ -69,11 +69,37 @@
             android:defaultValue="zoom"
             app:useSimpleSummaryProvider="true" />
         <ListPreference
+            android:key="loxy_unlock_effect"
+            android:title="@string/lxs_loxy_unlock_effect_t"
+            android:entries="@array/loxy_unlock_effect_entries"
+            android:entryValues="@array/loxy_unlock_effect_values"
+            android:defaultValue="none"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
             android:key="loxy_fp_anim"
             android:title="@string/lxs_loxy_fp_anim_t_2"
             android:entries="@array/loxy_fp_anim_entries"
             android:entryValues="@array/loxy_fp_anim_values"
             android:defaultValue="pressure_ripple"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_face_anim"
+            android:title="@string/lxs_loxy_face_anim_t_2"
+            android:entries="@array/loxy_face_anim_entries"
+            android:entryValues="@array/loxy_face_anim_values"
+            android:defaultValue="ring_sweep"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_buttons"
+        android:title="@string/lxs_cat_buttons">
+        <ListPreference
+            android:key="loxy_button_anim"
+            android:title="@string/lxs_loxy_button_anim_t"
+            android:entries="@array/loxy_button_anim_entries"
+            android:entryValues="@array/loxy_button_anim_values"
+            android:defaultValue="edge_glow"
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 

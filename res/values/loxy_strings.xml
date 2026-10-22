@@ -185,7 +185,9 @@
     <string name="lxs_loxy_lock_notif_mode_t">Kilit ekranında bildirim görünümü</string>
     <string name="lxs_cat_notif">Bildirimler</string>
     <string name="lxs_loxy_unlock_anim_t">Kilit açma animasyonu</string>
+    <string name="lxs_loxy_unlock_effect_t">Kilit ekranı açılma efekti</string>
     <string name="lxs_loxy_fp_anim_t">Parmak izi animasyonu</string>
+    <string name="lxs_loxy_face_anim_t">Yüz tanıma animasyonu</string>
     <string name="lxs_loxy_boot_flow_t">İlk kilit açılışında</string>
     <string name="lxs_cat_unlock">Kilit açma</string>
     <string name="lxs_loxy_aod_style_t">Stil (Loxy saat stillerinde)</string>
@@ -317,7 +319,10 @@
     <string name="lxs_loxy_screen_on_anim_t">Ekran açılma</string>
     <string name="lxs_loxy_unlock_anim_t_2">Kilit açma</string>
     <string name="lxs_loxy_fp_anim_t_2">Parmak izi</string>
+    <string name="lxs_loxy_face_anim_t_2">Yüz tanıma</string>
     <string name="lxs_cat_screen">Ekran ve kilit</string>
+    <string name="lxs_loxy_button_anim_t">Güç ve ses düğmesi efekti</string>
+    <string name="lxs_cat_buttons">Fiziksel düğmeler</string>
     <string name="lxs_loxy_charge_anim_t">Şarj animasyonu</string>
     <string name="lxs_loxy_charge_height_t">Enerji yüksekliği (%)</string>
     <string name="lxs_cat_charge">Şarj</string>

@@ -34,7 +34,7 @@ import java.util.Set;
 
 /**
  * Per-app notification style: accent colour, edge-lighting colour and arrival
- * animation ("anim": notch_detach | aosp; empty follows loxy_notif_anim), stored
+ * animation ("anim": a loxy_notif_anim value; empty follows the global choice), stored
  * in loxy_app_styles JSON (read by SystemUI LoxyAppStyles / LoxyNotchDetach).
  * Per-app sound/vibration uses the app's own notification channel settings.
  */
