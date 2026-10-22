@@ -69,13 +69,13 @@
             android:title="@string/lxs_loxy_dock_style_t"
             android:entries="@array/loxy_dock_style_entries"
             android:entryValues="@array/loxy_dock_style_values"
-            android:defaultValue="float"
+            android:defaultValue="none"
             app:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             android:key="loxy_drawer_button"
             android:title="@string/lxs_loxy_drawer_button_t"
             android:summary="@string/lxs_loxy_drawer_button_s"
-            android:defaultValue="true" />
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory
