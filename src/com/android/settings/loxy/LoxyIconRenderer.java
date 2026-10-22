@@ -262,7 +262,12 @@ final class LoxyIconRenderer {
         if ("outside".equals(spec)) {
             float band = size * (0.10f - 0.07f * p.edgeDef / 100f);
             float soft = Math.max(0.5f, band * 0.5f * (1f - p.edgeDef / 100f));
+            int out = c.save();
+            c.clipOutPath(shape);
             rim(c, shape, r, lx, ly, band, soft, p, liquid, 0.8f);
+            c.restoreToCount(out);
+            // A hairline on the edge itself keeps the outer band attached to the shape.
+            rim(c, shape, r, lx, ly, Math.max(1f, size * 0.012f), 0f, p, liquid, 0.6f);
         }
 
         // ---- chromatic dispersion at the rim (glass modes and the glass coat)
