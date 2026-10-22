@@ -22,36 +22,26 @@
     <PreferenceCategory
         android:key="lxcat_app"
         android:title="@string/lxs_cat_app">
-        <ListPreference
+        <com.android.settings.loxy.LoxyChoiceStripPreference
             android:key="loxy_motion_open"
             android:title="@string/lxs_loxy_motion_open_t"
             android:entries="@array/loxy_motion_variant_entries"
             android:entryValues="@array/loxy_motion_variant_values"
-            android:defaultValue="0"
-            app:useSimpleSummaryProvider="true" />
-        <ListPreference
+            android:defaultValue="0" />
+        <com.android.settings.loxy.LoxyChoiceStripPreference
             android:key="loxy_motion_close"
             android:title="@string/lxs_loxy_motion_close_t"
             android:entries="@array/loxy_motion_variant_entries"
             android:entryValues="@array/loxy_motion_variant_values"
-            android:defaultValue="0"
-            app:useSimpleSummaryProvider="true" />
-        <com.android.settings.loxy.ltd.LoxySliderPreference
-            android:key="loxy_motion_speed"
-            android:title="@string/lxs_loxy_motion_speed_t"
-            app:min="50"
-            android:max="200"
-            app:seekBarIncrement="5"
-            app:showSeekBarValue="true"
-            android:defaultValue="115" />
-        <com.android.settings.loxy.ltd.LoxySliderPreference
-            android:key="loxy_motion_bounce"
-            android:title="@string/lxs_loxy_motion_bounce_t"
-            app:min="0"
-            android:max="100"
-            app:seekBarIncrement="5"
-            app:showSeekBarValue="true"
-            android:defaultValue="50" />
+            android:defaultValue="0" />
+        <Preference
+            android:key="lx_motion_tune_sub"
+            android:title="@string/lxs_lx_motion_tune_sub_t"
+            android:summary="@string/lxs_lx_motion_tune_sub_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_motion_tune" />
+        </Preference>
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -73,14 +63,14 @@
             app:useSimpleSummaryProvider="true" />
         <ListPreference
             android:key="loxy_unlock_anim"
-            android:title="@string/lxs_loxy_unlock_anim_t"
+            android:title="@string/lxs_loxy_unlock_anim_t_2"
             android:entries="@array/loxy_unlock_anim_entries"
             android:entryValues="@array/loxy_unlock_anim_values"
             android:defaultValue="zoom"
             app:useSimpleSummaryProvider="true" />
         <ListPreference
             android:key="loxy_fp_anim"
-            android:title="@string/lxs_loxy_fp_anim_t"
+            android:title="@string/lxs_loxy_fp_anim_t_2"
             android:entries="@array/loxy_fp_anim_entries"
             android:entryValues="@array/loxy_fp_anim_values"
             android:defaultValue="pressure_ripple"

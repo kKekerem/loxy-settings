@@ -23,7 +23,7 @@
 
     <PreferenceCategory
         android:key="lxcat_glass"
-        android:title="@string/lxs_cat_glass">
+        android:title="@string/lxs_cat_glass_3">
         <com.android.settings.loxy.ltd.LoxySliderPreference
             android:key="loxy_glass_blur"
             android:title="@string/lxs_loxy_glass_blur_t"

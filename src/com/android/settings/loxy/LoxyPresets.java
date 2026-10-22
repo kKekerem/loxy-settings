@@ -52,7 +52,10 @@ final class LoxyPresets {
                 if (key.equals(LoxyKeys.FIRST_BOOT_DONE) || key.equals(LoxyKeys.SOLAR_LEVEL)
                         || key.equals(LoxyKeys.EXTRA_DARK_ACTIVE)
                         || key.equals(LoxyKeys.QUALITY_TIER)
-                        || key.equals(LoxyKeys.ROOT_ENABLED)) {
+                        || key.equals(LoxyKeys.ROOT_ENABLED)
+                        // Runtime flag of LoxyServices, and the user's named themes (data).
+                        || key.equals(LoxyKeys.ISLAND_VISIBLE)
+                        || key.equals(LoxyKeys.SAVED_THEMES)) {
                     continue;
                 }
                 Settings.Secure.putString(cr, key, null);

@@ -75,7 +75,29 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
         PAGES.put("loxy_page_sound", R.xml.loxy_page_sound);
         PAGES.put("loxy_page_keyboard", R.xml.loxy_page_keyboard);
         PAGES.put("loxy_page_performance", R.xml.loxy_page_performance);
+        PAGES.put("loxy_page_motion_tune", R.xml.loxy_page_motion_tune);
+        PAGES.put("loxy_page_navigation", R.xml.loxy_page_navigation);
+        PAGES.put("loxy_page_multiwindow", R.xml.loxy_page_multiwindow);
+        PAGES.put("loxy_page_log", R.xml.loxy_page_log);
     }
+
+    /** §1.3 glass detail keys ("Cam ayrıntılarını sıfırla" clears them). */
+    private static final String[] ICON_GLASS_KEYS = {
+        LoxyKeys.ICON_GLASS, LoxyKeys.ICON_SPECULAR, LoxyKeys.ICON_HL_TOP,
+        LoxyKeys.ICON_HL_BOTTOM, LoxyKeys.ICON_EDGE_DEF, LoxyKeys.ICON_REFRACTION,
+        LoxyKeys.ICON_REFR_HEIGHT, LoxyKeys.ICON_DISPERSION, LoxyKeys.ICON_TRANSLUCENCY,
+        LoxyKeys.ICON_FROST, LoxyKeys.ICON_SHADOW, LoxyKeys.ICON_SHADOW_AMT,
+        LoxyKeys.ICON_DEPTH, LoxyKeys.ICON_LIGHT_ANGLE, LoxyKeys.ICON_TILT,
+    };
+
+    /** §2.2 tuning keys ("İnce ayarı sıfırla" clears them). */
+    private static final String[] MOTION_TUNE_KEYS = {
+        LoxyKeys.MOTION_SPEED, LoxyKeys.MOTION_BOUNCE, LoxyKeys.MOTION_MOVE_DAMPING,
+        LoxyKeys.MOTION_MOVE_STIFFNESS, LoxyKeys.MOTION_SCALE_DAMPING,
+        LoxyKeys.MOTION_SCALE_STIFFNESS, LoxyKeys.MOTION_WALL_SCALE, LoxyKeys.MOTION_HOME_SCALE,
+        LoxyKeys.MOTION_CORNER, LoxyKeys.MOTION_ICON_BLUR, LoxyKeys.MOTION_WALL_BLUR,
+        LoxyKeys.MOTION_BLUR_LEVEL,
+    };
 
     private LoxySecureDataStore mStore;
 
@@ -259,6 +281,15 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
                 for (String s : LoxyMaterial.SURFACES) {
                     Settings.Secure.putInt(cr, LoxyKeys.MATERIAL_PREFIX + s, LoxyMaterial.OPAQUE);
                 }
+                break;
+            // ---- Section resets: unset keys = the documented defaults (renderers' own)
+            case "loxy_action_icon_glass_reset":
+                mStore.discardStaged(ICON_GLASS_KEYS);
+                for (String k : ICON_GLASS_KEYS) Settings.Secure.putString(cr, k, null);
+                break;
+            case "loxy_action_motion_tune_reset":
+                mStore.discardStaged(MOTION_TUNE_KEYS);
+                for (String k : MOTION_TUNE_KEYS) Settings.Secure.putString(cr, k, null);
                 break;
             default:
                 return;

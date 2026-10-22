@@ -21,6 +21,14 @@
             <extra android:name="loxy_page" android:value="loxy_page_motion" />
         </Preference>
         <Preference
+            android:key="lx_p_motion_tune"
+            android:title="@string/lxs_lx_p_motion_tune_t"
+            android:summary="@string/lxs_lx_p_motion_tune_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_motion_tune" />
+        </Preference>
+        <Preference
             android:key="lx_p_boot"
             android:title="@string/lxs_lx_p_boot_t"
             android:summary="@string/lxs_lx_p_boot_s"

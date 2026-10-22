@@ -23,6 +23,13 @@ import org.json.JSONObject;
  *  - loxy_v_font / loxy_v_shape -> THEME_CUSTOMIZATION_OVERLAY_PACKAGES json
  *  - loxy_v_accent              -> loxy_accent_color (hex string <-> int)
  *  - loxy_v_clock_face          -> lock_screen_custom_clock_face json
+ *  - loxy_v_back_left / _right  -> Secure back_gesture_inset_scale_left/right (AOSP floats,
+ *                                  slider index into config_backGestureInsetScales)
+ *  - loxy_v_force_resizable     -> Global force_resizable_activities
+ *  - loxy_v_freeform            -> Global enable_freeform_support
+ *  - loxy_v_edge_{left,right}_{up,down} -> one slot of the loxy_edge_gestures JSON
+ * Float keys (loxy_motion_*_damping, *_stiffness, *_scale) are stored as strings ("0.93")
+ * while their sliders work on ints (hundredths, see {@link #floatScale}).
  */
 public class LoxySecureDataStore extends PreferenceDataStore {
     private static final String TAG = "LoxyDataStore";
@@ -31,6 +38,68 @@ public class LoxySecureDataStore extends PreferenceDataStore {
     public static final String V_SHAPE = "loxy_v_shape";
     public static final String V_ACCENT = "loxy_v_accent";
     public static final String V_CLOCK_FACE = "loxy_v_clock_face";
+    public static final String V_BACK_LEFT = "loxy_v_back_left";
+    public static final String V_BACK_RIGHT = "loxy_v_back_right";
+    public static final String V_FORCE_RESIZABLE = "loxy_v_force_resizable";
+    public static final String V_FREEFORM = "loxy_v_freeform";
+    public static final String V_EDGE_PREFIX = "loxy_v_edge_";
+    /** Slots of loxy_edge_gestures (LoxyKeys.EDGE_GESTURES contract). */
+    public static final String[] EDGE_SLOTS = {"left_up", "left_down", "right_up", "right_down"};
+    public static final String EDGE_NONE = "none";
+
+    /** AOSP default when config_backGestureInsetScales cannot be read. */
+    private static final float[] BACK_SCALES_DEFAULT = {0.60f, 1.00f, 1.33f};
+
+    /**
+     * Float keys and the factor between the stored float and the slider's int
+     * (damping 0.93 = slider 93, stiffness 224 = slider 224).
+     */
+    public static float floatScale(String key) {
+        switch (key) {
+            case LoxyKeys.MOTION_MOVE_DAMPING:
+            case LoxyKeys.MOTION_SCALE_DAMPING:
+            case LoxyKeys.MOTION_WALL_SCALE:
+            case LoxyKeys.MOTION_HOME_SCALE:
+                return 100f;
+            case LoxyKeys.MOTION_MOVE_STIFFNESS:
+            case LoxyKeys.MOTION_SCALE_STIFFNESS:
+                return 1f;
+            default:
+                return 0f;
+        }
+    }
+
+    /** Back gesture inset scales offered by the platform (AOSP's own slider uses them too). */
+    public static float[] backScales() {
+        try {
+            android.content.res.TypedArray a = android.content.res.Resources.getSystem()
+                    .obtainTypedArray(com.android.internal.R.array.config_backGestureInsetScales);
+            float[] out = new float[a.length()];
+            for (int i = 0; i < out.length; i++) out[i] = a.getFloat(i, 1f);
+            a.recycle();
+            if (out.length > 0) return out;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "config_backGestureInsetScales", e);
+        }
+        return BACK_SCALES_DEFAULT;
+    }
+
+    private static String backKey(String key) {
+        return V_BACK_LEFT.equals(key) ? Settings.Secure.BACK_GESTURE_INSET_SCALE_LEFT
+                : Settings.Secure.BACK_GESTURE_INSET_SCALE_RIGHT;
+    }
+
+    private static String globalKey(String key) {
+        return V_FORCE_RESIZABLE.equals(key)
+                ? Settings.Global.DEVELOPMENT_FORCE_RESIZABLE_ACTIVITIES
+                : Settings.Global.DEVELOPMENT_ENABLE_FREEFORM_WINDOWS_SUPPORT;
+    }
+
+    /** Formats a float for Settings.Secure; always '.' (Turkish locale writes ','). */
+    public static String formatFloat(float v, float scale) {
+        return scale >= 100f ? String.format(java.util.Locale.ROOT, "%.2f", v)
+                : String.format(java.util.Locale.ROOT, "%.0f", v);
+    }
 
     private static final String CAT_FONT = "android.theme.customization.font";
     private static final String CAT_SHAPE = "android.theme.customization.adaptive_icon_shape";
@@ -84,6 +153,11 @@ public class LoxySecureDataStore extends PreferenceDataStore {
         mStaged.clear();
     }
 
+    /** Drops waiting values of the given keys only (section resets). */
+    public void discardStaged(String[] keys) {
+        for (String k : keys) mStaged.remove(k);
+    }
+
     /** Read-only view of the waiting values (the page preview draws them). */
     public java.util.Map<String, Object> stagedValues() {
         return java.util.Collections.unmodifiableMap(mStaged);
@@ -109,14 +183,33 @@ public class LoxySecureDataStore extends PreferenceDataStore {
     }
 
     private void writeBoolean(String key, boolean value) {
+        if (V_FORCE_RESIZABLE.equals(key) || V_FREEFORM.equals(key)) {
+            Settings.Global.putInt(mResolver, globalKey(key), value ? 1 : 0);
+            return;
+        }
         Settings.Secure.putInt(mResolver, key, value ? 1 : 0);
     }
 
     private void writeInt(String key, int value) {
+        if (V_BACK_LEFT.equals(key) || V_BACK_RIGHT.equals(key)) {
+            float[] scales = backScales();
+            int i = Math.max(0, Math.min(scales.length - 1, value));
+            Settings.Secure.putFloat(mResolver, backKey(key), scales[i]);
+            return;
+        }
+        float scale = floatScale(key);
+        if (scale > 0f) {
+            Settings.Secure.putString(mResolver, key, formatFloat(value / scale, scale));
+            return;
+        }
         Settings.Secure.putInt(mResolver, key, value);
     }
 
     private void writeString(String key, String value) {
+        if (key.startsWith(V_EDGE_PREFIX)) {
+            putEdgeGesture(key.substring(V_EDGE_PREFIX.length()), value);
+            return;
+        }
         switch (key) {
             case V_FONT:
                 putOverlayCategory(CAT_FONT, value);
@@ -178,18 +271,49 @@ public class LoxySecureDataStore extends PreferenceDataStore {
     @Override
     public boolean getBoolean(String key, boolean defValue) {
         if (mStaged.get(key) instanceof Boolean) return (Boolean) mStaged.get(key);
+        if (V_FORCE_RESIZABLE.equals(key) || V_FREEFORM.equals(key)) {
+            return Settings.Global.getInt(mResolver, globalKey(key), defValue ? 1 : 0) != 0;
+        }
         return Settings.Secure.getInt(mResolver, key, defValue ? 1 : 0) != 0;
     }
 
     @Override
     public int getInt(String key, int defValue) {
         if (mStaged.get(key) instanceof Integer) return (Integer) mStaged.get(key);
+        if (V_BACK_LEFT.equals(key) || V_BACK_RIGHT.equals(key)) {
+            float now = Settings.Secure.getFloat(mResolver, backKey(key), 1.0f);
+            float[] scales = backScales();
+            int best = Math.max(0, Math.min(scales.length - 1, defValue));
+            float bestD = Float.MAX_VALUE;
+            for (int i = 0; i < scales.length; i++) {
+                float d = Math.abs(scales[i] - now);
+                if (d < bestD) {
+                    bestD = d;
+                    best = i;
+                }
+            }
+            return best;
+        }
+        float scale = floatScale(key);
+        if (scale > 0f) {
+            String raw = Settings.Secure.getString(mResolver, key);
+            if (raw == null || raw.isEmpty()) return defValue;
+            try {
+                return Math.round(Float.parseFloat(raw.trim().replace(',', '.')) * scale);
+            } catch (NumberFormatException e) {
+                return defValue;
+            }
+        }
         return Settings.Secure.getInt(mResolver, key, defValue);
     }
 
     @Override
     public String getString(String key, String defValue) {
         if (mStaged.get(key) instanceof String) return (String) mStaged.get(key);
+        if (key.startsWith(V_EDGE_PREFIX)) {
+            return edgeGestures(mResolver).optString(key.substring(V_EDGE_PREFIX.length()),
+                    defValue != null ? defValue : EDGE_NONE);
+        }
         switch (key) {
             case V_FONT:
                 return getOverlayCategory(CAT_FONT, defValue);
@@ -308,5 +432,33 @@ public class LoxySecureDataStore extends PreferenceDataStore {
     private String getClockFace(String defValue) {
         String v = Settings.Secure.getString(mResolver, LoxyKeys.CLOCK_STYLE);
         return v == null ? defValue : v;
+    }
+
+    // ---------------------------------------------------------------- edge gestures
+    /** The loxy_edge_gestures JSON ({slot: action}); a missing slot means off. */
+    public static JSONObject edgeGestures(ContentResolver cr) {
+        String raw = Settings.Secure.getString(cr, LoxyKeys.EDGE_GESTURES);
+        try {
+            return (raw == null || raw.isEmpty()) ? new JSONObject() : new JSONObject(raw);
+        } catch (JSONException e) {
+            return new JSONObject();
+        }
+    }
+
+    private void putEdgeGesture(String slot, String action) {
+        JSONObject json = edgeGestures(mResolver);
+        try {
+            if (action == null || action.isEmpty() || EDGE_NONE.equals(action)) {
+                json.remove(slot);
+            } else {
+                json.put(slot, action);
+            }
+        } catch (JSONException e) {
+            Log.w(TAG, "edge gestures json", e);
+            return;
+        }
+        // Empty object = every edge off; LoxyServices treats a missing value the same way.
+        Settings.Secure.putString(mResolver, LoxyKeys.EDGE_GESTURES,
+                json.length() == 0 ? null : json.toString());
     }
 }

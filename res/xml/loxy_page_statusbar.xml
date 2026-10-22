@@ -41,6 +41,12 @@
             android:title="@string/lxs_loxy_sb_net_speed_t"
             android:summary="@string/lxs_loxy_sb_net_speed_s"
             android:defaultValue="false" />
+        <Preference
+            android:key="lx_sb_icons"
+            android:title="@string/lxs_lx_sb_icons_t"
+            android:summary="@string/lxs_lx_sb_icons_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyStatusIconsFragment" />
     </PreferenceCategory>
 
     <PreferenceCategory

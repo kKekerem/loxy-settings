@@ -54,6 +54,11 @@
             android:title="@string/lxs_loxy_home_search_t"
             android:summary="@string/lxs_loxy_home_search_s"
             android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_home_lock"
+            android:title="@string/lxs_loxy_home_lock_t"
+            android:summary="@string/lxs_loxy_home_lock_s"
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <PreferenceCategory

@@ -45,6 +45,26 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="lxcat_history"
+        android:title="@string/lxs_cat_history">
+        <Preference
+            android:key="lx_notif_history"
+            android:title="@string/lxs_lx_notif_history_t"
+            android:summary="@string/lxs_lx_notif_history_s"
+            android:persistent="false">
+            <intent android:action="android.settings.NOTIFICATION_HISTORY"
+                android:targetPackage="com.android.settings"
+                android:targetClass="com.android.settings.notification.history.NotificationHistoryActivity" />
+        </Preference>
+        <Preference
+            android:key="lx_notif_filters"
+            android:title="@string/lxs_lx_notif_filters_t"
+            android:summary="@string/lxs_lx_notif_filters_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyNotifFiltersFragment" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_edge"
         android:title="@string/lxs_cat_edge">
         <SwitchPreferenceCompat

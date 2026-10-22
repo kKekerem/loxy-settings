@@ -51,7 +51,7 @@
 
     <PreferenceCategory
         android:key="lxcat_power"
-        android:title="@string/lxs_cat_power">
+        android:title="@string/lxs_cat_power_2">
         <ListPreference
             android:key="loxy_power_anim"
             android:title="@string/lxs_loxy_power_anim_t"

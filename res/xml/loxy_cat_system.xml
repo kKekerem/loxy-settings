@@ -13,6 +13,36 @@
         android:key="lxcat_system"
         android:title="@string/lxs_cat_system">
         <Preference
+            android:key="lx_p_nav"
+            android:title="@string/lxs_lx_p_nav_t"
+            android:summary="@string/lxs_lx_p_nav_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_navigation" />
+        </Preference>
+        <Preference
+            android:key="lx_p_mw"
+            android:title="@string/lxs_lx_p_mw_t"
+            android:summary="@string/lxs_lx_p_mw_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_multiwindow" />
+        </Preference>
+        <Preference
+            android:key="lx_p_log"
+            android:title="@string/lxs_lx_p_log_t"
+            android:summary="@string/lxs_lx_p_log_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_log" />
+        </Preference>
+        <Preference
+            android:key="lx_settings_layout"
+            android:title="@string/lxs_lx_settings_layout_t"
+            android:summary="@string/lxs_lx_settings_layout_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxySettingsLayoutFragment" />
+        <Preference
             android:key="lx_p_perf"
             android:title="@string/lxs_lx_p_perf_t"
             android:summary="@string/lxs_lx_p_perf_s"

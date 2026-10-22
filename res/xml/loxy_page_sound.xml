@@ -11,7 +11,7 @@
 
     <PreferenceCategory
         android:key="lxcat_theme"
-        android:title="@string/lxs_cat_theme">
+        android:title="@string/lxs_cat_theme_2">
         <ListPreference
             android:key="loxy_sound_theme"
             android:title="@string/lxs_loxy_sound_theme_t"

@@ -27,6 +27,11 @@ public class LoxySliderPreference extends SliderPreference {
         super(context, attrs, defStyleAttr);
         mSpring = new LoxyComponentStyle.SliderTouchSpring(context);
         setExtraTouchListener(mSpring);
+        // Float keys run on hundredths: show "0,93" instead of "93" in the value label.
+        String key = getKey();
+        if (key != null && com.android.settings.loxy.LoxySecureDataStore.floatScale(key) >= 100f) {
+            setLabelFormater(v -> String.format(java.util.Locale.getDefault(), "%.2f", v / 100f));
+        }
     }
 
     public LoxySliderPreference(@NonNull Context context, @Nullable AttributeSet attrs) {

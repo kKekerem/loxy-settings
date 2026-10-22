@@ -635,6 +635,68 @@
         <item>balanced</item>
         <item>performance</item>
     </string-array>
+    <string-array name="loxy_icon_mode_entries" translatable="false">
+        <item>Varsayılan</item>
+        <item>Koyu</item>
+        <item>Açık cam</item>
+        <item>Koyu cam</item>
+        <item>Renkli ton</item>
+        <item>Çift ton</item>
+        <item>Üç ton</item>
+    </string-array>
+    <string-array name="loxy_icon_mode_values" translatable="false">
+        <item>default</item>
+        <item>dark</item>
+        <item>clear_light</item>
+        <item>clear_dark</item>
+        <item>tinted</item>
+        <item>duo</item>
+        <item>trio</item>
+    </string-array>
+    <string-array name="loxy_icon_specular_entries" translatable="false">
+        <item>Otomatik</item>
+        <item>İçte</item>
+        <item>Dışta</item>
+        <item>Kapalı</item>
+    </string-array>
+    <string-array name="loxy_icon_specular_values" translatable="false">
+        <item>auto</item>
+        <item>inside</item>
+        <item>outside</item>
+        <item>off</item>
+    </string-array>
+    <string-array name="loxy_icon_shadow_entries" translatable="false">
+        <item>Nötr</item>
+        <item>Renkli</item>
+        <item>Yok</item>
+    </string-array>
+    <string-array name="loxy_icon_shadow_values" translatable="false">
+        <item>neutral</item>
+        <item>chromatic</item>
+        <item>none</item>
+    </string-array>
+    <string-array name="loxy_edge_action_entries" translatable="false">
+        <item>Kapalı</item>
+        <item>Geri</item>
+        <item>Ana ekran</item>
+        <item>Son uygulamalar</item>
+        <item>Bildirimler</item>
+        <item>Hızlı ayarlar</item>
+        <item>Ekran görüntüsü</item>
+        <item>El feneri</item>
+        <item>Ekranı kilitle</item>
+    </string-array>
+    <string-array name="loxy_edge_action_values" translatable="false">
+        <item>none</item>
+        <item>back</item>
+        <item>home</item>
+        <item>recents</item>
+        <item>notifications</item>
+        <item>quick_settings</item>
+        <item>screenshot</item>
+        <item>flashlight</item>
+        <item>lock</item>
+    </string-array>
     <string-array name="loxy_app_color_names" translatable="false">
         <item>Otomatik (duvar kağıdı)</item>
         <item>Loxy Siyan</item>
