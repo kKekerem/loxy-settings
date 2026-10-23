@@ -34,6 +34,11 @@
             android:title="@string/lxs_loxy_clock_glass_t"
             android:summary="@string/lxs_loxy_clock_glass_s"
             android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_clock_depth"
+            android:title="@string/lxs_loxy_clock_depth_t"
+            android:summary="@string/lxs_loxy_clock_depth_s"
+            android:defaultValue="true" />
         <com.android.settings.loxy.ltd.LoxySliderPreference
             android:key="loxy_clock_alpha"
             android:title="@string/lxs_loxy_clock_alpha_t"

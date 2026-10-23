@@ -169,6 +169,8 @@
     <string name="lxs_loxy_v_clock_face_t">Saat stili</string>
     <string name="lxs_loxy_clock_glass_t">Sıvı cam rakamlar</string>
     <string name="lxs_loxy_clock_glass_s">Kapalıysa düz (solid) renk</string>
+    <string name="lxs_loxy_clock_depth_t">Derinlik efekti</string>
+    <string name="lxs_loxy_clock_depth_s">Saat, fotoğraftaki nesnelerin arkasına geçer</string>
     <string name="lxs_loxy_clock_alpha_t">Saydamlık</string>
     <string name="lxs_loxy_clock_weight_t">Kalınlık</string>
     <string name="lxs_loxy_clock_color_t">Renk</string>
