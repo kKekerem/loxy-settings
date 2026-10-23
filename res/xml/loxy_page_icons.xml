@@ -12,12 +12,13 @@
     <PreferenceCategory
         android:key="lxcat_mode"
         android:title="@string/lxs_cat_mode">
-        <com.android.settings.loxy.LoxyChoiceStripPreference
+        <ListPreference
             android:key="loxy_icon_mode"
             android:title="@string/lxs_loxy_icon_mode_t"
             android:entries="@array/loxy_icon_mode_entries"
             android:entryValues="@array/loxy_icon_mode_values"
-            android:defaultValue="default" />
+            android:defaultValue="default"
+            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
     <PreferenceCategory

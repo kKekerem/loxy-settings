@@ -107,7 +107,7 @@ public class LoxyPreviewPreference extends Preference {
         mComponents.setVisibility(show ? View.VISIBLE : View.GONE);
         if (!show) return;
         String sw = value(LoxyKeys.SWITCH_STYLE, LoxyDesign.SWITCH_STYLE_M3);
-        String sl = value(LoxyKeys.SLIDER_STYLE, LoxyDesign.SLIDER_STYLE_THICK);
+        String sl = value(LoxyKeys.SLIDER_STYLE, LoxyDesign.SLIDER_STYLE_M3);
         if (sw.equals(mBuiltSwitch) && sl.equals(mBuiltSlider)
                 && mComponents.getChildCount() > 0) {
             return;

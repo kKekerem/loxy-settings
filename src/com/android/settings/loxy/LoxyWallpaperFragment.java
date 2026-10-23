@@ -80,9 +80,9 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         {0xFF003B46, 0xFF07575B}, {0xFF2E1065, 0xFF7C3AED}, {0xFFF2F2F7, 0xFFD1D1D6},
     };
     private static final String[][] EFFECTS = {
-        {"rain", "Yağmur (Objelere Çarpar)"},
-        {"snow", "Kar Yağışı"},
-        {"fog", "Derin Sis"},
+        {"rain", "Yağmur"},
+        {"snow", "Kar"},
+        {"fog", "Sis"},
         {"none", "Kapalı"}
     };
     private static final int REQ_PHOTO_WALL = 201;
@@ -188,28 +188,32 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
     private void refreshEffectChips(Context ctx) {
         if (mEffectContainer == null) return;
         mEffectContainer.removeAllViews();
-        String current = LoxyKeys.getString(ctx.getContentResolver(), LoxyKeys.WALL_EFFECT, "rain");
-        int accent = LoxyDesign.accent(ctx);
+        String current = LoxyKeys.getString(ctx.getContentResolver(), LoxyKeys.WALL_EFFECT, "none");
+        // Stock Material 3 segmented buttons (user decision 23 Oct: AOSP / M3 components only).
+        com.google.android.material.button.MaterialButtonToggleGroup group =
+                new com.google.android.material.button.MaterialButtonToggleGroup(ctx);
+        group.setSingleSelection(true);
+        group.setSelectionRequired(true);
         for (String[] ef : EFFECTS) {
-            final String code = ef[0];
-            final String title = ef[1].split(" ")[0];
-            boolean sel = code.equals(current);
-            TextView chip = text(ctx, title, 13, true);
-            chip.setGravity(Gravity.CENTER);
-            chip.setPadding(dp(10), dp(10), dp(10), dp(10));
-            chip.setTextColor(sel ? 0xFFFFFFFF : LoxyDesign.textPrimary(ctx));
-            int bg = sel ? accent : LoxyDesign.cardPressed(ctx);
-            chip.setBackground(new LoxySquircleDrawable(bg, dp(16)));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMargins(dp(3), 0, dp(3), 0);
-            chip.setOnClickListener(v -> {
-                Settings.Secure.putString(ctx.getContentResolver(), LoxyKeys.WALL_EFFECT, code);
-                refreshEffectChips(ctx);
-                Toast.makeText(ctx, "Efekt: " + ef[1], Toast.LENGTH_SHORT).show();
-            });
-            mEffectContainer.addView(chip, lp);
+            com.google.android.material.button.MaterialButton b =
+                    new com.google.android.material.button.MaterialButton(ctx, null,
+                            com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            b.setId(View.generateViewId());
+            b.setText(ef[1].split(" ")[0]);
+            b.setTag(ef[0]);
+            group.addView(b, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            if (ef[0].equals(current)) group.check(b.getId());
         }
+        group.addOnButtonCheckedListener((g, id, checked) -> {
+            if (!checked) return;
+            View v = g.findViewById(id);
+            if (v != null && v.getTag() instanceof String code) {
+                Settings.Secure.putString(ctx.getContentResolver(), LoxyKeys.WALL_EFFECT, code);
+            }
+        });
+        mEffectContainer.addView(group, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }
 
     private boolean isDark(Context ctx) {

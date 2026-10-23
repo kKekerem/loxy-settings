@@ -188,26 +188,30 @@ final class LoxyEditorUi {
         return LoxyCardDrawable.CENTER;
     }
 
-    /** Gives {@code row} the grouped-card background for {@code position} and LTD row padding. */
+    /**
+     * Gives {@code row} the stock SettingsLib grouped-card background for {@code position}
+     * (the same drawables AOSP Settings uses, user decision 23 Oct) and the row padding.
+     */
     static void card(View row, int position) {
         Context c = row.getContext();
-        LoxyCardDrawable d;
+        final int res;
         switch (position) {
             case LoxyCardDrawable.TOP:
-                d = new LoxyCardDrawable.Top();
+                res = com.android.settingslib.widget.theme.R.drawable
+                        .settingslib_round_background_top;
                 break;
             case LoxyCardDrawable.CENTER:
-                d = new LoxyCardDrawable.Center();
+                res = com.android.settingslib.widget.theme.R.drawable
+                        .settingslib_round_background_center;
                 break;
             case LoxyCardDrawable.BOTTOM:
-                d = new LoxyCardDrawable.Bottom();
+                res = com.android.settingslib.widget.theme.R.drawable
+                        .settingslib_round_background_bottom;
                 break;
             default:
-                d = new LoxyCardDrawable.Single();
+                res = com.android.settingslib.widget.theme.R.drawable.settingslib_round_background;
         }
-        // Only reads the density; there is no XML behind it.
-        d.inflate(c.getResources(), null, null, null);
-        row.setBackground(d);
+        row.setBackground(c.getDrawable(res));
         int h = dp(c, LoxyDesign.PAGE_MARGIN + LoxyDesign.CARD_PADDING);
         int v = dp(c, 10);
         row.setPadding(h, v, h, v);

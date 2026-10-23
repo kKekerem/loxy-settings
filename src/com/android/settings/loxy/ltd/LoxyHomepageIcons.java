@@ -40,7 +40,9 @@ public final class LoxyHomepageIcons {
         if (icon == null || context == null) return icon;
         try {
             String mode = LoxyKeys.getString(context.getContentResolver(),
-                    LoxyKeys.SETTINGS_ICON_TINT, "category");
+                    LoxyKeys.SETTINGS_ICON_TINT, "aosp");
+            // User decision 23 Oct: stock AOSP icons unless a Loxy tint is chosen.
+            if ("aosp".equals(mode)) return icon;
             Drawable glyph = extractForegroundGlyph(icon);
             if (glyph == null) glyph = icon;
 

@@ -32,6 +32,66 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="lxcat_island_show"
+        android:title="@string/lxs_cat_island_show">
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_call"
+            android:title="@string/lxs_loxy_island_show_call_t"
+            android:summary="@string/lxs_loxy_island_show_call_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_media"
+            android:title="@string/lxs_loxy_island_show_media_t"
+            android:summary="@string/lxs_loxy_island_show_media_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_timer"
+            android:title="@string/lxs_loxy_island_show_timer_t"
+            android:summary="@string/lxs_loxy_island_show_timer_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_nav"
+            android:title="@string/lxs_loxy_island_show_nav_t"
+            android:summary="@string/lxs_loxy_island_show_nav_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_rec"
+            android:title="@string/lxs_loxy_island_show_rec_t"
+            android:summary="@string/lxs_loxy_island_show_rec_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_alarm"
+            android:title="@string/lxs_loxy_island_show_alarm_t"
+            android:summary="@string/lxs_loxy_island_show_alarm_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_apps"
+            android:title="@string/lxs_loxy_island_show_apps_t"
+            android:summary="@string/lxs_loxy_island_show_apps_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_battery"
+            android:title="@string/lxs_loxy_island_show_battery_t"
+            android:summary="@string/lxs_loxy_island_show_battery_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_bluetooth"
+            android:title="@string/lxs_loxy_island_show_bluetooth_t"
+            android:summary="@string/lxs_loxy_island_show_bluetooth_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_ringer"
+            android:title="@string/lxs_loxy_island_show_ringer_t"
+            android:summary="@string/lxs_loxy_island_show_ringer_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_island_show_level"
+            android:title="@string/lxs_loxy_island_show_level_t"
+            android:summary="@string/lxs_loxy_island_show_level_s"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_apps"
         android:title="@string/lxs_cat_apps">
         <Preference

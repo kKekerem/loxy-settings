@@ -35,7 +35,7 @@
             android:title="@string/lxs_loxy_wall_effect_t"
             android:entries="@array/loxy_wall_effect_entries"
             android:entryValues="@array/loxy_wall_effect_values"
-            android:defaultValue="rain"
+            android:defaultValue="none"
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 

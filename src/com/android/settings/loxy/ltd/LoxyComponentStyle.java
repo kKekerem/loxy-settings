@@ -52,7 +52,7 @@ public final class LoxyComponentStyle {
     }
 
     public static String sliderStyle(ContentResolver cr) {
-        return LoxyKeys.getString(cr, LoxyKeys.SLIDER_STYLE, LoxyDesign.SLIDER_STYLE_THICK);
+        return LoxyKeys.getString(cr, LoxyKeys.SLIDER_STYLE, LoxyDesign.SLIDER_STYLE_M3);
     }
 
     // ---------------------------------------------------------------- slider
@@ -130,7 +130,7 @@ public final class LoxyComponentStyle {
     public static final class SliderTouchSpring implements Slider.OnSliderTouchListener {
         private final Context mContext;
         private Slider mSlider;
-        private String mStyle = LoxyDesign.SLIDER_STYLE_THICK;
+        private String mStyle = LoxyDesign.SLIDER_STYLE_M3;
         private final LoxySpringValue mPress;
 
         public SliderTouchSpring(Context context) {

@@ -22,18 +22,20 @@
     <PreferenceCategory
         android:key="lxcat_app"
         android:title="@string/lxs_cat_app">
-        <com.android.settings.loxy.LoxyChoiceStripPreference
+        <ListPreference
             android:key="loxy_motion_open"
             android:title="@string/lxs_loxy_motion_open_t"
             android:entries="@array/loxy_motion_variant_entries"
             android:entryValues="@array/loxy_motion_variant_values"
-            android:defaultValue="0" />
-        <com.android.settings.loxy.LoxyChoiceStripPreference
+            android:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
             android:key="loxy_motion_close"
             android:title="@string/lxs_loxy_motion_close_t"
             android:entries="@array/loxy_motion_variant_entries"
             android:entryValues="@array/loxy_motion_variant_values"
-            android:defaultValue="0" />
+            android:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
         <Preference
             android:key="lx_motion_tune_sub"
             android:title="@string/lxs_lx_motion_tune_sub_t"

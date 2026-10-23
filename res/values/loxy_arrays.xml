@@ -10,11 +10,13 @@
         <item>button</item>
     </string-array>
     <string-array name="loxy_settings_icon_tint_entries" translatable="false">
+        <item>AOSP (değiştirilmemiş)</item>
         <item>Kategori tonu</item>
         <item>Tek renk gri</item>
         <item>Vurgu rengi</item>
     </string-array>
     <string-array name="loxy_settings_icon_tint_values" translatable="false">
+        <item>aosp</item>
         <item>category</item>
         <item>gray</item>
         <item>accent</item>
@@ -124,13 +126,13 @@
         <item>pill</item>
     </string-array>
     <string-array name="loxy_slider_style_entries" translatable="false">
+        <item>Material 3 (AOSP)</item>
         <item>Kalın (dokununca büyür)</item>
-        <item>Material 3 (dikey tutamaç)</item>
         <item>İnce</item>
     </string-array>
     <string-array name="loxy_slider_style_values" translatable="false">
-        <item>thick</item>
         <item>m3</item>
+        <item>thick</item>
         <item>thin</item>
     </string-array>
     <string-array name="loxy_clock_color_entries" translatable="false">
@@ -330,6 +332,7 @@
         <item>Cam mercek</item>
         <item>Çiçeklenme</item>
         <item>Nabız</item>
+        <item>Arkadan geçen ışık (arka sensör)</item>
         <item>Minimal</item>
         <item>Kapalı</item>
     </string-array>
@@ -344,6 +347,7 @@
         <item>glass</item>
         <item>bloom</item>
         <item>pulse</item>
+        <item>rear</item>
         <item>minimal</item>
         <item>off</item>
     </string-array>
