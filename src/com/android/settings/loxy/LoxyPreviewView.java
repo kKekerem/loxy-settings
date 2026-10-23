@@ -1670,27 +1670,51 @@ public class LoxyPreviewView extends View {
         capsuleControls(c, cap, stage);
     }
 
-    /** Controls inside the capsule: phone basics when nothing is active (§8d). */
+    /**
+     * Controls inside the capsule: phone basics when nothing is active (§8d), as the real island
+     * draws them. Half stage: one row of small white glyphs. Full stage: two rows of round tonal
+     * buttons (the active ones in the accent colour). Everything stays inside the capsule.
+     * Plain single-colour glyphs only (the homepage icons carry their own coloured plates).
+     */
     private void capsuleControls(Canvas c, RectF cap, float stage) {
         if (stage < 0.25f) return;
-        int[] icons = {R.drawable.ic_homepage_display, R.drawable.ic_homepage_network,
-                R.drawable.ic_homepage_connected_device, R.drawable.ic_homepage_modes,
-                R.drawable.ic_homepage_sound, R.drawable.ic_homepage_notification};
-        int n = stage < 0.75f ? 3 : 6;
-        float size = Math.min(cap.height() * (n > 3 ? 0.32f : 0.55f), cap.width() / (n + 1.5f));
-        int rows = n > 3 ? 2 : 1;
-        int perRow = n / rows;
-        for (int i = 0; i < n; i++) {
-            float x = cap.left + cap.width() * (i % perRow + 0.5f) / perRow;
-            float y = cap.top + cap.height() * ((i / perRow) + 0.5f) / rows;
-            Drawable d = getContext().getDrawable(icons[i]);
-            if (d == null) continue;
-            d = d.mutate();
-            d.setTint(i % 3 == 0 ? mAccent : Color.WHITE);
-            d.setBounds(Math.round(x - size / 2f), Math.round(y - size / 2f),
-                    Math.round(x + size / 2f), Math.round(y + size / 2f));
-            d.draw(c);
+        int[] icons = {R.drawable.ic_settings_wireless, R.drawable.ic_settings_bluetooth,
+                R.drawable.ic_volume_up_24dp, R.drawable.ic_airplanemode_active,
+                R.drawable.ic_notifications, R.drawable.ic_screen_rotation_24dp};
+        int save = c.save();
+        c.clipRect(cap);
+        if (stage < 0.75f) {
+            float size = cap.height() * 0.46f;
+            float pad = cap.height() * 0.55f;
+            float span = cap.width() - 2 * pad;
+            for (int i = 0; i < 3; i++) {
+                float x = cap.left + pad + span * (i + 0.5f) / 3f;
+                drawGlyph(c, icons[i], x, cap.centerY(), size, Color.WHITE);
+            }
+        } else {
+            float pad = cap.width() * 0.08f;
+            float span = cap.width() - 2 * pad;
+            float r = Math.min(cap.height() * 0.17f, span / 3f * 0.36f);
+            for (int i = 0; i < 6; i++) {
+                float x = cap.left + pad + span * (i % 3 + 0.5f) / 3f;
+                float y = cap.top + cap.height() * (i < 3 ? 0.30f : 0.72f);
+                boolean on = i == 0 || i == 1;
+                mPaint.setColor(on ? mAccent : 0x33FFFFFF);
+                c.drawCircle(x, y, r, mPaint);
+                drawGlyph(c, icons[i], x, y, r * 1.05f, Color.WHITE);
+            }
         }
+        c.restoreToCount(save);
+    }
+
+    private void drawGlyph(Canvas c, int res, float cx, float cy, float size, int tint) {
+        Drawable d = getContext().getDrawable(res);
+        if (d == null) return;
+        d = d.mutate();
+        d.setTint(tint);
+        d.setBounds(Math.round(cx - size / 2f), Math.round(cy - size / 2f),
+                Math.round(cx + size / 2f), Math.round(cy + size / 2f));
+        d.draw(c);
     }
 
     /** Volume panel at its edge, real music level; mixer adds an app column. */
