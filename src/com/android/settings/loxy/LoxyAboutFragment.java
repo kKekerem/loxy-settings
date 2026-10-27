@@ -6,28 +6,37 @@ package com.android.settings.loxy;
 
 import android.app.ActivityManager;
 import android.app.settings.SettingsEnums;
+import android.app.usage.StorageStatsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Outline;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.StatFs;
 import android.os.SystemClock;
 import android.os.SystemProperties;
-import android.util.DisplayMetrics;
+import android.os.storage.StorageManager;
+import android.provider.Settings;
+import android.text.TextUtils;
+import android.text.format.Formatter;
 import android.util.TypedValue;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -36,18 +45,23 @@ import com.android.settings.R;
 import com.android.settings.core.InstrumentedFragment;
 import com.android.settings.core.SubSettingLauncher;
 import com.android.settings.deviceinfo.aboutphone.MyDeviceInfoFragment;
-import com.loxy.common.LoxySprings;
+import com.android.settings.loxy.ltd.LoxyCardDrawable;
+import com.loxy.common.LoxyDesign;
 import com.loxy.common.LoxySquircle;
-import com.loxy.common.LoxySquircleDrawable;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
- * Settings > About phone, Loxy edition (HyperOS-style showcase): the 3D crystal
- * (tap to spin, tap a lot for the Android easter egg), the only place where
- * the "Loxy OS" version badge appears, and live hardware / system cards.
+ * Settings > About phone, Loxy edition (user decision 27 Oct): the real Loxy logo (it leans
+ * with the phone), the only place where the "Loxy OS" version appears, and cards with live,
+ * real device data. A value the device does not report is left out, never shown as a
+ * placeholder. Colours are the system palette (extra dark: black, white and the accent).
  */
 public class LoxyAboutFragment extends InstrumentedFragment {
     private static final int EGG_TAPS = 7;
@@ -55,7 +69,7 @@ public class LoxyAboutFragment extends InstrumentedFragment {
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private TextView mRamValue;
-    private LoxyCrystalView mCrystal;
+    private LoxyLogoView mLogo;
     private int mTaps;
     private long mFirstTap;
 
@@ -80,77 +94,92 @@ public class LoxyAboutFragment extends InstrumentedFragment {
         ScrollView scroll = new ScrollView(ctx);
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(ctx, 16);
-        col.setPadding(pad, dp(ctx, 8), pad, dp(ctx, 24));
+        int margin = dp(ctx, LoxyDesign.PAGE_MARGIN);
+        col.setPadding(margin, dp(ctx, 8), margin, dp(ctx, 28));
         scroll.addView(col);
 
-        // ---------------- header: crystal + badge (top third, view only)
-        FrameLayout header = new FrameLayout(ctx);
-        // Real 3D glass crystal (AGSL ray traced per pixel): spins, precesses, drag to turn.
-        LoxyCrystalView crystal = new LoxyCrystalView(ctx);
-        crystal.setContentDescription(getString(R.string.loxy_about_logo_desc));
-        header.addView(crystal, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 280), Gravity.CENTER));
-        col.addView(header, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                dp(ctx, 284)));
-        mCrystal = crystal;
-        crystal.setOnClickListener(v -> onCrystalTap(ctx));
+        // ---------------- header (top third, viewing area): the logo and the version
+        mLogo = new LoxyLogoView(ctx);
+        mLogo.setContentDescription(getString(R.string.loxy_about_logo_desc));
+        mLogo.setOnClickListener(v -> onLogoTap());
+        col.addView(mLogo, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(ctx, 260)));
 
-        TextView title = text(ctx, "Loxy OS", 30, true, 0);
+        TextView title = text(ctx, "Loxy OS", 32, Typeface.create(Typeface.DEFAULT, 600, false),
+                LoxyDesign.textPrimary(ctx));
         title.setGravity(Gravity.CENTER);
         col.addView(title);
-        String version = SystemProperties.get("ro.loxy.version", "1.0");
-        String code = SystemProperties.get("ro.loxy.codename", "Genesis");
-        TextView badge = text(ctx, version + " · " + code, 14, false, 0);
-        badge.setGravity(Gravity.CENTER);
-        badge.setAlpha(0.7f);
-        col.addView(badge);
+        String version = SystemProperties.get("ro.loxy.version", "");
+        String code = SystemProperties.get("ro.loxy.codename", "");
+        String badge = TextUtils.isEmpty(code) ? version
+                : TextUtils.isEmpty(version) ? code : version + " · " + code;
+        if (!badge.isEmpty()) {
+            TextView v = text(ctx, badge, 15, Typeface.DEFAULT, LoxyDesign.textSecondary(ctx));
+            v.setGravity(Gravity.CENTER);
+            col.addView(v);
+        }
+        col.addView(spacer(ctx, 22));
 
-        // ---------------- live hardware cards
-        col.addView(spacer(ctx, 18));
-        DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
-        Display display = ctx.getDisplay();
-        float hz = display != null ? display.getRefreshRate() : 60f;
-        LinearLayout row1 = row(ctx);
-        row1.addView(card(ctx, getString(R.string.loxy_about_cpu), cpuName(),
-                Runtime.getRuntime().availableProcessors() + " " + getString(R.string.loxy_about_cores)
-                        + maxFreq()), weight());
-        LinearLayout ramCard = card(ctx, getString(R.string.loxy_about_ram), ramText(ctx), zramText());
-        mRamValue = (TextView) ramCard.getChildAt(1);
-        row1.addView(ramCard, weight());
-        col.addView(row1);
-        LinearLayout row2 = row(ctx);
-        row2.addView(card(ctx, getString(R.string.loxy_about_storage), storageText(),
-                getString(R.string.loxy_about_storage_sub)), weight());
-        row2.addView(card(ctx, getString(R.string.loxy_about_display),
-                dm.widthPixels + " × " + dm.heightPixels,
-                Math.round(hz) + " Hz · " + dm.densityDpi + " dpi"), weight());
-        col.addView(row2);
-        LinearLayout row3 = row(ctx);
-        row3.addView(card(ctx, getString(R.string.loxy_about_battery), batteryText(ctx),
-                getString(R.string.loxy_about_battery_sub)), weight());
-        row3.addView(card(ctx, getString(R.string.loxy_about_android),
-                Build.VERSION.RELEASE_OR_CODENAME, getString(R.string.loxy_about_patch)
-                        + " " + Build.VERSION.SECURITY_PATCH), weight());
-        col.addView(row3);
-        LinearLayout row4 = row(ctx);
-        row4.addView(card(ctx, getString(R.string.loxy_about_kernel),
-                shortKernel(), selinuxText()), weight());
-        row4.addView(card(ctx, getString(R.string.loxy_about_build), Build.DISPLAY,
-                Build.TYPE), weight());
-        col.addView(row4);
+        // ---------------- the device
+        String deviceName = Settings.Global.getString(ctx.getContentResolver(),
+                Settings.Global.DEVICE_NAME);
+        String model = model();
+        if (!TextUtils.isEmpty(deviceName)) {
+            col.addView(card(ctx, getString(R.string.loxy_about_device), deviceName,
+                    TextUtils.equals(deviceName, model) ? null : model), fullWidth(ctx));
+        } else if (!TextUtils.isEmpty(model)) {
+            col.addView(card(ctx, getString(R.string.loxy_about_model), model, null),
+                    fullWidth(ctx));
+        }
 
-        // ---------------- full device info
-        col.addView(spacer(ctx, 10));
-        TextView all = text(ctx, getString(R.string.loxy_about_all_info), 16, true, 0);
-        all.setPadding(dp(ctx, 18), dp(ctx, 16), dp(ctx, 18), dp(ctx, 16));
-        all.setBackground(new LoxySquircleDrawable(surfaceColor(ctx), dp(ctx, 22)));
+        // ---------------- hardware and software, only what the device really reports
+        List<View> cards = new ArrayList<>();
+        String cpu = cpuName();
+        if (!cpu.isEmpty()) {
+            cards.add(card(ctx, getString(R.string.loxy_about_cpu), cpu, cpuDetail()));
+        }
+        View ram = card(ctx, getString(R.string.loxy_about_ram), ramText(ctx),
+                getString(R.string.loxy_about_ram_sub));
+        mRamValue = (TextView) ((ViewGroup) ram).getChildAt(1);
+        cards.add(ram);
+        String storage = storageText(ctx);
+        if (storage != null) {
+            cards.add(card(ctx, getString(R.string.loxy_about_storage), storage,
+                    getString(R.string.loxy_about_storage_sub)));
+        }
+        View display = displayCard(ctx);
+        if (display != null) cards.add(display);
+        View battery = batteryCard(ctx);
+        if (battery != null) cards.add(battery);
+        cards.add(card(ctx, getString(R.string.loxy_about_android),
+                Build.VERSION.RELEASE_OR_PREVIEW_DISPLAY,
+                TextUtils.isEmpty(Build.VERSION.SECURITY_PATCH) ? null
+                        : getString(R.string.loxy_about_patch) + " "
+                                + Build.VERSION.SECURITY_PATCH));
+        String kernel = shortKernel();
+        if (!kernel.isEmpty()) {
+            cards.add(card(ctx, getString(R.string.loxy_about_kernel), kernel, selinuxText()));
+        }
+        cards.add(card(ctx, getString(R.string.loxy_about_build), Build.DISPLAY, Build.TYPE));
+        addGrid(ctx, col, cards);
+
+        // ---------------- AOSP's full device information
+        col.addView(spacer(ctx, 14));
+        LinearLayout all = LoxyEditorUi.row(ctx, null, getString(R.string.loxy_about_all_info),
+                null, null);
+        LoxyEditorUi.card(all, LoxyCardDrawable.SINGLE);
         all.setOnClickListener(v -> new SubSettingLauncher(ctx)
                 .setDestination(MyDeviceInfoFragment.class.getName())
                 .setSourceMetricsCategory(getMetricsCategory())
                 .setTitleRes(R.string.about_settings)
                 .launch());
-        col.addView(all);
+        // The list card brings the page margin itself (the column has it too): line its
+        // edges up with the cards above.
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMarginStart(-margin + dp(ctx, 5));
+        lp.setMarginEnd(-margin + dp(ctx, 5));
+        col.addView(all, lp);
         return scroll;
     }
 
@@ -166,15 +195,14 @@ public class LoxyAboutFragment extends InstrumentedFragment {
         mHandler.removeCallbacks(mLiveRam);
     }
 
-    private void onCrystalTap(Context ctx) {
+    private void onLogoTap() {
         long now = SystemClock.uptimeMillis();
         if (now - mFirstTap > EGG_WINDOW_MS) {
             mFirstTap = now;
             mTaps = 0;
         }
         mTaps++;
-        // A spring-driven burst of spin that settles back to the base speed.
-        if (mCrystal != null) mCrystal.boost();
+        if (mLogo != null) mLogo.nudge();
         if (mTaps >= EGG_TAPS) {
             mTaps = 0;
             try {
@@ -182,65 +210,114 @@ public class LoxyAboutFragment extends InstrumentedFragment {
                         .setClassName("android", "com.android.internal.app.PlatLogoActivity")
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (RuntimeException ignored) {
-                // easter egg unavailable
+                // the Android easter egg is not on this build
             }
         }
     }
 
     // ------------------------------------------------------------------ data
-    private static String cpuName() {
-        String soc = Build.SOC_MODEL;
-        if (soc != null && !soc.isEmpty() && !Build.UNKNOWN.equals(soc)) return soc;
-        return Build.HARDWARE;
+    private static boolean known(String s) {
+        return !TextUtils.isEmpty(s) && !Build.UNKNOWN.equalsIgnoreCase(s);
     }
 
-    private static String maxFreq() {
-        String khz = readLine("/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq");
-        if (khz == null) return "";
-        try {
-            return String.format(Locale.ROOT, " · %.2f GHz", Long.parseLong(khz.trim()) / 1e6);
-        } catch (NumberFormatException e) {
-            return "";
+    private static String model() {
+        String model = known(Build.MODEL) ? Build.MODEL : "";
+        if (known(Build.MANUFACTURER) && !model.toLowerCase(Locale.ROOT)
+                .startsWith(Build.MANUFACTURER.toLowerCase(Locale.ROOT))) {
+            model = Build.MANUFACTURER + " " + model;
         }
+        return model.trim();
+    }
+
+    private static String cpuName() {
+        String soc = known(Build.SOC_MODEL) ? Build.SOC_MODEL : "";
+        if (!soc.isEmpty() && known(Build.SOC_MANUFACTURER)
+                && !soc.toLowerCase(Locale.ROOT).contains(
+                        Build.SOC_MANUFACTURER.toLowerCase(Locale.ROOT))) {
+            soc = Build.SOC_MANUFACTURER + " " + soc;
+        }
+        if (soc.isEmpty() && known(Build.HARDWARE)) soc = Build.HARDWARE;
+        return soc;
+    }
+
+    /** "8 çekirdek · 2,05 GHz": the highest maximum clock of all cores, when cpufreq says. */
+    private String cpuDetail() {
+        int cores = Runtime.getRuntime().availableProcessors();
+        long maxKhz = 0;
+        File[] cpus = new File("/sys/devices/system/cpu").listFiles(
+                f -> f.getName().matches("cpu[0-9]+"));
+        if (cpus != null) {
+            for (File cpu : cpus) {
+                String v = readLine(cpu.getPath() + "/cpufreq/cpuinfo_max_freq");
+                try {
+                    if (v != null) maxKhz = Math.max(maxKhz, Long.parseLong(v.trim()));
+                } catch (NumberFormatException ignored) {
+                    // not a number: this core does not report its clock
+                }
+            }
+        }
+        String detail = cores + " " + getString(R.string.loxy_about_cores);
+        if (maxKhz > 0) {
+            detail += String.format(Locale.getDefault(), " · %.2f GHz", maxKhz / 1e6);
+        }
+        return detail;
     }
 
     private static String ramText(Context ctx) {
         ActivityManager am = ctx.getSystemService(ActivityManager.class);
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(mi);
-        double total = mi.totalMem / 1073741824.0;
-        double used = (mi.totalMem - mi.availMem) / 1073741824.0;
-        return String.format(Locale.ROOT, "%.1f / %.0f GB", used, Math.ceil(total));
+        return Formatter.formatShortFileSize(ctx, mi.totalMem - mi.availMem) + " / "
+                + Formatter.formatShortFileSize(ctx, mi.totalMem);
     }
 
-    private String zramText() {
-        String bytes = readLine("/sys/block/zram0/disksize");
+    /** Used / total of the internal storage, the total as the device is sold (64 GB, …). */
+    private static String storageText(Context ctx) {
         try {
-            long b = bytes == null ? 0 : Long.parseLong(bytes.trim());
-            return b > 0 ? String.format(Locale.ROOT, "+ %.1f GB ZRAM", b / 1073741824.0)
-                    : getString(R.string.loxy_about_ram_sub);
-        } catch (NumberFormatException e) {
-            return getString(R.string.loxy_about_ram_sub);
+            StorageStatsManager ssm = ctx.getSystemService(StorageStatsManager.class);
+            long total = ssm.getTotalBytes(StorageManager.UUID_DEFAULT);
+            long free = ssm.getFreeBytes(StorageManager.UUID_DEFAULT);
+            if (total <= 0) return null;
+            return Formatter.formatShortFileSize(ctx, total - free) + " / "
+                    + Formatter.formatShortFileSize(ctx, total);
+        } catch (IOException | RuntimeException e) {
+            return null;
         }
     }
 
-    private static String storageText() {
-        StatFs fs = new StatFs(Environment.getDataDirectory().getPath());
-        double total = fs.getTotalBytes() / 1e9;
-        double used = (fs.getTotalBytes() - fs.getAvailableBytes()) / 1e9;
-        return String.format(Locale.ROOT, "%.0f / %.0f GB", used, total);
+    private View displayCard(Context ctx) {
+        Display display = ctx.getDisplay();
+        if (display == null) return null;
+        Display.Mode mode = display.getMode();
+        int w = Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight());
+        int h = Math.max(mode.getPhysicalWidth(), mode.getPhysicalHeight());
+        float maxHz = 0;
+        for (Display.Mode m : display.getSupportedModes()) {
+            if (m.getPhysicalWidth() == mode.getPhysicalWidth()
+                    && m.getPhysicalHeight() == mode.getPhysicalHeight()) {
+                maxHz = Math.max(maxHz, m.getRefreshRate());
+            }
+        }
+        String sub = Math.round(maxHz) + " Hz";
+        float xdpi = ctx.getResources().getDisplayMetrics().xdpi;
+        if (xdpi > 0) sub += " · " + Math.round(xdpi) + " " + getString(R.string.loxy_about_ppi);
+        return card(ctx, getString(R.string.loxy_about_display), w + " × " + h, sub);
     }
 
-    private String batteryText(Context ctx) {
+    private View batteryCard(Context ctx) {
         Intent b = ctx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-        if (b == null) return "—";
-        int level = b.getIntExtra(BatteryManager.EXTRA_LEVEL, 0);
-        int scale = Math.max(1, b.getIntExtra(BatteryManager.EXTRA_SCALE, 100));
-        int health = b.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN);
-        String h = health == BatteryManager.BATTERY_HEALTH_GOOD
+        if (b == null || !b.getBooleanExtra(BatteryManager.EXTRA_PRESENT, true)) return null;
+        int level = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+        int scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        if (level < 0 || scale <= 0) return null;
+        int health = b.getIntExtra(BatteryManager.EXTRA_HEALTH,
+                BatteryManager.BATTERY_HEALTH_UNKNOWN);
+        String sub = health == BatteryManager.BATTERY_HEALTH_GOOD
                 ? getString(R.string.loxy_about_battery_good)
-                : getString(R.string.loxy_about_battery_check);
-        return (level * 100 / scale) + "% · " + h;
+                : health == BatteryManager.BATTERY_HEALTH_UNKNOWN ? null
+                        : getString(R.string.loxy_about_battery_check);
+        return card(ctx, getString(R.string.loxy_about_battery), (level * 100 / scale) + "%",
+                sub);
     }
 
     private static String shortKernel() {
@@ -250,69 +327,68 @@ public class LoxyAboutFragment extends InstrumentedFragment {
     }
 
     private String selinuxText() {
-        boolean enforced = android.os.SELinux.isSELinuxEnabled()
-                && android.os.SELinux.isSELinuxEnforced();
-        return "SELinux " + getString(enforced ? R.string.loxy_about_enforcing
-                : R.string.loxy_about_permissive);
+        if (!android.os.SELinux.isSELinuxEnabled()) return null;
+        return "SELinux " + getString(android.os.SELinux.isSELinuxEnforced()
+                ? R.string.loxy_about_enforcing : R.string.loxy_about_permissive);
     }
 
     private static String readLine(String path) {
         try (BufferedReader r = new BufferedReader(new FileReader(path))) {
             return r.readLine();
-        } catch (Exception e) {
+        } catch (IOException | RuntimeException e) {
             return null;
         }
     }
 
     // ------------------------------------------------------------------ views
-    private static int surfaceColor(Context ctx) {
-        // AOSP 17 exposes the Material surface roles as (internal) colors, not theme attrs.
-        try {
-            return ctx.getColor(com.android.internal.R.color.materialColorSurfaceContainerHigh);
-        } catch (android.content.res.Resources.NotFoundException e) {
-            return 0xFF1C1C1E;
+    /** Two cards per row; an odd last card takes the whole row. */
+    private static void addGrid(Context ctx, LinearLayout col, List<View> cards) {
+        for (int i = 0; i < cards.size(); i += 2) {
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.addView(cards.get(i), cell(ctx));
+            if (i + 1 < cards.size()) row.addView(cards.get(i + 1), cell(ctx));
+            col.addView(row);
         }
     }
 
-    private static LinearLayout row(Context ctx) {
-        LinearLayout r = new LinearLayout(ctx);
-        r.setOrientation(LinearLayout.HORIZONTAL);
-        return r;
-    }
-
-    private static LinearLayout.LayoutParams weight() {
+    private static LinearLayout.LayoutParams cell(Context ctx) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        lp.setMargins(6, 6, 6, 6);
+                ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        int g = dp(ctx, 5);
+        lp.setMargins(g, g, g, g);
         return lp;
     }
 
-    private LinearLayout card(Context ctx, String label, String value, String sub) {
+    private static LinearLayout.LayoutParams fullWidth(Context ctx) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        int g = dp(ctx, 5);
+        lp.setMargins(g, g, g, g);
+        return lp;
+    }
+
+    private static View card(Context ctx, String label, String value, String sub) {
         LinearLayout c = new LinearLayout(ctx);
         c.setOrientation(LinearLayout.VERTICAL);
-        int p = dp(ctx, 14);
-        c.setPadding(p, p, p, p);
-        c.setBackground(new LoxySquircleDrawable(surfaceColor(ctx), dp(ctx, 22))
-                .setExponent(LoxySquircle.N_CARD));
-        TextView l = text(ctx, label, 12, false, 0);
-        l.setAlpha(0.65f);
-        c.addView(l);
-        TextView v = text(ctx, value, 18, true, 0);
-        c.addView(v);
-        if (sub != null && !sub.isEmpty()) {
-            TextView s = text(ctx, sub, 12, false, 0);
-            s.setAlpha(0.65f);
-            c.addView(s);
+        int p = dp(ctx, LoxyDesign.CARD_PADDING);
+        c.setPadding(p, dp(ctx, 14), p, dp(ctx, 14));
+        c.setBackground(new CardBackground(ctx));
+        c.addView(text(ctx, label, 13, Typeface.DEFAULT, LoxyDesign.textSecondary(ctx)));
+        c.addView(text(ctx, value, 18, Typeface.create(Typeface.DEFAULT, 600, false),
+                LoxyDesign.textPrimary(ctx)));
+        if (!TextUtils.isEmpty(sub)) {
+            c.addView(text(ctx, sub, 13, Typeface.DEFAULT, LoxyDesign.textSecondary(ctx)));
         }
         return c;
     }
 
-    private static TextView text(Context ctx, String s, int sp, boolean bold, int color) {
+    private static TextView text(Context ctx, CharSequence s, int sp, Typeface face, int color) {
         TextView t = new TextView(ctx);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        if (bold) t.setTypeface(Typeface.create(Typeface.DEFAULT, 600, false));
-        if (color != 0) t.setTextColor(color);
+        t.setTypeface(face);
+        t.setTextColor(color);
         return t;
     }
 
@@ -322,7 +398,63 @@ public class LoxyAboutFragment extends InstrumentedFragment {
         return v;
     }
 
-    private static int dp(Context ctx, int v) {
-        return Math.round(v * ctx.getResources().getDisplayMetrics().density);
+    private static int dp(Context ctx, float v) {
+        return LoxyDesign.dpi(ctx, v);
+    }
+
+    /**
+     * The same card as the Settings lists (LoxyCardDrawable): the palette's card colour in a
+     * G2 squircle with the same faint outline, so About matches every other page.
+     */
+    private static final class CardBackground extends Drawable {
+        private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint mLine = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path mPath = new Path();
+        private final float mRadius;
+        private final float mStroke;
+
+        CardBackground(Context ctx) {
+            mFill.setColor(LoxyDesign.card(ctx));
+            mLine.setStyle(Paint.Style.STROKE);
+            mLine.setColor(LoxyDesign.theme(ctx) == LoxyDesign.THEME_LIGHT
+                    ? 0x0A000000 : 0x12FFFFFF);
+            mStroke = Math.max(1f, LoxyDesign.dp(ctx, 0.75f));
+            mLine.setStrokeWidth(mStroke);
+            mRadius = LoxyDesign.dp(ctx, LoxyDesign.RADIUS_M);
+        }
+
+        @Override
+        protected void onBoundsChange(Rect b) {
+            mPath.reset();
+            RectF r = new RectF(b);
+            r.inset(mStroke / 2f, mStroke / 2f);
+            LoxySquircle.addRect(mPath, r, mRadius, LoxySquircle.N_CARD);
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            canvas.drawPath(mPath, mFill);
+            canvas.drawPath(mPath, mLine);
+        }
+
+        @Override
+        public void getOutline(Outline outline) {
+            outline.setRoundRect(getBounds(), mRadius);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            mFill.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter cf) {
+            mFill.setColorFilter(cf);
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 }

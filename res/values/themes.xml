@@ -93,8 +93,7 @@
     <style name="Theme.SubSettings.Base" parent="Theme.Settings.NoActionBar">
         <!-- Redefine the ActionBar style for contentInsetStart -->
         <item name="android:actionBarStyle">@style/Widget.ActionBar.SubSettings</item>
-        <item name="android:colorBackground">@color/loxy_page_bg</item>
-        <item name="android:windowBackground">@color/loxy_page_bg</item>
+
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>

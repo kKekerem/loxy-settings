@@ -31,9 +31,9 @@ import org.xmlpull.v1.XmlPullParser;
  *
  * <p>Replaces SettingsLib's {@code settingslib_round_background_*} drawables (overridden by name
  * in Settings' res/drawable-v36), so every grouped preference in Settings becomes part of one
- * G2-squircle card per group: corners only on the first / last row, a hairline separator between
- * rows (inset like iOS when the row has an icon), spring-driven press feedback instead of a ripple
- * and the user's material for the {@link LoxyMaterial#CARD} surface.
+ * G2-squircle card per group: corners only on the first / last row, a faint outline around the
+ * group and no lines between its rows (user decision 27 Oct), spring-driven press feedback
+ * instead of a ripple and the user's material for the {@link LoxyMaterial#CARD} surface.
  *
  * <p>Inflated from XML as {@code <drawable class="...LoxyCardDrawable$Top"/>} etc.
  */
@@ -224,16 +224,7 @@ public class LoxyCardDrawable extends Drawable {
             canvas.drawPath(mPath, mLine);
         }
         canvas.restoreToCount(save);
-
-        // Hairline separator above every row except the first one of the group.
-        if (mPosition == CENTER || mPosition == BOTTOM) {
-            float start = mCard.left + dp(LoxyDesign.CARD_PADDING)
-                    + (mHasIconSpace ? dp(LoxyDesign.ICON_SIZE + LoxyDesign.ICON_GAP) : 0f);
-            float y = mCard.top + Math.max(0.5f, dp(LoxyDesign.SEPARATOR_WIDTH)) / 2f;
-            mLine.setColor(c.separator);
-            mLine.setStrokeWidth(Math.max(1f, dp(LoxyDesign.SEPARATOR_WIDTH)));
-            canvas.drawLine(start, y, mCard.right, y, mLine);
-        }
+        // No line between the rows of a group (user decision 27 Oct): only the card outline.
     }
 
     private static int mix(int a, int b, float t) {

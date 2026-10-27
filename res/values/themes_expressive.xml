@@ -78,23 +78,19 @@
     <style name="Theme.Settings.Expressive.NoActionBar">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
-        <item name="colorSurface">@color/loxy_page_bg</item>
-        <item name="android:colorBackground">@color/loxy_page_bg</item>
-        <item name="android:windowBackground">@color/loxy_page_bg</item>
+        <item name="colorSurface">@color/settingslib_colorSurface</item>
     </style>
 
     <style name="Theme.SubSettings.Expressive" parent="Theme.Settings.Expressive.NoActionBar">
         <!-- Redefine the ActionBar style for contentInsetStart -->
         <item name="android:actionBarStyle">@style/Widget.ActionBar.SubSettings</item>
-        <item name="android:colorBackground">@color/loxy_page_bg</item>
-        <item name="android:windowBackground">@color/loxy_page_bg</item>
+
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
 
     <style name="Theme.Settings.Home.Expressive" parent="Theme.Settings.Expressive.NoActionBar">
-        <item name="android:colorBackground">@color/loxy_page_bg</item>
-        <item name="android:windowBackground">@color/loxy_page_bg</item>
+        <item name="android:colorBackground">@color/settingslib_materialColorSurfaceContainer</item>
     </style>
 
     <style name="Theme.LockSettings.Expressive" parent="Theme.SubSettings.Expressive">

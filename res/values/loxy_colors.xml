@@ -1,19 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Loxy theme colours (One UI palette), light. Must match com.loxy.common.LoxyDesign and
-     LOXY_TASARIM_DILI.md §1. Accent colours are NOT here: they come from the Material 3
-     colour roles (system dynamic colours seeded by the Loxy UI accent). -->
+<!-- Loxy theme colours, light. They point at the system palette (the roles AOSP Settings uses)
+     so Loxy pages always match the rest of Settings; "Ekstra koyu" turns that palette black /
+     white / accent (frameworks ThemeOverlayHelper). -->
 <resources>
-    <!-- Page background (One UI light background). -->
-    <color name="loxy_page_bg">#F6F6F6</color>
-    <!-- Extra dark is a runtime state (LoxyServices); ThemeOverlay.Loxy.ExtraDark uses these. -->
-    <color name="loxy_page_bg_extra">#000000</color>
-    <color name="loxy_card_extra">#171717</color>
-    <!-- Grouped list card. -->
-    <color name="loxy_card">#FFFFFF</color>
-    <!-- Switch track when off (filled "Hap" variant) and the slider's inactive track. -->
-    <color name="loxy_switch_track_off">#999999</color>
+    <!-- "Hap" switch: off track (used at reduced alpha) and the white thumb. -->
+    <color name="loxy_switch_track_off">@android:color/system_on_surface_variant_light</color>
     <color name="loxy_switch_pill_thumb_base">#FFFFFF</color>
-    <color name="loxy_slider_track_inactive">#E3E3E3</color>
-    <!-- Sub header / secondary text (One UI #8C8C8C). -->
-    <color name="loxy_text_secondary">#8C8C8C</color>
 </resources>

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Loxy UI switch variant "Hap": track colour. On = the theme's Material 3 primary role (the
-     accent), off = the neutral off-track colour of the One UI palette (loxy_colors.xml). -->
+     accent), off = the palette's secondary text colour at 45 % (white on black in extra dark,
+     no grey of its own). -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:alpha="0.38" android:color="@color/loxy_switch_track_off"
+    <item android:alpha="0.17" android:color="@color/loxy_switch_track_off"
         android:state_enabled="false" android:state_checked="false" />
     <item android:alpha="0.38" android:color="@color/settingslib_materialColorPrimary"
         android:state_enabled="false" android:state_checked="true" />
     <item android:color="@color/settingslib_materialColorPrimary"
         android:state_checked="true" />
-    <item android:color="@color/loxy_switch_track_off" />
+    <item android:alpha="0.45" android:color="@color/loxy_switch_track_off" />
 </selector>

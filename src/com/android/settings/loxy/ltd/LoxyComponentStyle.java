@@ -8,7 +8,6 @@ import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 
 import com.android.settings.R;
 import com.google.android.material.slider.Slider;
@@ -28,19 +27,14 @@ public final class LoxyComponentStyle {
     // ---------------------------------------------------------------- activity theme
     /**
      * Applies the runtime theme overlays before any view is inflated: the switch variant
-     * ("Hap" repoints ?attr/expressiveSwitchStyle) and the extra dark surfaces.
+     * ("Hap" repoints ?attr/expressiveSwitchStyle). Extra dark needs nothing here: the system
+     * colour palette itself is black / white / accent then (ThemeOverlayHelper).
      */
     public static void applyTheme(Activity activity) {
         ContentResolver cr = activity.getContentResolver();
         try {
             if (LoxyDesign.SWITCH_STYLE_PILL.equals(switchStyle(cr))) {
                 activity.getTheme().applyStyle(R.style.ThemeOverlay_Loxy_SwitchPill, true);
-            }
-            int night = activity.getResources().getConfiguration().uiMode
-                    & Configuration.UI_MODE_NIGHT_MASK;
-            if (night == Configuration.UI_MODE_NIGHT_YES
-                    && LoxyKeys.getBool(cr, LoxyKeys.EXTRA_DARK_ACTIVE, false)) {
-                activity.getTheme().applyStyle(R.style.ThemeOverlay_Loxy_ExtraDark, true);
             }
         } catch (RuntimeException e) {
             // Settings.Secure unavailable: keep the stock theme.

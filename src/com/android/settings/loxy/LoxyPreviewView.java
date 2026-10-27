@@ -253,9 +253,11 @@ public class LoxyPreviewView extends View {
                     : "extra_dark".equals(mode) ? LoxyDesign.THEME_EXTRA_DARK
                     : LoxyDesign.THEME_DARK;
         }
-        mBg = LoxyDesign.BG[mThemeIdx];
-        mCard = LoxyDesign.CARD[mThemeIdx];
-        mOnSurface = LoxyDesign.TEXT_PRIMARY[mThemeIdx];
+        // The colours the real UI uses for that theme (system palette; extra dark = black,
+        // white and the accent).
+        mBg = LoxyDesign.bg(getContext(), mThemeIdx);
+        mCard = LoxyDesign.card(getContext(), mThemeIdx);
+        mOnSurface = LoxyDesign.textPrimary(getContext(), mThemeIdx);
         mSep = LoxyDesign.SEPARATOR[mThemeIdx];
         mAccent = readAccent(cr);
 

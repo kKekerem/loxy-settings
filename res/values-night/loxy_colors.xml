@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Loxy theme colours (One UI palette), dark. Extra dark is applied at runtime through
-     ThemeOverlay.Loxy.ExtraDark (loxy_page_bg_extra / loxy_card_extra). -->
+<!-- Loxy theme colours, dark (see values/loxy_colors.xml). -->
 <resources>
-    <color name="loxy_page_bg">#121212</color>
-    <color name="loxy_card">#1E1E1E</color>
-    <color name="loxy_switch_track_off">#666666</color>
-    <color name="loxy_switch_pill_thumb_base">#FAFAFA</color>
-    <color name="loxy_slider_track_inactive">#3A3A3A</color>
-    <color name="loxy_text_secondary">#999999</color>
+    <color name="loxy_switch_track_off">@android:color/system_on_surface_variant_dark</color>
+    <color name="loxy_switch_pill_thumb_base">#FFFFFF</color>
 </resources>
