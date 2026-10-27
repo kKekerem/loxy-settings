@@ -177,6 +177,19 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         actionsCard.addView(actionRow(ctx, "Canlı Hava Efektli Duvar Kağıdı",
                 "Seçili yağmur/kar efektini canlı sahne olarak uygula",
                 v -> launchLiveService(ctx, "com.loxy.wallpapers.WeatherWallpaperService")));
+        // The video wallpaper keeps its video in Loxy Duvar Kağıtları (VideoWallpaperService
+        // reads it from there), so the video is chosen in that app.
+        actionsCard.addView(actionRow(ctx, "Video Duvar Kağıdı",
+                "Loxy Duvar Kağıtları'nda bir video seç; sessiz ve döngüde oynar",
+                v -> {
+                    try {
+                        startActivity(new Intent().setComponent(new ComponentName(WALL_PKG,
+                                "com.loxy.wallpapers.GalleryActivity")));
+                    } catch (RuntimeException e) {
+                        Toast.makeText(ctx, "Loxy Duvar Kağıtları açılamadı",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }));
         actionsCard.addView(actionRow(ctx, "Galeriden Fotoğraf Seç",
                 "Kendi fotoğrafını ana ekran veya kilit ekranına uygula",
                 v -> {
