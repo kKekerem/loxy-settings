@@ -31,7 +31,8 @@ import java.util.Locale;
 
 /**
  * Interactive drag editor for the volume panel position ({@link LoxyKeys#VOLUME_X} and
- * {@link LoxyKeys#VOLUME_Y}).
+ * {@link LoxyKeys#VOLUME_Y}). The editor is the screen's outline with the panel handle (no drawn
+ * lock screen); letting go shows SystemUI's real volume panel at the new place.
  */
 public class LoxyVolumePositionFragment extends InstrumentedFragment {
     private float mFx = 0.94f;
@@ -133,8 +134,11 @@ public class LoxyVolumePositionFragment extends InstrumentedFragment {
             float pw = LoxyEditorUi.phoneWidth(getContext(), getWidth(), mReal, 0.48f);
             float left = (getWidth() - pw) / 2f;
             mPhone.layout(left, LoxyEditorUi.dp(getContext(), 8), pw, mReal);
-            mPhone.drawBackground(c);
-            mPhone.drawClock(c);
+            // The screen area only: a card of the page palette (black in extra dark).
+            mPaint.setStyle(Paint.Style.FILL);
+            mPaint.setColor(LoxyDesign.card(getContext()));
+            c.drawPath(mPhone.screenPath, mPaint);
+            int ink = LoxyDesign.textPrimary(getContext());
 
             float pillW = mPhone.dp(46);
             float pillH = mPhone.dp(190);
@@ -149,7 +153,7 @@ public class LoxyVolumePositionFragment extends InstrumentedFragment {
             mPath.reset();
             LoxySquircle.addRect(mPath, mPill, pillW / 2f, LoxySquircle.N_CARD);
             mPaint.setStyle(Paint.Style.FILL);
-            mPaint.setColor(0xCC1E2028);
+            mPaint.setColor(LoxyDesign.withAlpha(ink, 0.16f));
             c.drawPath(mPath, mPaint);
 
             int accent = LoxyDesign.accent(getContext());
@@ -163,7 +167,7 @@ public class LoxyVolumePositionFragment extends InstrumentedFragment {
 
             mPaint.setStyle(Paint.Style.STROKE);
             mPaint.setStrokeWidth(mPhone.dp(1.5f));
-            mPaint.setColor(Color.WHITE);
+            mPaint.setColor(LoxyDesign.withAlpha(ink, 0.6f));
             mPath.reset();
             LoxySquircle.addRect(mPath, mPill, pillW / 2f, LoxySquircle.N_CARD);
             c.drawPath(mPath, mPaint);
@@ -184,6 +188,8 @@ public class LoxyVolumePositionFragment extends InstrumentedFragment {
             } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                 save(getContext());
                 invalidate();
+                // The real panel at its new place.
+                if (action == MotionEvent.ACTION_UP) LoxyRealTests.showVolumePanel(getContext());
                 return true;
             }
             return super.onTouchEvent(e);
