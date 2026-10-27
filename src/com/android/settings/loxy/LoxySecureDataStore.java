@@ -178,6 +178,16 @@ public class LoxySecureDataStore extends PreferenceDataStore {
 
     @Override
     public void putString(String key, String value) {
+        // A new clock face starts at the weight it was drawn for (Hairline thin, Sans bold...),
+        // so the weight slider always shows what the lock screen draws.
+        if (V_CLOCK_FACE.equals(key) && value != null
+                && !value.equals(getString(V_CLOCK_FACE, null))) {
+            int w = LoxyLockPage.defaultWeight(value);
+            if (w > 0) {
+                if (stages(LoxyKeys.CLOCK_WEIGHT)) mStaged.put(LoxyKeys.CLOCK_WEIGHT, w);
+                else writeInt(LoxyKeys.CLOCK_WEIGHT, w);
+            }
+        }
         if (stages(key)) mStaged.put(key, value); else writeString(key, value);
         changed(key);
     }
@@ -188,6 +198,11 @@ public class LoxySecureDataStore extends PreferenceDataStore {
             return;
         }
         Settings.Secure.putInt(mResolver, key, value ? 1 : 0);
+        if (LoxyKeys.SB_BATTERY_PERCENT.equals(key)) {
+            // The "Simge (AOSP)" battery reads the AOSP setting: one switch for every style.
+            Settings.System.putInt(mResolver, Settings.System.SHOW_BATTERY_PERCENT,
+                    value ? 1 : 0);
+        }
     }
 
     private void writeInt(String key, int value) {
@@ -429,9 +444,19 @@ public class LoxySecureDataStore extends PreferenceDataStore {
         }
     }
 
+    /** The clock SystemUI really shows (lock_screen_custom_clock_face, as ClockRegistry reads it). */
     private String getClockFace(String defValue) {
-        String v = Settings.Secure.getString(mResolver, LoxyKeys.CLOCK_STYLE);
-        return v == null ? defValue : v;
+        String json = Settings.Secure.getString(mResolver, CLOCK_FACE_KEY);
+        if (json == null || json.isEmpty()) {
+            // No choice stored: ClockRegistry shows the AOSP clock.
+            return "DEFAULT";
+        }
+        try {
+            String id = new JSONObject(json).optString("clockId", "");
+            return id.isEmpty() ? "DEFAULT" : id;
+        } catch (JSONException e) {
+            return "DEFAULT";
+        }
     }
 
     // ---------------------------------------------------------------- edge gestures

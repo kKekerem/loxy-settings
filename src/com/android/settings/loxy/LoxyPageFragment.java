@@ -142,6 +142,7 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
             ((LoxyPreviewPreference) preview).setStaged(mStore.stagedValues());
         }
         updateApplyRow();
+        LoxyLockPage.update(this, currentPage());
     }
 
     @Override
@@ -152,6 +153,7 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
         }
         updateApplyRow();
         applyComponentVariant(key);
+        if (LoxyLockPage.affects(key)) LoxyLockPage.update(this, currentPage());
     }
 
     /**
@@ -233,6 +235,19 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
                 return;
             case "loxy_action_test_sound":
                 LoxyTests.playSoundTheme(getContext());
+                return;
+            // The system itself shows the real thing (LoxyRealTests).
+            case "loxy_action_screen_off":
+                LoxyRealTests.screenOff(getContext());
+                return;
+            case "loxy_action_show_volume":
+                LoxyRealTests.showVolumePanel(getContext());
+                return;
+            case "loxy_action_show_power":
+                LoxyRealTests.showPowerMenu();
+                return;
+            case "loxy_action_show_qs":
+                LoxyRealTests.expandQuickSettings(getContext());
                 return;
             case "loxy_action_test_preview": {
                 Preference preview = findPreference(KEY_PREVIEW);

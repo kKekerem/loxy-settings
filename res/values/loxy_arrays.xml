@@ -10,16 +10,14 @@
         <item>button</item>
     </string-array>
     <string-array name="loxy_settings_icon_tint_entries" translatable="false">
-        <item>AOSP (değiştirilmemiş)</item>
+        <item>Tek renk, vurgu rengi (AOSP)</item>
         <item>Kategori tonu</item>
-        <item>Tek renk gri</item>
-        <item>Vurgu rengi</item>
+        <item>Tek renk, nötr</item>
     </string-array>
     <string-array name="loxy_settings_icon_tint_values" translatable="false">
         <item>aosp</item>
         <item>category</item>
         <item>gray</item>
-        <item>accent</item>
     </string-array>
     <string-array name="loxy_kb_theme_entries" translatable="false">
         <item>Sistemi izle</item>
@@ -52,12 +50,14 @@
         <item>none</item>
     </string-array>
     <string-array name="loxy_sound_theme_entries" translatable="false">
+        <item>Android varsayılanı</item>
         <item>Kristal</item>
         <item>Klasik</item>
         <item>Minimal</item>
         <item>Retro</item>
     </string-array>
     <string-array name="loxy_sound_theme_values" translatable="false">
+        <item>none</item>
         <item>kristal</item>
         <item>klasik</item>
         <item>minimal</item>
@@ -215,9 +215,9 @@
     </string-array>
     <string-array name="loxy_clock_face_entries" translatable="false">
         <item>Loxy Cam (düzenlenebilir)</item>
-        <item>Lüks Serif (Didone)</item>
+        <item>Serif (Noto Serif)</item>
         <item>Geometrik Sans</item>
-        <item>Siber</item>
+        <item>Siber (eş aralıklı, parıltılı)</item>
         <item>İnce minimal (dikey)</item>
         <item>El yazısı</item>
         <item>Nokta matris</item>
@@ -234,10 +234,10 @@
         <item>DEFAULT</item>
     </string-array>
     <string-array name="loxy_clock_position_entries" translatable="false">
-        <item>Üst</item>
-        <item>Orta</item>
-        <item>Alt</item>
-        <item>Sola yaslı</item>
+        <item>Üstte</item>
+        <item>Ekranın ortasında</item>
+        <item>Altta</item>
+        <item>Üstte, sola yaslı</item>
     </string-array>
     <string-array name="loxy_clock_position_values" translatable="false">
         <item>top</item>
@@ -254,11 +254,11 @@
         <item>compact</item>
     </string-array>
     <string-array name="loxy_aod_style_entries" translatable="false">
-        <item>Kilit ekranı saati</item>
-        <item>Karartılmış duvar kağıdı</item>
+        <item>Kilit ekranı saati, siyah zemin</item>
+        <item>Kilit ekranı saati, karartılmış duvar kağıdı</item>
         <item>Saf siyah + ince saat</item>
-        <item>Nokta matris / glif</item>
-        <item>LED matris</item>
+        <item>Nokta matris saat</item>
+        <item>LED matris çizimi</item>
     </string-array>
     <string-array name="loxy_aod_style_values" translatable="false">
         <item>lock</item>
@@ -472,17 +472,13 @@
     <string-array name="loxy_volume_position_entries" translatable="false">
         <item>Sağ kenar</item>
         <item>Sol kenar</item>
-        <item>Alt</item>
-        <item>Üstte, ada içinde</item>
     </string-array>
     <string-array name="loxy_volume_position_values" translatable="false">
         <item>right</item>
         <item>left</item>
-        <item>bottom</item>
-        <item>island</item>
     </string-array>
     <string-array name="loxy_power_style_entries" translatable="false">
-        <item>4 büyük cam düğme</item>
+        <item>Büyük düğmeler (AOSP)</item>
         <item>Kaydırarak kapat</item>
         <item>Yan dikey menü</item>
     </string-array>
@@ -553,7 +549,7 @@
     </string-array>
     <string-array name="loxy_battery_style_entries" translatable="false">
         <item>Simge (AOSP)</item>
-        <item>Hap + yüzde</item>
+        <item>Hap</item>
         <item>Daire</item>
         <item>Çubuk</item>
         <item>Nokta matris</item>
@@ -745,6 +741,7 @@
     </string-array>
     <string-array name="loxy_icon_mode_entries" translatable="false">
         <item>Varsayılan</item>
+        <item>Pixel</item>
         <item>Koyu</item>
         <item>Açık cam</item>
         <item>Koyu cam</item>
@@ -754,6 +751,7 @@
     </string-array>
     <string-array name="loxy_icon_mode_values" translatable="false">
         <item>default</item>
+        <item>pixel</item>
         <item>dark</item>
         <item>clear_light</item>
         <item>clear_dark</item>

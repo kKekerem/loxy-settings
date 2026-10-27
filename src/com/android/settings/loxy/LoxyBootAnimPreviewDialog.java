@@ -44,7 +44,8 @@ final class LoxyBootAnimPreviewDialog {
         FrameLayout frame = new FrameLayout(context);
         int pad = Math.round(10 * context.getResources().getDisplayMetrics().density);
         frame.setPadding(pad, pad, pad, pad);
-        LoxySquircleDrawable bezel = new LoxySquircleDrawable(0xFF1C1C1E, 36 * pad / 10f);
+        // The boot animation plays on black, so the frame is black too (no grey bezel).
+        LoxySquircleDrawable bezel = new LoxySquircleDrawable(Color.BLACK, 36 * pad / 10f);
         frame.setBackground(bezel);
         int h = Math.round(420 * context.getResources().getDisplayMetrics().density);
         frame.addView(image, new FrameLayout.LayoutParams(Math.round(h * 0.46f), h));
@@ -98,7 +99,19 @@ final class LoxyBootAnimPreviewDialog {
 
     private static void play(ImageView image, List<Bitmap> frames, long frameNanos,
             AlertDialog dialog) {
-        if (frames.isEmpty()) return;
+        if (frames.isEmpty()) {
+            // The zip could not be read: say so instead of showing an empty frame.
+            android.widget.TextView err = new android.widget.TextView(image.getContext());
+            err.setText(R.string.loxy_bootanim_preview_unreadable);
+            err.setTextColor(Color.WHITE);
+            err.setGravity(android.view.Gravity.CENTER);
+            if (image.getParent() instanceof FrameLayout) {
+                ((FrameLayout) image.getParent()).addView(err, new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT));
+            }
+            return;
+        }
         final long[] start = {0};
         Choreographer.getInstance().postFrameCallback(new Choreographer.FrameCallback() {
             @Override

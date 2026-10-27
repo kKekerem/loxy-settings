@@ -6,12 +6,9 @@
     android:key="loxy_page_notifications"
     android:title="@string/lxs_page_loxy_page_notifications">
 
-    <com.android.settings.loxy.LoxyPreviewPreference
-        android:key="loxy_preview" />
-
     <PreferenceCategory
         android:key="lxcat_test"
-        android:title="@string/lxs_cat_test">
+        android:title="@string/lxs_cat_test_2">
         <Preference
             android:key="loxy_action_test_notification"
             android:title="@string/lxs_loxy_action_test_notification_t"

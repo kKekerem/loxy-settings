@@ -6,9 +6,6 @@
     android:key="loxy_page_wallpaper"
     android:title="@string/lxs_page_loxy_page_wallpaper">
 
-    <com.android.settings.loxy.LoxyPreviewPreference
-        android:key="loxy_preview" />
-
     <PreferenceCategory
         android:key="lxcat_wall"
         android:title="@string/lxs_cat_wall">
