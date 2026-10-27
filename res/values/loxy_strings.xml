@@ -233,7 +233,7 @@
     <string name="lxs_loxy_icon_color_glyph_s">Simgedeki çizimin rengi</string>
     <string name="lxs_loxy_icon_color_detail_t">Ayrıntı ve kenar</string>
     <string name="lxs_loxy_icon_color_detail_s">Üç tonda ayrıntı ve kenar rengi</string>
-    <string name="lxs_cat_roles">Renk rolleri (çift ve üç ton)</string>
+    <string name="lxs_cat_roles">Renk rolleri (Pixel, renkli, çift ve üç ton)</string>
     <string name="lxs_loxy_v_shape_t">İkon şekli</string>
     <string name="lxs_loxy_icon_anim_t">Hareketli simgeler</string>
     <string name="lxs_loxy_icon_anim_s">Canlı saat ve takvim; dokununca yaylı zıplama</string>

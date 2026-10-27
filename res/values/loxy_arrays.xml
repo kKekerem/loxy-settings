@@ -745,6 +745,7 @@
     </string-array>
     <string-array name="loxy_icon_mode_entries" translatable="false">
         <item>Varsayılan</item>
+        <item>Pixel</item>
         <item>Koyu</item>
         <item>Açık cam</item>
         <item>Koyu cam</item>
@@ -754,6 +755,7 @@
     </string-array>
     <string-array name="loxy_icon_mode_values" translatable="false">
         <item>default</item>
+        <item>pixel</item>
         <item>dark</item>
         <item>clear_light</item>
         <item>clear_dark</item>

@@ -142,6 +142,7 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
             ((LoxyPreviewPreference) preview).setStaged(mStore.stagedValues());
         }
         updateApplyRow();
+        updateRelevance();
     }
 
     @Override
@@ -151,7 +152,28 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
             ((LoxyPreviewPreference) preview).refresh();
         }
         updateApplyRow();
+        updateRelevance();
         applyComponentVariant(key);
+    }
+
+    /**
+     * Options that only change something in some states are greyed out in the others, so no
+     * control on a page is a dead switch (user decision 27 Oct).
+     */
+    private void updateRelevance() {
+        if (mStore == null) return;
+        // Icon colour roles: Pixel, tinted, duo and trio paint with them; detail is trio only.
+        String mode = mStore.getString(LoxyKeys.ICON_MODE, "default");
+        boolean roles = "pixel".equals(mode) || "tinted".equals(mode) || "duo".equals(mode)
+                || "trio".equals(mode);
+        enable(LoxyKeys.ICON_COLOR_BG, roles);
+        enable(LoxyKeys.ICON_COLOR_GLYPH, roles);
+        enable(LoxyKeys.ICON_COLOR_DETAIL, "trio".equals(mode));
+    }
+
+    private void enable(String key, boolean enabled) {
+        Preference p = findPreference(key);
+        if (p != null) p.setEnabled(enabled);
     }
 
     /**

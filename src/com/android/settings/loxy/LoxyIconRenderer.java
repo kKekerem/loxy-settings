@@ -156,6 +156,10 @@ final class LoxyIconRenderer {
                 plate = resolve(p.bg, p.dark ? "accent1_800" : "accent1_100");
                 fill(c, r, plate);
                 break;
+            case "pixel":
+                plate = resolve(p.bg, "accent2_600");
+                fill(c, r, plate);
+                break;
             case "clear_light":
             case "clear_dark":
                 drawWallGlass(c, r, screen, p, liquid);
@@ -174,7 +178,8 @@ final class LoxyIconRenderer {
         float lift = p.depth / 100f;
         fg.inset(-size * 0.03f * lift, -size * 0.03f * lift);
         fg.offset(lx * size * 0.015f * lift + px, ly * size * 0.015f * lift + py);
-        if (!"none".equals(p.shadow) && p.shadowAmt > 0) {
+        boolean flat = "pixel".equals(p.mode);
+        if (!flat && !"none".equals(p.shadow) && p.shadowAmt > 0) {
             float off = size * (0.02f + 0.06f * lift);
             RectF sh = new RectF(fg);
             sh.offset(-lx * off, -ly * off);
@@ -199,6 +204,10 @@ final class LoxyIconRenderer {
                 break;
             case "duo":
                 tintGlyph(c, icon, fg, resolve(p.glyph, p.dark ? "accent1_100" : "accent1_700"));
+                break;
+            case "pixel":
+                tintGlyph(c, icon, fg, p.glyph == null || p.glyph.isEmpty() ? Color.WHITE
+                        : resolve(p.glyph, "accent1_100"));
                 break;
             case "trio": {
                 int detail = resolve(p.detail, p.dark ? "accent3_300" : "accent3_500");
@@ -245,7 +254,7 @@ final class LoxyIconRenderer {
         }
 
         // ---- specular rim light, inside the shape
-        String spec = p.specular;
+        String spec = flat ? "off" : p.specular;
         if ("auto".equals(spec)) {
             spec = glassMode || (plate != 0 && luminance(plate) < 0.5f)
                     || (plate == 0 && "default".equals(p.mode) && luminance(icon.color) < 0.45f)
