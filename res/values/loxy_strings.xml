@@ -320,6 +320,9 @@
     <string name="lxs_loxy_island_show_level_t">Ses ve parlaklık</string>
     <string name="lxs_loxy_island_show_level_s">Tuşlarla değişen seviye</string>
     <string name="lxs_cat_island_show">Adada gösterilecekler</string>
+    <string name="lxs_lx_island_controls_t">Kontrolleri düzenle</string>
+    <string name="lxs_lx_island_controls_s">Yarım ve tam açık adadaki kontroller, uygulamalar ve uygulama eylemleri</string>
+    <string name="lxs_cat_island_controls">Ada kontrolleri</string>
     <string name="lxs_lx_island_apps_t">Uygulamalar</string>
     <string name="lxs_lx_island_apps_s">Her uygulama için adada göster, yalnızca kompakt ya da gizle</string>
     <string name="lxs_loxy_island_split_t">İki etkinlik yan yana</string>

@@ -92,6 +92,17 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="lxcat_island_controls"
+        android:title="@string/lxs_cat_island_controls">
+        <Preference
+            android:key="lx_island_controls"
+            android:title="@string/lxs_lx_island_controls_t"
+            android:summary="@string/lxs_lx_island_controls_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyIslandControlsFragment" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_apps"
         android:title="@string/lxs_cat_apps">
         <Preference

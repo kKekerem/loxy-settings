@@ -48,6 +48,7 @@ import android.view.View;
 
 import com.android.settings.R;
 import com.loxy.common.LoxyDesign;
+import com.loxy.common.LoxyIslandControls;
 import com.loxy.common.LoxyKeys;
 import com.loxy.common.LoxyMaterial;
 import com.loxy.common.LoxySpringValue;
@@ -232,9 +233,17 @@ public class LoxyPreviewView extends View {
         mTestSpring.animateTo(1f);
     }
 
+    /** The user's island controls (LoxyIslandControlsFragment): icon, shown as switched on. */
+    private java.util.List<android.util.Pair<Drawable, Boolean>> mIslandHalf =
+            new java.util.ArrayList<>();
+    private java.util.List<android.util.Pair<Drawable, Boolean>> mIslandFull =
+            new java.util.ArrayList<>();
+
     /** Re-reads every key and the live data, redraws with a small spring "pop". */
     public void refresh() {
         ContentResolver cr = getContext().getContentResolver();
+        mIslandHalf = LoxyIslandControlsFragment.previewIcons(getContext(), false);
+        mIslandFull = LoxyIslandControlsFragment.previewIcons(getContext(), true);
         String mode = str(cr, LoxyKeys.THEME_MODE, LoxyKeys.THEME_MODE_DEFAULT);
         if ("solar".equals(mode)) {
             // Follow what the solar engine applies right now.
@@ -1678,30 +1687,38 @@ public class LoxyPreviewView extends View {
      */
     private void capsuleControls(Canvas c, RectF cap, float stage) {
         if (stage < 0.25f) return;
-        int[] icons = {R.drawable.ic_settings_wireless, R.drawable.ic_settings_bluetooth,
-                R.drawable.ic_volume_up_24dp, R.drawable.ic_airplanemode_active,
-                R.drawable.ic_notifications, R.drawable.ic_screen_rotation_24dp};
         int save = c.save();
         c.clipRect(cap);
+        RectF box = new RectF();
         if (stage < 0.75f) {
-            float size = cap.height() * 0.46f;
+            // Half: the user's half controls in one row (on the phone they sit around the camera).
+            int n = mIslandHalf.size();
             float pad = cap.height() * 0.55f;
             float span = cap.width() - 2 * pad;
-            for (int i = 0; i < 3; i++) {
-                float x = cap.left + pad + span * (i + 0.5f) / 3f;
-                drawGlyph(c, icons[i], x, cap.centerY(), size, Color.WHITE);
+            float size = n == 0 ? 0 : Math.min(cap.height() * 0.46f, span / n * 0.7f);
+            for (int i = 0; i < n; i++) {
+                float x = cap.left + pad + span * (i + 0.5f) / n;
+                box.set(x - size / 2f, cap.centerY() - size / 2f, x + size / 2f,
+                        cap.centerY() + size / 2f);
+                LoxyEditorUi.drawFit(c, mIslandHalf.get(i).first, box);
             }
         } else {
-            float pad = cap.width() * 0.08f;
+            // Full: rows of five round tonal buttons (those usually on in the accent colour).
+            int n = mIslandFull.size();
+            int cols = LoxyIslandControls.FULL_COLUMNS;
+            int rows = Math.max(1, (n + cols - 1) / cols);
+            float pad = cap.width() * 0.06f;
             float span = cap.width() - 2 * pad;
-            float r = Math.min(cap.height() * 0.17f, span / 3f * 0.36f);
-            for (int i = 0; i < 6; i++) {
-                float x = cap.left + pad + span * (i % 3 + 0.5f) / 3f;
-                float y = cap.top + cap.height() * (i < 3 ? 0.30f : 0.72f);
-                boolean on = i == 0 || i == 1;
-                mPaint.setColor(on ? mAccent : 0x33FFFFFF);
+            float r = Math.min(cap.height() * 0.17f, span / cols * 0.36f);
+            for (int i = 0; i < n; i++) {
+                float x = cap.left + pad + span * (i % cols + 0.5f) / cols;
+                float y = cap.top + cap.height() * (rows == 1 ? 0.40f
+                        : i < cols ? 0.30f : 0.72f);
+                mPaint.setColor(mIslandFull.get(i).second ? mAccent : 0x33FFFFFF);
                 c.drawCircle(x, y, r, mPaint);
-                drawGlyph(c, icons[i], x, y, r * 1.05f, Color.WHITE);
+                float g = r * 0.6f;
+                box.set(x - g, y - g, x + g, y + g);
+                LoxyEditorUi.drawFit(c, mIslandFull.get(i).first, box);
             }
         }
         c.restoreToCount(save);

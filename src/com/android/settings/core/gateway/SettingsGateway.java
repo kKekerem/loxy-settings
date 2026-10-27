@@ -159,6 +159,7 @@ import com.android.settings.loxy.LoxyVolumePositionFragment;
 import com.android.settings.loxy.LoxyWallpaperFragment;
 import com.android.settings.loxy.LoxyStatusIconsFragment;
 import com.android.settings.loxy.LoxyIslandAppsFragment;
+import com.android.settings.loxy.LoxyIslandControlsFragment;
 import com.android.settings.loxy.LoxyNotifFiltersFragment;
 import com.android.settings.loxy.LoxyActivityLogFragment;
 import com.android.settings.loxy.LoxySettingsLayoutFragment;
@@ -259,6 +260,7 @@ public class SettingsGateway {
             LoxyWallpaperFragment.class.getName(),
             LoxyStatusIconsFragment.class.getName(),
             LoxyIslandAppsFragment.class.getName(),
+            LoxyIslandControlsFragment.class.getName(),
             LoxyNotifFiltersFragment.class.getName(),
             LoxyActivityLogFragment.class.getName(),
             LoxySettingsLayoutFragment.class.getName(),
