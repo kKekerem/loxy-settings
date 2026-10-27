@@ -19,24 +19,74 @@ import com.loxy.common.LoxyDesign;
 import com.loxy.common.LoxyKeys;
 
 /**
- * Loxy Tasarım Dili Settings icons: strips ALL colored square/circle icon backgrounds
- * (LayerDrawable, AdaptiveIcon, AdaptiveIconDrawable, InsetDrawable) so every Settings
- * icon is a clean bare glyph tinted consistently without any background shape.
+ * Loxy Tasarım Dili Settings icons (loxy_settings_icon_tint): "aosp" keeps the stock icons,
+ * the other choices strip the coloured backgrounds (LayerDrawable, AdaptiveIconDrawable,
+ * InsetDrawable) and tint the bare glyph: one colour per settings category, grey, or the
+ * accent.
  */
 public final class LoxyHomepageIcons {
-    private static final int[] PALETTE = {
-        0xFF387AFF, // One UI Cobalt Blue
-        0xFF10B981, // Emerald
-        0xFF8B5CF6, // Amethyst
-        0xFFF59E0B, // Amber
-        0xFFEC4899, // Rose
-        0xFF06B6D4, // Cyan
-        0xFF6366F1, // Indigo
-    };
+    private static final int BLUE = 0xFF387AFF;
+    private static final int GREEN = 0xFF10B981;
+    private static final int PURPLE = 0xFF8B5CF6;
+    private static final int AMBER = 0xFFF59E0B;
+    private static final int ROSE = 0xFFEC4899;
+    private static final int CYAN = 0xFF06B6D4;
+    private static final int RED = 0xFFEF4444;
+    private static final int SLATE = 0xFF64748B;
 
     private LoxyHomepageIcons() {}
 
+    /** The colour of a homepage entry's category ("Kategori tonu"). */
+    public static int categoryColor(String key) {
+        if (key == null) return SLATE;
+        switch (key) {
+            case "top_level_network":
+            case "top_level_connected_devices":
+                return BLUE;
+            case "top_level_apps":
+            case "top_level_storage":
+                return CYAN;
+            case "top_level_notifications":
+            case "top_level_priority_modes":
+            case "top_level_sound":
+                return ROSE;
+            case "top_level_battery":
+                return GREEN;
+            case "top_level_display":
+            case "top_level_wallpaper":
+            case "top_level_loxy":
+            case "top_level_communal":
+                return AMBER;
+            case "top_level_accessibility":
+            case "top_level_supervision":
+                return PURPLE;
+            case "top_level_security":
+            case "top_level_privacy":
+            case "top_level_safety_center":
+            case "top_level_location":
+                return GREEN;
+            case "top_level_emergency":
+                return RED;
+            default:
+                return SLATE; // accounts, system, about, support
+        }
+    }
+
+    /** Current choice; the homepage re-binds its icons when it changes. */
+    public static String mode(Context context) {
+        try {
+            return LoxyKeys.getString(context.getContentResolver(),
+                    LoxyKeys.SETTINGS_ICON_TINT, "aosp");
+        } catch (RuntimeException e) {
+            return "aosp";
+        }
+    }
+
     public static Drawable restyle(Context context, Drawable icon) {
+        return restyle(context, icon, null);
+    }
+
+    public static Drawable restyle(Context context, Drawable icon, String key) {
         if (icon == null || context == null) return icon;
         try {
             String mode = LoxyKeys.getString(context.getContentResolver(),
@@ -53,12 +103,11 @@ public final class LoxyHomepageIcons {
             int tint;
             if ("gray".equals(mode)) {
                 tint = LoxyDesign.icon(context);
-            } else if ("accent".equals(mode)) {
-                tint = LoxyDesign.accent(context);
+            } else if (!"category".equals(mode)) {
+                // "accent" (an older choice) looked like the stock icons: keep those.
+                return icon;
             } else {
-                // Deterministic vibrant One UI category color based on glyph state hash
-                int hash = Math.abs((cs != null ? cs.hashCode() : glyph.hashCode()));
-                tint = PALETTE[hash % PALETTE.length];
+                tint = categoryColor(key);
             }
             clean.setTintList(ColorStateList.valueOf(tint));
             return clean;

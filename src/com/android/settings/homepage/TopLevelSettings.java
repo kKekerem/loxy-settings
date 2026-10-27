@@ -193,6 +193,8 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
 
     /** Loxy RegiStar "Ayarlar düzeni": keys this page hid (so they can come back). */
     private final java.util.Set<String> mLoxyHidden = new java.util.HashSet<>();
+    /** Loxy: icon tint the rows were bound with (loxy_settings_icon_tint). */
+    private String mLoxyIconTint;
 
     @Override
     public void onResume() {
@@ -202,6 +204,13 @@ public class TopLevelSettings extends DashboardFragment implements SplitLayoutLi
         if (getContext() != null) {
             com.android.settings.loxy.LoxySettingsLayout.apply(getPreferenceScreen(),
                     getContext().getContentResolver(), mLoxyHidden);
+            // A new icon tint shows as soon as the user comes back to the homepage.
+            String tint = com.android.settings.loxy.ltd.LoxyHomepageIcons.mode(getContext());
+            if (mLoxyIconTint != null && !mLoxyIconTint.equals(tint)
+                    && getListView() != null && getListView().getAdapter() != null) {
+                getListView().getAdapter().notifyDataSetChanged();
+            }
+            mLoxyIconTint = tint;
         }
     }
 

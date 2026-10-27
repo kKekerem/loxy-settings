@@ -117,7 +117,7 @@ public class LoxyPreviewView extends View {
     private String mFontFamily = null;
     private int mUiScale = LoxyKeys.UI_SCALE_DEFAULT;
     private String mResolution = "native";
-    private String mIconTint = "category";
+    private String mIconTint = "aosp";
     private int mMatShade, mMatDock, mMatFolder, mMatDrawer, mMatVolume, mMatPower, mMatNotif,
             mMatIsland;
     private int mGlassBlur = 28, mGlassTint = 45, mTranslucent = 72;
@@ -274,7 +274,7 @@ public class LoxyPreviewView extends View {
         mIconRecolor = str(cr, LoxyKeys.ICON_RECOLOR, "off");
         mUiScale = num(cr, LoxyKeys.UI_SCALE, LoxyKeys.UI_SCALE_DEFAULT);
         mResolution = str(cr, LoxyKeys.RESOLUTION, "native");
-        mIconTint = str(cr, LoxyKeys.SETTINGS_ICON_TINT, "category");
+        mIconTint = str(cr, LoxyKeys.SETTINGS_ICON_TINT, "aosp");
 
         mMatShade = material(cr, LoxyMaterial.SHADE);
         mMatDock = material(cr, LoxyMaterial.DOCK);
@@ -764,20 +764,20 @@ public class LoxyPreviewView extends View {
         c.restoreToCount(save);
     }
 
+    /** The first homepage entries, so "Kategori tonu" shows their real category colours. */
+    private static final String[] HOME_KEYS = {"top_level_network",
+            "top_level_connected_devices", "top_level_apps", "top_level_notifications",
+            "top_level_battery", "top_level_display"};
+
     private int iconTint(int i) {
         switch (mIconTint) {
             case "gray":
-                return LoxyDesign.withAlpha(mOnSurface, LoxyDesign.TEXT_SECONDARY_ALPHA[mThemeIdx]);
-            case "accent":
+                return LoxyDesign.textSecondary(getContext(), mThemeIdx);
+            case "category":
+                return com.android.settings.loxy.ltd.LoxyHomepageIcons.categoryColor(
+                        HOME_KEYS[i % HOME_KEYS.length]);
+            default: // "aosp": the stock monochrome icons in the accent
                 return mAccent;
-            default: {
-                float[] hsv = new float[3];
-                Color.colorToHSV(mAccent, hsv);
-                hsv[0] = (hsv[0] + i * 47f) % 360f;
-                hsv[1] = Math.max(0.45f, hsv[1]);
-                hsv[2] = Math.max(0.75f, hsv[2]);
-                return Color.HSVToColor(hsv);
-            }
         }
     }
 

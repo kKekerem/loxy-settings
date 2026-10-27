@@ -58,7 +58,7 @@ public class RestrictedHomepagePreference extends RestrictedTopLevelPreference i
         if (iconView instanceof android.widget.ImageView && getIcon() != null) {
             ((android.widget.ImageView) iconView).setImageDrawable(
                     com.android.settings.loxy.ltd.LoxyHomepageIcons.restyle(
-                            getContext(), getIcon()));
+                            getContext(), getIcon(), getKey()));
         }
     }
 

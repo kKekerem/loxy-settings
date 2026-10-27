@@ -10,16 +10,14 @@
         <item>button</item>
     </string-array>
     <string-array name="loxy_settings_icon_tint_entries" translatable="false">
-        <item>AOSP (değiştirilmemiş)</item>
+        <item>Tek renk, vurgu rengi (AOSP)</item>
         <item>Kategori tonu</item>
-        <item>Tek renk gri</item>
-        <item>Vurgu rengi</item>
+        <item>Tek renk, nötr</item>
     </string-array>
     <string-array name="loxy_settings_icon_tint_values" translatable="false">
         <item>aosp</item>
         <item>category</item>
         <item>gray</item>
-        <item>accent</item>
     </string-array>
     <string-array name="loxy_kb_theme_entries" translatable="false">
         <item>Sistemi izle</item>
