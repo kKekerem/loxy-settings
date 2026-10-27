@@ -6,8 +6,8 @@
     android:key="loxy_page_lockscreen"
     android:title="@string/lxs_page_loxy_page_lockscreen">
 
-    <com.android.settings.loxy.LoxyPreviewPreference
-        android:key="loxy_preview" />
+    <com.android.settings.loxy.LoxyLockPreviewPreference
+        android:key="loxy_lock_preview" />
 
     <PreferenceCategory
         android:key="lxcat_test"

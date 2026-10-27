@@ -169,6 +169,48 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
         enable(LoxyKeys.ICON_COLOR_BG, roles);
         enable(LoxyKeys.ICON_COLOR_GLYPH, roles);
         enable(LoxyKeys.ICON_COLOR_DETAIL, "trio".equals(mode));
+        // The dock material only shows when the dock has a background.
+        enable(LoxyKeys.MATERIAL_PREFIX + com.loxy.common.LoxyMaterial.DOCK,
+                !"none".equals(mStore.getString(LoxyKeys.DOCK_STYLE, "none")));
+        filterResolutions();
+    }
+
+    /**
+     * Resolution presets at or above the panel's own width would do nothing (LoxyServices'
+     * ScaleController never renders above the panel): only the real choices are offered.
+     */
+    private void filterResolutions() {
+        Preference p = findPreference(LoxyKeys.RESOLUTION);
+        if (!(p instanceof androidx.preference.ListPreference) || getContext() == null) return;
+        android.view.Display d = getContext().getDisplay();
+        if (d == null) return;
+        android.view.Display.Mode m = d.getMode();
+        int panel = Math.min(m.getPhysicalWidth(), m.getPhysicalHeight());
+        androidx.preference.ListPreference list = (androidx.preference.ListPreference) p;
+        CharSequence[] names = list.getEntries();
+        CharSequence[] values = list.getEntryValues();
+        if (names == null || values == null) return;
+        java.util.List<CharSequence> keptNames = new java.util.ArrayList<>();
+        java.util.List<CharSequence> keptValues = new java.util.ArrayList<>();
+        for (int i = 0; i < values.length; i++) {
+            int width = resolutionWidth(String.valueOf(values[i]));
+            if (width == 0 || width < panel) {
+                keptNames.add(names[i]);
+                keptValues.add(values[i]);
+            }
+        }
+        list.setEntries(keptNames.toArray(new CharSequence[0]));
+        list.setEntryValues(keptValues.toArray(new CharSequence[0]));
+        p.setVisible(keptValues.size() > 1);
+    }
+
+    private static int resolutionWidth(String value) {
+        switch (value) {
+            case "qhd": return 1440;
+            case "fhd": return 1080;
+            case "hd": return 720;
+            default: return 0; // native
+        }
     }
 
     private void enable(String key, boolean enabled) {

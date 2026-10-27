@@ -213,9 +213,9 @@
     </string-array>
     <string-array name="loxy_clock_face_entries" translatable="false">
         <item>Loxy Cam (düzenlenebilir)</item>
-        <item>Lüks Serif (Didone)</item>
+        <item>Serif (Noto Serif)</item>
         <item>Geometrik Sans</item>
-        <item>Siber</item>
+        <item>Siber (eş aralıklı, parıltılı)</item>
         <item>İnce minimal (dikey)</item>
         <item>El yazısı</item>
         <item>Nokta matris</item>
@@ -232,10 +232,10 @@
         <item>DEFAULT</item>
     </string-array>
     <string-array name="loxy_clock_position_entries" translatable="false">
-        <item>Üst</item>
-        <item>Orta</item>
-        <item>Alt</item>
-        <item>Sola yaslı</item>
+        <item>Üstte</item>
+        <item>Ekranın ortasında</item>
+        <item>Altta</item>
+        <item>Üstte, sola yaslı</item>
     </string-array>
     <string-array name="loxy_clock_position_values" translatable="false">
         <item>top</item>
@@ -252,11 +252,11 @@
         <item>compact</item>
     </string-array>
     <string-array name="loxy_aod_style_entries" translatable="false">
-        <item>Kilit ekranı saati</item>
-        <item>Karartılmış duvar kağıdı</item>
+        <item>Kilit ekranı saati, siyah zemin</item>
+        <item>Kilit ekranı saati, karartılmış duvar kağıdı</item>
         <item>Saf siyah + ince saat</item>
-        <item>Nokta matris / glif</item>
-        <item>LED matris</item>
+        <item>Nokta matris saat</item>
+        <item>LED matris çizimi</item>
     </string-array>
     <string-array name="loxy_aod_style_values" translatable="false">
         <item>lock</item>
@@ -470,17 +470,13 @@
     <string-array name="loxy_volume_position_entries" translatable="false">
         <item>Sağ kenar</item>
         <item>Sol kenar</item>
-        <item>Alt</item>
-        <item>Üstte, ada içinde</item>
     </string-array>
     <string-array name="loxy_volume_position_values" translatable="false">
         <item>right</item>
         <item>left</item>
-        <item>bottom</item>
-        <item>island</item>
     </string-array>
     <string-array name="loxy_power_style_entries" translatable="false">
-        <item>4 büyük cam düğme</item>
+        <item>Büyük düğmeler (AOSP)</item>
         <item>Kaydırarak kapat</item>
         <item>Yan dikey menü</item>
     </string-array>
@@ -551,7 +547,7 @@
     </string-array>
     <string-array name="loxy_battery_style_entries" translatable="false">
         <item>Simge (AOSP)</item>
-        <item>Hap + yüzde</item>
+        <item>Hap</item>
         <item>Daire</item>
         <item>Çubuk</item>
         <item>Nokta matris</item>

@@ -55,11 +55,6 @@
             android:entryValues="@array/loxy_slider_style_values"
             android:defaultValue="m3"
             app:useSimpleSummaryProvider="true" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="lxcat_icons"
-        android:title="@string/lxs_cat_icons">
         <ListPreference
             android:key="loxy_settings_icon_tint"
             android:title="@string/lxs_loxy_settings_icon_tint_t"

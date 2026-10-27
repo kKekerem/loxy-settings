@@ -137,9 +137,8 @@
     <string name="lxs_cat_accent">Vurgu rengi</string>
     <string name="lxs_loxy_switch_style_t">Anahtar görünümü</string>
     <string name="lxs_loxy_slider_style_t">Kaydırıcı görünümü</string>
-    <string name="lxs_cat_components">Bileşenler</string>
     <string name="lxs_loxy_settings_icon_tint_t">Ayarlar ikon rengi</string>
-    <string name="lxs_cat_icons">Ayarlar</string>
+    <string name="lxs_cat_components">Ayarlar uygulaması</string>
     <string name="lxs_loxy_action_materials_all_glass_t">Her yer sıvı cam</string>
     <string name="lxs_loxy_action_materials_all_glass_s">Tüm parçaları cam yapar</string>
     <string name="lxs_loxy_action_materials_all_opaque_t">Her yer opak</string>
