@@ -65,13 +65,17 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
     private static final String WALL_PKG = "com.loxy.wallpapers";
     private static final String[] PAIRS = {
-        "pair01_loxy_genesis", "pair02_fluid_void", "pair03_prismatic_caustics",
-        "pair04_geometric_obsidian", "pair05_spectral_aurora", "pair06_matrix"
+        "pair00_pearl_wave", "pair01_loxy_genesis", "pair02_fluid_void",
+        "pair03_prismatic_caustics", "pair04_geometric_obsidian", "pair05_spectral_aurora",
+        "pair06_matrix"
     };
     private static final String[] PAIR_TITLES = {
-        "Loxy Genesis", "Sıvı Boşluk", "Prizmatik Kırılma",
+        "İnci Dalga", "Loxy Genesis", "Sıvı Boşluk", "Prizmatik Kırılma",
         "Geometrik Obsidyen", "Spektral Aurora", "Loxy Matris"
     };
+    /** A Loxy picture on the lock screen: LoxyServices DepthMaskController finds its layer. */
+    private static final String LOCK_WALL_ID = "loxy_wall_lock_id";
+    private static final String LOCK_WALL_NAME = "loxy_wall_lock_name";
     private static final String[] EXTRAS = {
         "extra_spatial_ribbon_dark", "extra_fluid_crystal_dark", "extra_prism_crystal_light"
     };
@@ -114,9 +118,10 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         heroCard.setBackground(new LoxySquircleDrawable(LoxyDesign.card(ctx), dp(24))
                 .setExponent(LoxySquircle.N_CARD));
 
-        TextView heroTitle = text(ctx, "Kilit ve Ana Ekran Hava Efekti", 17, true);
+        TextView heroTitle = text(ctx, "Kilit ve ana ekranda hava efekti", 17, true);
         heroCard.addView(heroTitle);
-        TextView heroSub = text(ctx, "Yağmur damlaları kilit ekranı saatine ve objelere çarparak süzülür.", 13, false);
+        TextView heroSub = text(ctx, "Yağmur ve kar resimdeki nesnelerin üstüne düşer, sis üstte süzülür. "
+                + "Sabit duvar kağıtlarında çalışır.", 13, false);
         heroSub.setAlpha(0.7f);
         heroCard.addView(heroSub);
 
@@ -136,6 +141,7 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
             final String pair = PAIRS[i];
             final String label = PAIR_TITLES[i];
             String variant = pair + (isDark(ctx) ? "_dark" : "_light");
+            if (!resolveFile(variant).canRead()) continue;
             pairGrid.addView(tile(ctx, variant, i, label, v -> choosePair(ctx, pair)));
         }
         col.addView(pairGrid);
@@ -145,6 +151,7 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         GridLayout extraGrid = grid(ctx);
         int extraIdx = 0;
         for (String name : EXTRAS) {
+            if (!resolveFile(name).canRead()) continue;
             extraGrid.addView(tile(ctx, name, extraIdx++, null, v -> chooseSingle(ctx, name)));
         }
         col.addView(extraGrid);
@@ -167,11 +174,22 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         actionsCard.addView(actionRow(ctx, "Canlı Loxy Kristal Duvar Kağıdı",
                 "Gerçek zamanlı kırılma ve renk döngüsü",
                 v -> launchLiveService(ctx, "com.loxy.wallpapers.ShaderWallpaperService")));
-        actionsCard.addView(divider(ctx));
         actionsCard.addView(actionRow(ctx, "Canlı Hava Efektli Duvar Kağıdı",
                 "Seçili yağmur/kar efektini canlı sahne olarak uygula",
                 v -> launchLiveService(ctx, "com.loxy.wallpapers.WeatherWallpaperService")));
-        actionsCard.addView(divider(ctx));
+        // The video wallpaper keeps its video in Loxy Duvar Kağıtları (VideoWallpaperService
+        // reads it from there), so the video is chosen in that app.
+        actionsCard.addView(actionRow(ctx, "Video Duvar Kağıdı",
+                "Loxy Duvar Kağıtları'nda bir video seç; sessiz ve döngüde oynar",
+                v -> {
+                    try {
+                        startActivity(new Intent().setComponent(new ComponentName(WALL_PKG,
+                                "com.loxy.wallpapers.GalleryActivity")));
+                    } catch (RuntimeException e) {
+                        Toast.makeText(ctx, "Loxy Duvar Kağıtları açılamadı",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }));
         actionsCard.addView(actionRow(ctx, "Galeriden Fotoğraf Seç",
                 "Kendi fotoğrafını ana ekran veya kilit ekranına uygula",
                 v -> {
@@ -253,6 +271,7 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
                 if ((which & WallpaperManager.FLAG_SYSTEM) != 0) {
                     Settings.Secure.putInt(ctx.getContentResolver(), "loxy_wall_id", id);
                 }
+                rememberLock(ctx, which, id, variant);
                 Settings.Secure.putString(ctx.getContentResolver(), "loxy_wall_applied", variant);
                 Settings.Secure.putString(ctx.getContentResolver(), "loxy_wall_pair", pair);
                 Toast.makeText(ctx, "Loxy duvar kağıdı çifti uygulandı", Toast.LENGTH_SHORT).show();
@@ -266,7 +285,8 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         askTarget(ctx, which -> {
             File f = resolveFile(name);
             try (InputStream in = new FileInputStream(f)) {
-                WallpaperManager.getInstance(ctx).setStream(in, null, true, which);
+                int id = WallpaperManager.getInstance(ctx).setStream(in, null, true, which);
+                rememberLock(ctx, which, id, name);
                 Settings.Secure.putString(ctx.getContentResolver(), "loxy_wall_pair", "");
                 Toast.makeText(ctx, "Duvar kağıdı uygulandı", Toast.LENGTH_SHORT).show();
             } catch (IOException | SecurityException e) {
@@ -281,12 +301,28 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
                 Bitmap b = classicBitmap(idx, ctx.getResources().getDisplayMetrics().widthPixels,
                         ctx.getResources().getDisplayMetrics().heightPixels);
                 WallpaperManager.getInstance(ctx).setBitmap(b, null, true, which);
+                rememberLock(ctx, which, -1, null);
                 Settings.Secure.putString(ctx.getContentResolver(), "loxy_wall_pair", "");
                 Toast.makeText(ctx, "Duvar kağıdı uygulandı", Toast.LENGTH_SHORT).show();
             } catch (IOException e) {
                 Toast.makeText(ctx, e.getMessage(), Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    /**
+     * Which Loxy picture the lock screen shows (null: not a Loxy picture), so the glass clock's
+     * depth effect uses that picture's prepared layer.
+     */
+    private static void rememberLock(Context ctx, int which, int id, String name) {
+        if ((which & WallpaperManager.FLAG_LOCK) == 0) return;
+        if (name == null || id <= 0) {
+            Settings.Secure.putString(ctx.getContentResolver(), LOCK_WALL_NAME, null);
+            Settings.Secure.putString(ctx.getContentResolver(), LOCK_WALL_ID, null);
+            return;
+        }
+        Settings.Secure.putInt(ctx.getContentResolver(), LOCK_WALL_ID, id);
+        Settings.Secure.putString(ctx.getContentResolver(), LOCK_WALL_NAME, name);
     }
 
     private interface Target {
@@ -325,6 +361,7 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
                 try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
                     if (in != null) {
                         WallpaperManager.getInstance(ctx).setStream(in, null, true, which);
+                        rememberLock(ctx, which, -1, null);
                         Settings.Secure.putString(ctx.getContentResolver(), "loxy_wall_pair", "");
                         Toast.makeText(ctx, "Fotoğraf duvar kağıdı olarak uygulandı",
                                 Toast.LENGTH_SHORT).show();
@@ -346,18 +383,6 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         return b;
     }
 
-    private Bitmap thumb(String name) {
-        Bitmap cached = sThumbCache.get(name);
-        if (cached != null && !cached.isRecycled()) return cached;
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inSampleSize = 2;
-        o.inPreferredConfig = Bitmap.Config.RGB_565;
-        File f = resolveFile(name);
-        Bitmap b = (f != null && f.canRead()) ? BitmapFactory.decodeFile(f.getPath(), o) : null;
-        if (b != null) sThumbCache.put(name, b);
-        return b != null ? b : classicBitmap(0, 240, 520);
-    }
-
     private GridLayout grid(Context ctx) {
         GridLayout g = new GridLayout(ctx);
         g.setColumnCount(3);
@@ -373,7 +398,7 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         lp.height = h;
         lp.setMargins(dp(4), dp(4), dp(4), dp(4));
         wrap.setLayoutParams(lp);
-        wrap.setBackground(new LoxySquircleDrawable(0xFF1C1C1E, dp(18)));
+        wrap.setBackground(new LoxySquircleDrawable(LoxyDesign.card(ctx), dp(18)));
         wrap.setClipToOutline(true);
 
         ImageView iv = new ImageView(ctx);
@@ -386,7 +411,7 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
             if (cached != null && !cached.isRecycled()) {
                 iv.setImageBitmap(cached);
             } else {
-                iv.setImageBitmap(classicBitmap(placeholderIdx % CLASSICS.length, 240, 520));
+                // Empty until the real picture is decoded.
                 iv.setTag(wallpaperName);
                 sExecutor.execute(() -> {
                     File f = resolveFile(wallpaperName);
@@ -440,17 +465,6 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         row.addView(s);
         row.setOnClickListener(l);
         return row;
-    }
-
-    private View divider(Context ctx) {
-        View v = new View(ctx);
-        v.setBackgroundColor(LoxyDesign.separator(ctx));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(0.8f * mDensity)));
-        lp.leftMargin = dp(18);
-        lp.rightMargin = dp(18);
-        v.setLayoutParams(lp);
-        return v;
     }
 
     private TextView sectionHeader(Context ctx, String title) {
