@@ -42,13 +42,6 @@
             android:fragment="com.android.settings.loxy.LoxyPageFragment">
             <extra android:name="loxy_page" android:value="loxy_page_icons" />
         </Preference>
-        <ListPreference
-            android:key="loxy_folder_style"
-            android:title="@string/lxs_loxy_folder_style_t"
-            android:entries="@array/loxy_folder_style_entries"
-            android:entryValues="@array/loxy_folder_style_values"
-            android:defaultValue="normal"
-            app:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             android:key="loxy_home_search"
             android:title="@string/lxs_loxy_home_search_t"

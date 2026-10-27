@@ -17,7 +17,7 @@
             android:title="@string/lxs_loxy_sound_theme_t"
             android:entries="@array/loxy_sound_theme_entries"
             android:entryValues="@array/loxy_sound_theme_values"
-            android:defaultValue="kristal"
+            android:defaultValue="none"
             app:useSimpleSummaryProvider="true" />
         <Preference
             android:key="loxy_action_test_sound"

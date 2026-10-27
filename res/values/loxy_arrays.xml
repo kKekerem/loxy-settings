@@ -50,12 +50,14 @@
         <item>none</item>
     </string-array>
     <string-array name="loxy_sound_theme_entries" translatable="false">
+        <item>Android varsayılanı</item>
         <item>Kristal</item>
         <item>Klasik</item>
         <item>Minimal</item>
         <item>Retro</item>
     </string-array>
     <string-array name="loxy_sound_theme_values" translatable="false">
+        <item>none</item>
         <item>kristal</item>
         <item>klasik</item>
         <item>minimal</item>

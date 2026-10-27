@@ -7,6 +7,16 @@
     android:title="@string/lxs_page_loxy_page_aod">
 
     <PreferenceCategory
+        android:key="lxcat_test"
+        android:title="@string/lxs_cat_test">
+        <Preference
+            android:key="loxy_action_screen_off"
+            android:title="@string/lxs_loxy_action_screen_off_t_2"
+            android:summary="@string/lxs_loxy_action_screen_off_s_2"
+            android:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_aod"
         android:title="@string/lxs_cat_aod">
         <ListPreference
@@ -14,7 +24,7 @@
             android:title="@string/lxs_loxy_aod_style_t"
             android:entries="@array/loxy_aod_style_entries"
             android:entryValues="@array/loxy_aod_style_values"
-            android:defaultValue="lock"
+            android:defaultValue="dim_wallpaper"
             app:useSimpleSummaryProvider="true" />
         <Preference
             android:key="lx_aod_toggle"

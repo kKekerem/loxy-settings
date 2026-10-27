@@ -7,6 +7,21 @@
     android:title="@string/lxs_page_loxy_page_volume_power">
 
     <PreferenceCategory
+        android:key="lxcat_test"
+        android:title="@string/lxs_cat_test">
+        <Preference
+            android:key="loxy_action_show_volume"
+            android:title="@string/lxs_loxy_action_show_volume_t"
+            android:summary="@string/lxs_loxy_action_show_volume_s"
+            android:persistent="false" />
+        <Preference
+            android:key="loxy_action_show_power"
+            android:title="@string/lxs_loxy_action_show_power_t"
+            android:summary="@string/lxs_loxy_action_show_power_s"
+            android:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_vol"
         android:title="@string/lxs_cat_vol">
         <ListPreference

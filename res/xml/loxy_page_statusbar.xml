@@ -7,6 +7,16 @@
     android:title="@string/lxs_page_loxy_page_statusbar">
 
     <PreferenceCategory
+        android:key="lxcat_test"
+        android:title="@string/lxs_cat_test">
+        <Preference
+            android:key="loxy_action_show_qs"
+            android:title="@string/lxs_loxy_action_show_qs_t"
+            android:summary="@string/lxs_loxy_action_show_qs_s"
+            android:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_sb"
         android:title="@string/lxs_cat_sb">
         <ListPreference
@@ -14,7 +24,7 @@
             android:title="@string/lxs_loxy_sb_battery_t"
             android:entries="@array/loxy_battery_style_entries"
             android:entryValues="@array/loxy_battery_style_values"
-            android:defaultValue="icon"
+            android:defaultValue="pill"
             app:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             android:key="loxy_sb_battery_pct"

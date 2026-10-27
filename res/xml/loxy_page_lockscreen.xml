@@ -13,9 +13,9 @@
         android:key="lxcat_test"
         android:title="@string/lxs_cat_test">
         <Preference
-            android:key="loxy_action_test_preview"
-            android:title="@string/lxs_loxy_action_test_preview_t"
-            android:summary="@string/lxs_loxy_action_test_preview_s"
+            android:key="loxy_action_screen_off"
+            android:title="@string/lxs_loxy_action_screen_off_t"
+            android:summary="@string/lxs_loxy_action_screen_off_s"
             android:persistent="false" />
     </PreferenceCategory>
 

@@ -11,7 +11,7 @@
 
     <PreferenceCategory
         android:key="lxcat_test"
-        android:title="@string/lxs_cat_test">
+        android:title="@string/lxs_cat_test_2">
         <Preference
             android:key="loxy_action_test_preview"
             android:title="@string/lxs_loxy_action_test_preview_t"

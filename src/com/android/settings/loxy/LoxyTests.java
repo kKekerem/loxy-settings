@@ -51,10 +51,18 @@ final class LoxyTests {
 
     /** Plays the notification sound of the selected Loxy sound theme. */
     static void playSoundTheme(Context ctx) {
-        String theme = LoxyKeys.getString(ctx.getContentResolver(), LoxyKeys.SOUND_THEME, "kristal");
-        String label = "klasik".equals(theme) ? "Klasik" : "minimal".equals(theme) ? "Minimal"
-                : "retro".equals(theme) ? "Retro" : "Kristal";
-        File f = new File("/product/media/audio/notifications/Loxy-" + label + ".wav");
+        String theme = LoxyKeys.getString(ctx.getContentResolver(), LoxyKeys.SOUND_THEME, "none");
+        File f;
+        if ("kristal".equals(theme) || "klasik".equals(theme) || "minimal".equals(theme)
+                || "retro".equals(theme)) {
+            String label = Character.toUpperCase(theme.charAt(0)) + theme.substring(1);
+            f = new File("/product/media/audio/notifications/Loxy-" + label + ".wav");
+        } else {
+            // "Android varsayılanı": the product's own notification sound.
+            String name = android.os.SystemProperties.get("ro.config.notification_sound", "");
+            if (name.isEmpty()) return;
+            f = new File("/product/media/audio/notifications/" + name);
+        }
         if (!f.canRead()) return;
         try {
             MediaPlayer mp = new MediaPlayer();
