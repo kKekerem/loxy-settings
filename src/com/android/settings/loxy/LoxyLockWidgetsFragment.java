@@ -44,7 +44,9 @@ import java.util.List;
 
 /**
  * Lock-screen 5x5 widget grid editor (up to 4 widgets).
- * Writes JSON array to {@link LoxyKeys#LOCK_WIDGETS}.
+ * Writes JSON array to {@link LoxyKeys#LOCK_WIDGETS}; SystemUI shows the widgets under the
+ * lock screen clock. The editor is the grid itself (cells and the placed widgets' icons): it does
+ * not imitate the lock screen (no drawn phone, wallpaper or clock).
  */
 public class LoxyLockWidgetsFragment extends InstrumentedFragment {
     private static final int GRID = 5;
@@ -271,72 +273,77 @@ public class LoxyLockWidgetsFragment extends InstrumentedFragment {
     }
 
     private final class GridPreview extends View {
-        private final LoxyEditorUi.PhoneMock mPhone;
-        private final int[] mReal;
         private final RectF mGrid = new RectF();
         private final RectF mCell = new RectF();
         private final Path mPath = new Path();
         private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final float mDensity;
         private int mDragIdx = -1;
 
         GridPreview(Context c) {
             super(c);
-            mPhone = new LoxyEditorUi.PhoneMock(c);
-            mReal = LoxyEditorUi.screenSize(c);
+            mDensity = c.getResources().getDisplayMetrics().density;
+        }
+
+        private float dp(float v) {
+            return v * mDensity;
         }
 
         @Override
         protected void onMeasure(int widthSpec, int heightSpec) {
             int w = MeasureSpec.getSize(widthSpec);
-            float pw = LoxyEditorUi.phoneWidth(getContext(), w, mReal, 0.42f);
-            int h = Math.round(LoxyEditorUi.PhoneMock.heightFor(pw, mReal))
-                    + LoxyEditorUi.dp(getContext(), 16);
-            setMeasuredDimension(w, h);
+            // A square grid, at most 320 dp wide, with the page margin around it.
+            float side = Math.min(w - 2 * dp(LoxyDesign.PAGE_MARGIN), dp(320));
+            setMeasuredDimension(w, Math.round(side + dp(16)));
         }
 
         @Override
         protected void onDraw(Canvas c) {
-            float pw = LoxyEditorUi.phoneWidth(getContext(), getWidth(), mReal, 0.42f);
-            float left = (getWidth() - pw) / 2f;
-            mPhone.layout(left, LoxyEditorUi.dp(getContext(), 8), pw, mReal);
-            mPhone.drawBackground(c);
-            mPhone.drawClock(c);
+            float side = Math.min(getWidth() - 2 * dp(LoxyDesign.PAGE_MARGIN), dp(320));
+            float left = (getWidth() - side) / 2f;
+            mGrid.set(left, dp(8), left + side, dp(8) + side);
+            float cell = side / GRID;
 
-            float pad = mPhone.dp(18);
-            float top = mPhone.screen.top + mPhone.screen.height() * 0.25f;
-            float size = mPhone.screen.width() - 2 * pad;
-            mGrid.set(mPhone.screen.left + pad, top, mPhone.screen.left + pad + size, top + size);
-            float cell = size / GRID;
+            // The grid sits on a card of the page palette (black in extra dark).
+            mPath.reset();
+            LoxySquircle.addRect(mPath, mGrid, dp(24), LoxySquircle.N_CARD);
+            mPaint.setStyle(Paint.Style.FILL);
+            mPaint.setColor(LoxyDesign.card(getContext()));
+            c.drawPath(mPath, mPaint);
 
+            int line = LoxyDesign.withAlpha(LoxyDesign.textPrimary(getContext()), 0.19f);
             mPaint.setStyle(Paint.Style.STROKE);
-            mPaint.setStrokeWidth(Math.max(1f, mPhone.dp(1)));
-            mPaint.setColor(0x30FFFFFF);
+            mPaint.setStrokeWidth(Math.max(1f, dp(1)));
+            mPaint.setColor(line);
             for (int gx = 0; gx < GRID; gx++) {
                 for (int gy = 0; gy < GRID; gy++) {
-                    float cl = mGrid.left + gx * cell + mPhone.dp(2);
-                    float ct = mGrid.top + gy * cell + mPhone.dp(2);
-                    mCell.set(cl, ct, cl + cell - mPhone.dp(4), ct + cell - mPhone.dp(4));
-                    c.drawRoundRect(mCell, mPhone.dp(6), mPhone.dp(6), mPaint);
+                    float cl = mGrid.left + gx * cell + dp(4);
+                    float ct = mGrid.top + gy * cell + dp(4);
+                    mCell.set(cl, ct, cl + cell - dp(8), ct + cell - dp(8));
+                    mPath.reset();
+                    LoxySquircle.addRect(mPath, mCell, dp(10), LoxySquircle.N_TILE);
+                    c.drawPath(mPath, mPaint);
                 }
             }
 
             int accent = LoxyDesign.accent(getContext());
             for (int i = 0; i < mItems.size(); i++) {
                 Item it = mItems.get(i);
-                float l = mGrid.left + it.x * cell + mPhone.dp(3);
-                float t = mGrid.top + it.y * cell + mPhone.dp(3);
-                float r = mGrid.left + (it.x + it.w) * cell - mPhone.dp(3);
-                float b = mGrid.top + (it.y + it.h) * cell - mPhone.dp(3);
+                float l = mGrid.left + it.x * cell + dp(3);
+                float t = mGrid.top + it.y * cell + dp(3);
+                float r = mGrid.left + (it.x + it.w) * cell - dp(3);
+                float b = mGrid.top + (it.y + it.h) * cell - dp(3);
                 mCell.set(l, t, r, b);
                 mPath.reset();
-                LoxySquircle.addRect(mPath, mCell, mPhone.dp(14), LoxySquircle.N_CARD);
+                LoxySquircle.addRect(mPath, mCell, dp(14), LoxySquircle.N_CARD);
+                int ink = LoxyDesign.textPrimary(getContext());
                 mPaint.setStyle(Paint.Style.FILL);
                 mPaint.setColor(i == mSelected
-                        ? LoxyDesign.withAlpha(accent, 0.42f) : 0x44FFFFFF);
+                        ? LoxyDesign.withAlpha(accent, 0.42f) : LoxyDesign.withAlpha(ink, 0.16f));
                 c.drawPath(mPath, mPaint);
                 mPaint.setStyle(Paint.Style.STROKE);
-                mPaint.setStrokeWidth(mPhone.dp(i == mSelected ? 2.2f : 1f));
-                mPaint.setColor(i == mSelected ? accent : 0x80FFFFFF);
+                mPaint.setStrokeWidth(dp(i == mSelected ? 2.2f : 1f));
+                mPaint.setColor(i == mSelected ? accent : LoxyDesign.withAlpha(ink, 0.5f));
                 c.drawPath(mPath, mPaint);
                 if (it.icon != null) {
                     float is = Math.min(mCell.width(), mCell.height()) * 0.48f;

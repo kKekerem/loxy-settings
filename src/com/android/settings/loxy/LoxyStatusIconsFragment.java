@@ -74,7 +74,7 @@ public class LoxyStatusIconsFragment extends SettingsPreferenceFragment {
         {"sensors_off", R.string.loxy_gl_slot_sensors_off, R.drawable.ic_location_blocked},
     };
 
-    /** Slots drawn in the preview's status bar, right to left. */
+    /** Slots in status bar order, right to left (LoxyScenes still reads them). */
     static final String[] PREVIEW_ORDER = {
         "battery", "wifi", "mobile", "airplane", "ethernet", "vpn", "bluetooth", "hotspot",
         "data_saver", "location", "zen", "volume", "mute", "alarm_clock", "cast", "nfc",
@@ -90,8 +90,6 @@ public class LoxyStatusIconsFragment extends SettingsPreferenceFragment {
         return 0;
     }
 
-    private LoxyPreviewPreference mPreview;
-
     @Override
     public int getMetricsCategory() {
         return SettingsEnums.PAGE_UNKNOWN;
@@ -102,10 +100,8 @@ public class LoxyStatusIconsFragment extends SettingsPreferenceFragment {
         Context ctx = getPrefContext();
         PreferenceScreen screen = getPreferenceManager().createPreferenceScreen(ctx);
         setPreferenceScreen(screen);
-        mPreview = new LoxyPreviewPreference(ctx, null);
-        mPreview.setKey("loxy_preview");
-        mPreview.setPage(LoxyScenes.PAGE_STATUS_ICONS);
-        screen.addPreference(mPreview);
+        // No drawn status bar here: it showed every icon whether present or not. The real
+        // status bar at the top of this screen changes with each switch.
         addGroup(screen, ctx, R.string.loxy_gl_sb_group_connectivity, CONNECTIVITY);
         addGroup(screen, ctx, R.string.loxy_gl_sb_group_state, STATE);
     }
@@ -125,7 +121,6 @@ public class LoxyStatusIconsFragment extends SettingsPreferenceFragment {
             p.setChecked(!hidden.contains(slot));
             p.setOnPreferenceChangeListener((pref, value) -> {
                 setHidden(ctx.getContentResolver(), slot, !((Boolean) value));
-                if (mPreview != null) mPreview.refresh();
                 return true;
             });
             cat.addPreference(p);

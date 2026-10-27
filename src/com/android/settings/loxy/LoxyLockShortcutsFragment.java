@@ -35,10 +35,10 @@ import java.util.List;
 
 /**
  * Lock-screen bottom corner app shortcuts editor ({@link LoxyKeys#LOCK_APP_1} and
- * {@link LoxyKeys#LOCK_APP_2}).
+ * {@link LoxyKeys#LOCK_APP_2}). The preview on top is the REAL lock screen rendered by SystemUI
+ * ({@link LoxyLockPreviewView}), whose corner buttons are SystemUI's own shortcuts.
  */
 public class LoxyLockShortcutsFragment extends InstrumentedFragment {
-    private ShortcutPreview mPreview;
     private LinearLayout mRowsContainer;
 
     @Override
@@ -55,9 +55,14 @@ public class LoxyLockShortcutsFragment extends InstrumentedFragment {
         col.setPadding(0, LoxyEditorUi.dp(ctx, 8), 0, LoxyEditorUi.dp(ctx, 28));
         scroll.addView(col);
 
-        mPreview = new ShortcutPreview(ctx);
-        col.addView(mPreview, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        int h = Math.round(Math.min(LoxyDesign.dp(ctx, 360),
+                ctx.getResources().getDisplayMetrics().heightPixels * 0.42f));
+        LoxyLockPreviewView preview = new LoxyLockPreviewView(ctx, h);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                preview.previewWidth(), preview.previewHeight());
+        plp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        plp.bottomMargin = LoxyEditorUi.dp(ctx, 12);
+        col.addView(preview, plp);
 
         col.addView(LoxyEditorUi.body(ctx,
                 "Kilit ekranının sol ve sağ alt köşelerindeki hızlı uygulama kısayollarını seçin."));
@@ -112,7 +117,6 @@ public class LoxyLockShortcutsFragment extends InstrumentedFragment {
                 .setItems(labels.toArray(new CharSequence[0]), (d, which) -> {
                     Settings.Secure.putString(ctx.getContentResolver(), key, values.get(which));
                     rebuildRows(ctx);
-                    mPreview.invalidate();
                 })
                 .show();
     }
@@ -141,51 +145,6 @@ public class LoxyLockShortcutsFragment extends InstrumentedFragment {
             return pm.getApplicationLabel(pm.getApplicationInfo(raw, 0));
         } catch (PackageManager.NameNotFoundException e) {
             return raw;
-        }
-    }
-
-    private final class ShortcutPreview extends View {
-        private final LoxyEditorUi.PhoneMock mPhone;
-        private final int[] mReal;
-
-        ShortcutPreview(Context c) {
-            super(c);
-            mPhone = new LoxyEditorUi.PhoneMock(c);
-            mReal = LoxyEditorUi.screenSize(c);
-        }
-
-        @Override
-        protected void onMeasure(int widthSpec, int heightSpec) {
-            int w = MeasureSpec.getSize(widthSpec);
-            float pw = LoxyEditorUi.phoneWidth(getContext(), w, mReal, 0.44f);
-            int h = Math.round(LoxyEditorUi.PhoneMock.heightFor(pw, mReal))
-                    + LoxyEditorUi.dp(getContext(), 16);
-            setMeasuredDimension(w, h);
-        }
-
-        @Override
-        protected void onDraw(Canvas c) {
-            float pw = LoxyEditorUi.phoneWidth(getContext(), getWidth(), mReal, 0.44f);
-            float left = (getWidth() - pw) / 2f;
-            mPhone.layout(left, LoxyEditorUi.dp(getContext(), 8), pw, mReal);
-            mPhone.drawBackground(c);
-            mPhone.drawClock(c);
-            ContentResolver cr = getContext().getContentResolver();
-            Drawable d1 = loadIcon(getContext(), LoxyKeys.getString(cr, LoxyKeys.LOCK_APP_1, ""));
-            Drawable d2 = loadIcon(getContext(), LoxyKeys.getString(cr, LoxyKeys.LOCK_APP_2, ""));
-            mPhone.drawShortcuts(c, d1, d2, 1f, 1f);
-        }
-
-        @Override
-        public boolean onTouchEvent(MotionEvent e) {
-            if (e.getActionMasked() == MotionEvent.ACTION_UP && !mPhone.screen.isEmpty()) {
-                if (e.getY() > mPhone.screen.bottom - mPhone.dp(90)) {
-                    boolean leftSide = e.getX() < mPhone.screen.centerX();
-                    pickApp(getContext(), leftSide ? LoxyKeys.LOCK_APP_1 : LoxyKeys.LOCK_APP_2);
-                    return true;
-                }
-            }
-            return true;
         }
     }
 }
