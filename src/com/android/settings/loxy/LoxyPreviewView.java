@@ -117,7 +117,7 @@ public class LoxyPreviewView extends View {
     private String mFontFamily = null;
     private int mUiScale = LoxyKeys.UI_SCALE_DEFAULT;
     private String mResolution = "native";
-    private String mIconTint = "aosp";
+    private String mIconTint = com.android.settings.loxy.ltd.LoxyHomepageIcons.DEFAULT_MODE;
     private int mMatShade, mMatDock, mMatFolder, mMatDrawer, mMatVolume, mMatPower, mMatNotif,
             mMatIsland;
     private int mGlassBlur = 28, mGlassTint = 45, mTranslucent = 72;
@@ -274,7 +274,8 @@ public class LoxyPreviewView extends View {
         mIconRecolor = str(cr, LoxyKeys.ICON_RECOLOR, "off");
         mUiScale = num(cr, LoxyKeys.UI_SCALE, LoxyKeys.UI_SCALE_DEFAULT);
         mResolution = str(cr, LoxyKeys.RESOLUTION, "native");
-        mIconTint = str(cr, LoxyKeys.SETTINGS_ICON_TINT, "aosp");
+        mIconTint = str(cr, LoxyKeys.SETTINGS_ICON_TINT,
+                com.android.settings.loxy.ltd.LoxyHomepageIcons.DEFAULT_MODE);
 
         mMatShade = material(cr, LoxyMaterial.SHADE);
         mMatDock = material(cr, LoxyMaterial.DOCK);
@@ -773,11 +774,14 @@ public class LoxyPreviewView extends View {
         switch (mIconTint) {
             case "gray":
                 return LoxyDesign.textSecondary(getContext(), mThemeIdx);
-            case "category":
+            case "mono":
+                return LoxyDesign.textPrimary(getContext(), mThemeIdx);
+            case "accent":
+            case "aosp": // the stock icons: accent glyph (their plate is not drawn here)
+                return mAccent;
+            default: // "category"
                 return com.android.settings.loxy.ltd.LoxyHomepageIcons.categoryColor(
                         HOME_KEYS[i % HOME_KEYS.length]);
-            default: // "aosp": the stock monochrome icons in the accent
-                return mAccent;
         }
     }
 

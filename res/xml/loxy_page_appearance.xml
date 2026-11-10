@@ -60,7 +60,7 @@
             android:title="@string/lxs_loxy_settings_icon_tint_t"
             android:entries="@array/loxy_settings_icon_tint_entries"
             android:entryValues="@array/loxy_settings_icon_tint_values"
-            android:defaultValue="aosp"
+            android:defaultValue="category"
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 

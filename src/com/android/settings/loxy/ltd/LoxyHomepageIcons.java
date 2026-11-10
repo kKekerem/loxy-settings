@@ -19,10 +19,11 @@ import com.loxy.common.LoxyDesign;
 import com.loxy.common.LoxyKeys;
 
 /**
- * Loxy Tasarım Dili Settings icons (loxy_settings_icon_tint): "aosp" keeps the stock icons,
- * the other choices strip the coloured backgrounds (LayerDrawable, AdaptiveIconDrawable,
- * InsetDrawable) and tint the bare glyph: one colour per settings category, grey, or the
- * accent.
+ * Loxy Tasarım Dili Settings icons (loxy_settings_icon_tint). Default (user decision 10 Nov):
+ * no background at all, only the coloured glyph. The choices strip the coloured backgrounds
+ * (LayerDrawable, AdaptiveIconDrawable, InsetDrawable) and tint the bare glyph: one colour per
+ * settings category ("category", default), the accent, black / white ("mono") or grey; "aosp"
+ * keeps the stock icons with their backgrounds.
  */
 public final class LoxyHomepageIcons {
     private static final int BLUE = 0xFF387AFF;
@@ -72,13 +73,16 @@ public final class LoxyHomepageIcons {
         }
     }
 
+    /** Default of loxy_settings_icon_tint. */
+    public static final String DEFAULT_MODE = "category";
+
     /** Current choice; the homepage re-binds its icons when it changes. */
     public static String mode(Context context) {
         try {
             return LoxyKeys.getString(context.getContentResolver(),
-                    LoxyKeys.SETTINGS_ICON_TINT, "aosp");
+                    LoxyKeys.SETTINGS_ICON_TINT, DEFAULT_MODE);
         } catch (RuntimeException e) {
-            return "aosp";
+            return DEFAULT_MODE;
         }
     }
 
@@ -89,9 +93,7 @@ public final class LoxyHomepageIcons {
     public static Drawable restyle(Context context, Drawable icon, String key) {
         if (icon == null || context == null) return icon;
         try {
-            String mode = LoxyKeys.getString(context.getContentResolver(),
-                    LoxyKeys.SETTINGS_ICON_TINT, "aosp");
-            // User decision 23 Oct: stock AOSP icons unless a Loxy tint is chosen.
+            String mode = mode(context);
             if ("aosp".equals(mode)) return icon;
             Drawable glyph = extractForegroundGlyph(icon);
             if (glyph == null) glyph = icon;
@@ -101,13 +103,19 @@ public final class LoxyHomepageIcons {
                     ? cs.newDrawable(context.getResources()) : glyph).mutate();
 
             int tint;
-            if ("gray".equals(mode)) {
-                tint = LoxyDesign.icon(context);
-            } else if (!"category".equals(mode)) {
-                // "accent" (an older choice) looked like the stock icons: keep those.
-                return icon;
-            } else {
-                tint = categoryColor(key);
+            switch (mode) {
+                case "gray":
+                    tint = LoxyDesign.icon(context);
+                    break;
+                case "accent":
+                    tint = LoxyDesign.accent(context);
+                    break;
+                case "mono":
+                    tint = LoxyDesign.textPrimary(context);
+                    break;
+                default:
+                    tint = categoryColor(key);
+                    break;
             }
             clean.setTintList(ColorStateList.valueOf(tint));
             return clean;

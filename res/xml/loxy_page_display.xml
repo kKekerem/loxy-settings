@@ -19,7 +19,7 @@
             android:max="125"
             app:seekBarIncrement="5"
             app:showSeekBarValue="true"
-            android:defaultValue="85" />
+            android:defaultValue="90" />
         <ListPreference
             android:key="loxy_resolution"
             android:title="@string/lxs_loxy_resolution_t"
