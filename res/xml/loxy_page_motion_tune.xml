@@ -16,7 +16,7 @@
             android:max="200"
             app:seekBarIncrement="5"
             app:showSeekBarValue="true"
-            android:defaultValue="115" />
+            android:defaultValue="140" />
         <com.android.settings.loxy.ltd.LoxySliderPreference
             android:key="loxy_motion_bounce"
             android:title="@string/lxs_loxy_motion_bounce_t"

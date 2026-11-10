@@ -334,7 +334,7 @@ public class LoxyPreviewView extends View {
 
         mMotionOpen = str(cr, LoxyKeys.MOTION_APP_OPEN, "0");
         mMotionClose = str(cr, LoxyKeys.MOTION_APP_CLOSE, "0");
-        mMotionSpeed = num(cr, LoxyKeys.MOTION_SPEED, 115);
+        mMotionSpeed = num(cr, LoxyKeys.MOTION_SPEED, com.loxy.common.LoxySprings.MOTION_SPEED_DEFAULT);
         mMotionBounce = num(cr, LoxyKeys.MOTION_BOUNCE, 50);
         mScreenOff = str(cr, LoxyKeys.SCREEN_OFF_ANIM, "fade");
         mPbaMs = num(cr, LoxyKeys.PBA_MS, 500);

@@ -108,7 +108,7 @@ final class LoxyScenes {
         mTheme = theme;
         ContentResolver cr = mContext.getContentResolver();
         mIcon = LoxyIconRenderer.read(mContext, mStaged);
-        mSpeed = num(cr, LoxyKeys.MOTION_SPEED, 115) / 100f;
+        mSpeed = num(cr, LoxyKeys.MOTION_SPEED, com.loxy.common.LoxySprings.MOTION_SPEED_DEFAULT) / 100f;
         mBounce = num(cr, LoxyKeys.MOTION_BOUNCE, 50);
         mMoveZeta = flt(cr, LoxyKeys.MOTION_MOVE_DAMPING, 1.00f);
         mMoveK = flt(cr, LoxyKeys.MOTION_MOVE_STIFFNESS, 224f);
