@@ -10,15 +10,15 @@
         <item>button</item>
     </string-array>
     <string-array name="loxy_settings_icon_tint_entries" translatable="false">
-        <item>Kategori renkleri</item>
         <item>Vurgu rengi</item>
+        <item>Kategori renkleri</item>
         <item>Siyah / beyaz</item>
         <item>Gri</item>
         <item>AOSP (arka planlı)</item>
     </string-array>
     <string-array name="loxy_settings_icon_tint_values" translatable="false">
-        <item>category</item>
         <item>accent</item>
+        <item>category</item>
         <item>mono</item>
         <item>gray</item>
         <item>aosp</item>

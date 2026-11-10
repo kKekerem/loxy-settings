@@ -22,7 +22,7 @@ import com.loxy.common.LoxyKeys;
  * Loxy Tasarım Dili Settings icons (loxy_settings_icon_tint). Default (user decision 10 Nov):
  * no background at all, only the coloured glyph. The choices strip the coloured backgrounds
  * (LayerDrawable, AdaptiveIconDrawable, InsetDrawable) and tint the bare glyph: one colour per
- * settings category ("category", default), the accent, black / white ("mono") or grey; "aosp"
+ * settings category ("category"), the accent (default), black / white ("mono") or grey; "aosp"
  * keeps the stock icons with their backgrounds.
  */
 public final class LoxyHomepageIcons {
@@ -74,7 +74,8 @@ public final class LoxyHomepageIcons {
     }
 
     /** Default of loxy_settings_icon_tint. */
-    public static final String DEFAULT_MODE = "category";
+    /** Default (user decision 10 Nov): the accent glyph alone, no background (three colours). */
+    public static final String DEFAULT_MODE = "accent";
 
     /** Current choice; the homepage re-binds its icons when it changes. */
     public static String mode(Context context) {
