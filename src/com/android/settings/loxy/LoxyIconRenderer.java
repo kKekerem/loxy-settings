@@ -24,6 +24,7 @@ import android.provider.Settings;
 import android.text.TextUtils;
 
 import com.loxy.common.LoxyDesign;
+import com.loxy.common.LoxyIconColors;
 import com.loxy.common.LoxyKeys;
 import com.loxy.common.LoxySquircle;
 
@@ -77,11 +78,11 @@ final class LoxyIconRenderer {
         if (staged == null) staged = Collections.emptyMap();
         ContentResolver cr = ctx.getContentResolver();
         Params p = new Params();
-        p.mode = str(cr, staged, LoxyKeys.ICON_MODE, "default");
+        p.mode = str(cr, staged, LoxyKeys.ICON_MODE, "duo");
         p.bg = str(cr, staged, LoxyKeys.ICON_COLOR_BG, "");
         p.glyph = str(cr, staged, LoxyKeys.ICON_COLOR_GLYPH, "");
         p.detail = str(cr, staged, LoxyKeys.ICON_COLOR_DETAIL, "");
-        p.glass = num(cr, staged, LoxyKeys.ICON_GLASS, 1) != 0;
+        p.glass = num(cr, staged, LoxyKeys.ICON_GLASS, 0) != 0;
         p.specular = str(cr, staged, LoxyKeys.ICON_SPECULAR, "auto");
         p.hlTop = num(cr, staged, LoxyKeys.ICON_HL_TOP, 60);
         p.hlBottom = num(cr, staged, LoxyKeys.ICON_HL_BOTTOM, 35);
@@ -153,7 +154,7 @@ final class LoxyIconRenderer {
                 break;
             case "duo":
             case "trio":
-                plate = resolve(p.bg, p.dark ? "accent1_800" : "accent1_100");
+                plate = iconColor(p.bg, LoxyIconColors.DEFAULT_BG, true);
                 fill(c, r, plate);
                 break;
             case "pixel":
@@ -178,7 +179,9 @@ final class LoxyIconRenderer {
         float lift = p.depth / 100f;
         fg.inset(-size * 0.03f * lift, -size * 0.03f * lift);
         fg.offset(lx * size * 0.015f * lift + px, ly * size * 0.015f * lift + py);
-        boolean flat = "pixel".equals(p.mode);
+        // The colour modes are flat (LoxyGlassShader.Params.flat): no layer shadow, no coat.
+        boolean flat = "pixel".equals(p.mode) || "tinted".equals(p.mode) || "duo".equals(p.mode)
+                || "trio".equals(p.mode);
         if (!flat && !"none".equals(p.shadow) && p.shadowAmt > 0) {
             float off = size * (0.02f + 0.06f * lift);
             RectF sh = new RectF(fg);
@@ -203,21 +206,16 @@ final class LoxyIconRenderer {
                         : role("accent1_600", 0xFF3E5F90));
                 break;
             case "duo":
-                tintGlyph(c, icon, fg, resolve(p.glyph, p.dark ? "accent1_100" : "accent1_700"));
+                tintGlyph(c, icon, fg, iconColor(p.glyph, LoxyIconColors.DEFAULT_GLYPH, false));
                 break;
             case "pixel":
                 tintGlyph(c, icon, fg, p.glyph == null || p.glyph.isEmpty() ? Color.WHITE
                         : resolve(p.glyph, "accent1_100"));
                 break;
             case "trio": {
-                int detail = resolve(p.detail, p.dark ? "accent3_300" : "accent3_500");
-                // Detail: a soft inner disc behind the glyph + the rim ring.
-                mPaint.setShader(new RadialGradient(r.centerX(), r.centerY(), size * 0.42f,
-                        LoxyDesign.withAlpha(detail, 0.55f), LoxyDesign.withAlpha(detail, 0f),
-                        Shader.TileMode.CLAMP));
-                c.drawRect(r, mPaint);
-                mPaint.setShader(null);
-                tintGlyph(c, icon, fg, resolve(p.glyph, p.dark ? "accent1_100" : "accent1_700"));
+                int detail = iconColor(p.detail, LoxyIconColors.DEFAULT_DETAIL, false);
+                // Detail: the ring along the inside of the edge (as the launcher draws it).
+                tintGlyph(c, icon, fg, iconColor(p.glyph, LoxyIconColors.DEFAULT_GLYPH, false));
                 mStroke.setShader(null);
                 mStroke.setMaskFilter(null);
                 mStroke.setStrokeWidth(size * 0.07f);
@@ -400,6 +398,20 @@ final class LoxyIconRenderer {
     }
 
     // ------------------------------------------------------------------ colours
+    /**
+     * A duo / trio colour as the launcher resolves it (LoxyIconStyle): "#RRGGBB", a Monet role
+     * or a wallpaper role; empty = {@code def}. {@code plate}: wallpaper roles take the plate tone.
+     */
+    int iconColor(String value, String def, boolean plate) {
+        String v = TextUtils.isEmpty(value) ? def : value.trim();
+        if (LoxyIconColors.isWallpaperRole(v)) return LoxyIconColors.wallpaper(mContext, v, plate);
+        int c = parseRole(mContext, v);
+        if (c != 0) return c;
+        return LoxyIconColors.isWallpaperRole(def)
+                ? LoxyIconColors.wallpaper(mContext, def, plate)
+                : role(def, LoxyDesign.ACCENT_DEFAULT);
+    }
+
     /** "accent1_600" style Monet role or "#RRGGBB"; empty = {@code defRole}. */
     int resolve(String value, String defRole) {
         int v = parseRole(mContext, value);

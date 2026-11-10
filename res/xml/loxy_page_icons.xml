@@ -17,7 +17,7 @@
             android:title="@string/lxs_loxy_icon_mode_t"
             android:entries="@array/loxy_icon_mode_entries"
             android:entryValues="@array/loxy_icon_mode_values"
-            android:defaultValue="default"
+            android:defaultValue="duo"
             app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
@@ -62,7 +62,7 @@
             android:key="loxy_icon_glass"
             android:title="@string/lxs_loxy_icon_glass_t"
             android:summary="@string/lxs_loxy_icon_glass_s"
-            android:defaultValue="true" />
+            android:defaultValue="false" />
         <ListPreference
             android:key="loxy_icon_specular"
             android:title="@string/lxs_loxy_icon_specular_t"

@@ -165,7 +165,7 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
     private void updateRelevance() {
         if (mStore == null) return;
         // Icon colour roles: Pixel, tinted, duo and trio paint with them; detail is trio only.
-        String mode = mStore.getString(LoxyKeys.ICON_MODE, "default");
+        String mode = mStore.getString(LoxyKeys.ICON_MODE, "duo");
         boolean roles = "pixel".equals(mode) || "tinted".equals(mode) || "duo".equals(mode)
                 || "trio".equals(mode);
         enable(LoxyKeys.ICON_COLOR_BG, roles);

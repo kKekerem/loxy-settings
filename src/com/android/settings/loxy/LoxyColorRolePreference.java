@@ -31,6 +31,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.loxy.common.LoxyDesign;
+import com.loxy.common.LoxyIconColors;
+import com.loxy.common.LoxyKeys;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,8 +40,9 @@ import java.util.Locale;
 
 /**
  * Colour role picker for the duo / trio icon modes (loxy_icon_color_bg / _glyph / _detail).
- * The value is a Monet role ("accent1_600": palette accent1/2/3 or neutral1/2, tone 10..900) or
- * a free "#RRGGBB"; empty means the renderer's own default. The dialog is built from Material 3
+ * The value is a Monet role ("accent1_600": palette accent1/2/3 or neutral1/2, tone 10..900), a
+ * wallpaper colour ("wallpaper1".."wallpaper3", LoxyIconColors) or a free "#RRGGBB"; empty means
+ * the renderer's own default. The dialog is built from Material 3
  * components only: Chips (one per tone, filled with the real system colour), a TextInputLayout
  * for HEX, MaterialAlertDialogBuilder.
  */
@@ -68,6 +71,10 @@ public class LoxyColorRolePreference extends Preference {
     static String describe(Context ctx, String value) {
         if (TextUtils.isEmpty(value)) return ctx.getString(R.string.loxy_gl_color_auto);
         if (value.startsWith("#")) return value.toUpperCase(Locale.ROOT);
+        if (LoxyIconColors.isWallpaperRole(value)) {
+            return ctx.getString(R.string.loxy_gl_color_wallpaper_n,
+                    value.charAt(value.length() - 1) - '0');
+        }
         int us = value.indexOf('_');
         if (us < 0) return value;
         String pal = value.substring(0, us), tone = value.substring(us + 1);
@@ -82,8 +89,16 @@ public class LoxyColorRolePreference extends Preference {
         return palette;
     }
 
+    /** The colour {@code value} paints with this key (wallpaper roles: plate tone for bg). */
+    private int colorOf(Context ctx, String value) {
+        if (LoxyIconColors.isWallpaperRole(value)) {
+            return LoxyIconColors.wallpaper(ctx, value, LoxyKeys.ICON_COLOR_BG.equals(getKey()));
+        }
+        return LoxyIconRenderer.parseRole(ctx, value);
+    }
+
     private void updateLook() {
-        int color = LoxyIconRenderer.parseRole(getContext(), mValue);
+        int color = colorOf(getContext(), mValue);
         GradientDrawable dot = new GradientDrawable();
         dot.setShape(GradientDrawable.OVAL);
         int px = LoxyDesign.dpi(getContext(), 24);
@@ -124,6 +139,22 @@ public class LoxyColorRolePreference extends Preference {
         autoGroup.addView(auto);
         chips.add(auto);
         body.addView(autoGroup);
+
+        // The wallpaper's own colours (not the system palette, which follows the accent).
+        TextView wpTitle = new TextView(m3);
+        wpTitle.setText(m3.getString(R.string.loxy_gl_color_wallpaper));
+        wpTitle.setTextAppearance(com.google.android.material.R.style
+                .TextAppearance_Material3_LabelLarge);
+        wpTitle.setPadding(0, LoxyDesign.dpi(m3, 12), 0, LoxyDesign.dpi(m3, 4));
+        body.addView(wpTitle);
+        ChipGroup wpGroup = new ChipGroup(m3);
+        for (String role : new String[] {LoxyIconColors.WALLPAPER_1, LoxyIconColors.WALLPAPER_2,
+                LoxyIconColors.WALLPAPER_3}) {
+            Chip c = chip(m3, describe(m3, role), colorOf(m3, role), role);
+            wpGroup.addView(c);
+            chips.add(c);
+        }
+        body.addView(wpGroup);
 
         for (String pal : PALETTES) {
             TextView title = new TextView(m3);

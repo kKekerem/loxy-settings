@@ -13,6 +13,8 @@
     <!-- Icon colour roles -->
     <string name="loxy_gl_color_auto">Otomatik</string>
     <string name="loxy_gl_color_hex_hint">Özel renk (#RRGGBB)</string>
+    <string name="loxy_gl_color_wallpaper">Duvar kağıdından</string>
+    <string name="loxy_gl_color_wallpaper_n">Duvar kağıdı rengi %1$d</string>
     <string name="loxy_gl_color_hex_error">Örnek: #38BDF8</string>
     <string-array name="loxy_gl_palette_names" translatable="false">
         <item>Vurgu 1</item>

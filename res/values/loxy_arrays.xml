@@ -740,24 +740,24 @@
         <item>performance</item>
     </string-array>
     <string-array name="loxy_icon_mode_entries" translatable="false">
-        <item>Varsayılan</item>
+        <item>İki renk</item>
+        <item>Üç renk</item>
+        <item>Tek renk</item>
         <item>Pixel</item>
+        <item>Uygulamanın kendi rengi</item>
         <item>Koyu</item>
         <item>Açık cam</item>
         <item>Koyu cam</item>
-        <item>Renkli ton</item>
-        <item>Çift ton</item>
-        <item>Üç ton</item>
     </string-array>
     <string-array name="loxy_icon_mode_values" translatable="false">
-        <item>default</item>
+        <item>duo</item>
+        <item>trio</item>
+        <item>tinted</item>
         <item>pixel</item>
+        <item>default</item>
         <item>dark</item>
         <item>clear_light</item>
         <item>clear_dark</item>
-        <item>tinted</item>
-        <item>duo</item>
-        <item>trio</item>
     </string-array>
     <string-array name="loxy_icon_specular_entries" translatable="false">
         <item>Otomatik</item>
