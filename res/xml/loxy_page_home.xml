@@ -24,9 +24,9 @@
             android:title="@string/lxs_loxy_icon_size_t"
             app:min="70"
             android:max="130"
-            app:seekBarIncrement="5"
+            app:seekBarIncrement="2"
             app:showSeekBarValue="true"
-            android:defaultValue="100" />
+            android:defaultValue="112" />
         <ListPreference
             android:key="loxy_icon_labels"
             android:title="@string/lxs_loxy_icon_labels_t"

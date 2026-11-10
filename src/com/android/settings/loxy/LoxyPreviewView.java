@@ -304,7 +304,7 @@ public class LoxyPreviewView extends View {
         mLedFrame = firstLedFrame(LoxyKeys.getString(cr, LoxyKeys.LED_MATRIX_FRAMES, "[]"));
 
         mHomeGrid = str(cr, LoxyKeys.HOME_GRID, "");
-        mIconSize = num(cr, LoxyKeys.ICON_SIZE, 100);
+        mIconSize = num(cr, LoxyKeys.ICON_SIZE, 112);
         mIconLabels = str(cr, LoxyKeys.ICON_LABELS, "show");
         mFolderStyle = str(cr, LoxyKeys.FOLDER_STYLE, "normal");
         mHomeSearch = bool(cr, LoxyKeys.HOME_SEARCH, true);

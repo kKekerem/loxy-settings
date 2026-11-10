@@ -472,7 +472,7 @@ final class LoxyIconRenderer {
                 LoxySquircle.addRect(p, r, w / 2f, 2.6f);
                 break;
             default:
-                LoxySquircle.addRect(p, r, w / 2f, LoxySquircle.N_ICON);
+                LoxySquircle.addRect(p, r, w / 2f, LoxySquircle.N_APP_ICON);
         }
         return p;
     }
