@@ -210,6 +210,10 @@
     <string name="lxs_loxy_action_screen_off_t_2">Ekranı kapat ve AOD\'u gör</string>
     <string name="lxs_loxy_action_screen_off_s_2">Ekran gerçekten kapanır ve seçili AOD görünür; güç tuşuyla geri açılır</string>
     <string name="lxs_loxy_aod_style_t">Stil</string>
+    <string name="lxs_loxy_smart_aod_t">Akıllı AOD</string>
+    <string name="lxs_loxy_smart_aod_s">Hiç bakmadığın saatlerde (gece gibi) AOD kapanır; kullanımını öğrenir</string>
+    <string name="lxs_loxy_pocket_off_t">Cebe girince ekranı kapat</string>
+    <string name="lxs_loxy_pocket_off_s">Ekran açıkken telefon cebe girerse ekran kapanır</string>
     <string name="lxs_lx_aod_toggle_t">Her zaman açık ekranı aç/kapat</string>
     <string name="lxs_lx_aod_toggle_s">Sistem kilit ekranı ayarları</string>
     <string name="lxs_cat_aod">Kapalı ekran</string>

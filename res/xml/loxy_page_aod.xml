@@ -26,6 +26,16 @@
             android:entryValues="@array/loxy_aod_style_values"
             android:defaultValue="dim_wallpaper"
             app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_smart_aod"
+            android:title="@string/lxs_loxy_smart_aod_t"
+            android:summary="@string/lxs_loxy_smart_aod_s"
+            android:defaultValue="true" />
+        <SwitchPreferenceCompat
+            android:key="loxy_pocket_off"
+            android:title="@string/lxs_loxy_pocket_off_t"
+            android:summary="@string/lxs_loxy_pocket_off_s"
+            android:defaultValue="true" />
         <Preference
             android:key="lx_aod_toggle"
             android:title="@string/lxs_lx_aod_toggle_t"
