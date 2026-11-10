@@ -53,6 +53,16 @@
         <item>ripple</item>
         <item>none</item>
     </string-array>
+    <string-array name="loxy_kb_bg_entries" translatable="false">
+        <item>Temanın rengi</item>
+        <item>Düz renk</item>
+        <item>Renkten vurgu rengine geçiş</item>
+    </string-array>
+    <string-array name="loxy_kb_bg_values" translatable="false">
+        <item>theme</item>
+        <item>solid</item>
+        <item>gradient</item>
+    </string-array>
     <string-array name="loxy_sound_theme_entries" translatable="false">
         <item>Android varsayılanı</item>
         <item>Kristal</item>

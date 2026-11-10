@@ -10,6 +10,34 @@
         android:key="loxy_preview" />
 
     <PreferenceCategory
+        android:key="lxcat_kb_layout"
+        android:title="@string/lxs_cat_kb_layout">
+        <Preference
+            android:key="lx_kb_languages"
+            android:title="@string/lxs_lx_kb_languages_t"
+            android:summary="@string/lxs_lx_kb_languages_s"
+            android:persistent="false">
+            <intent android:action="android.intent.action.MAIN"
+                android:targetPackage="com.android.inputmethod.latin"
+                android:targetClass="com.android.inputmethod.latin.settings.SettingsActivity" />
+        </Preference>
+        <com.android.settings.loxy.ltd.LoxySliderPreference
+            android:key="loxy_kb_height"
+            android:title="@string/lxs_loxy_kb_height_t"
+            app:min="60"
+            android:max="140"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            android:defaultValue="100" />
+        <Preference
+            android:key="lx_kb_key_editor"
+            android:title="@string/lxs_lx_kb_key_editor_t"
+            android:summary="@string/lxs_lx_kb_key_editor_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyKeyboardEditorFragment" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_kb"
         android:title="@string/lxs_cat_kb">
         <ListPreference
@@ -19,6 +47,30 @@
             android:entryValues="@array/loxy_kb_theme_values"
             android:defaultValue="auto"
             app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_kb_bg"
+            android:title="@string/lxs_loxy_kb_bg_t"
+            android:entries="@array/loxy_kb_bg_entries"
+            android:entryValues="@array/loxy_kb_bg_values"
+            android:defaultValue="theme"
+            app:useSimpleSummaryProvider="true" />
+        <com.android.settings.loxy.LoxyColorRolePreference
+            android:key="loxy_kb_bg_color"
+            android:title="@string/lxs_loxy_kb_bg_color_t"
+            android:summary="@string/lxs_loxy_kb_bg_color_s" />
+        <com.android.settings.loxy.LoxyColorRolePreference
+            android:key="loxy_kb_key_color"
+            android:title="@string/lxs_loxy_kb_key_color_t"
+            android:summary="@string/lxs_loxy_kb_key_color_s" />
+        <com.android.settings.loxy.LoxyColorRolePreference
+            android:key="loxy_kb_text_color"
+            android:title="@string/lxs_loxy_kb_text_color_t"
+            android:summary="@string/lxs_loxy_kb_text_color_s" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_kb_fx"
+        android:title="@string/lxs_cat_kb_fx">
         <ListPreference
             android:key="loxy_kb_anim"
             android:title="@string/lxs_loxy_kb_anim_t"
@@ -36,6 +88,20 @@
             android:title="@string/lxs_loxy_kb_emoji_anim_t"
             android:summary="@string/lxs_loxy_kb_emoji_anim_s"
             android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_kb_text"
+        android:title="@string/lxs_cat_kb_text">
+        <Preference
+            android:key="lx_kb_correction"
+            android:title="@string/lxs_lx_kb_correction_t"
+            android:summary="@string/lxs_lx_kb_correction_s"
+            android:persistent="false">
+            <intent android:action="android.intent.action.MAIN"
+                android:targetPackage="com.android.inputmethod.latin"
+                android:targetClass="com.android.inputmethod.latin.settings.SettingsActivity" />
+        </Preference>
     </PreferenceCategory>
 
     <PreferenceCategory
