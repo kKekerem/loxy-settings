@@ -358,14 +358,48 @@ final class LoxyIconRenderer {
     }
 
     private void tintGlyph(Canvas c, LoxyIconAssets.Icon icon, RectF dst, int color) {
-        if (icon.hasMono) {
+        if (icon.glyph == null) return;
+        // As the launcher (LoxyGlassIconRenderer.normalizeGlyph): the glyph's ink, centred,
+        // its larger side at half the plate, so every app has the same visual size.
+        Rect ink = inkBounds(icon.glyph);
+        float scale = dst.width() * GLYPH_EXTENT / Math.max(ink.width(), ink.height());
+        float gw = ink.width() * scale;
+        float gh = ink.height() * scale;
+        RectF to = new RectF(dst.centerX() - gw / 2f, dst.centerY() - gh / 2f,
+                dst.centerX() + gw / 2f, dst.centerY() + gh / 2f);
+        if (icon.hasMono || icon.glyph.getConfig() != Bitmap.Config.ALPHA_8) {
             mPaint.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
-            c.drawBitmap(icon.glyph, null, dst, mPaint);
+            c.drawBitmap(icon.glyph, ink, to, mPaint);
             mPaint.setColorFilter(null);
         } else {
             mPaint.setColor(color);
-            drawMask(c, icon.glyph, dst);
+            c.drawBitmap(icon.glyph, ink, to, mPaint);
         }
+    }
+
+    private static final float GLYPH_EXTENT = 0.5f;
+    private static final java.util.WeakHashMap<Bitmap, Rect> sInk = new java.util.WeakHashMap<>();
+
+    /** Bounds of the glyph's ink (alpha above 24), the whole bitmap when it has none. */
+    private static Rect inkBounds(Bitmap b) {
+        Rect cached = sInk.get(b);
+        if (cached != null) return cached;
+        int w = b.getWidth();
+        int h = b.getHeight();
+        int minX = w, minY = h, maxX = -1, maxY = -1;
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                if (Color.alpha(b.getPixel(x, y)) > 24) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+        Rect r = maxX < minX ? new Rect(0, 0, w, h) : new Rect(minX, minY, maxX + 1, maxY + 1);
+        sInk.put(b, r);
+        return r;
     }
 
     /** Draws an alpha mask (ALPHA_8 silhouette or a mono layer) in the paint colour. */
