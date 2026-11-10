@@ -177,6 +177,20 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         actionsCard.addView(actionRow(ctx, "Canlı Hava Efektli Duvar Kağıdı",
                 "Seçili yağmur/kar efektini canlı sahne olarak uygula",
                 v -> launchLiveService(ctx, "com.loxy.wallpapers.WeatherWallpaperService")));
+        // Parallax: the picture is chosen in Loxy Duvar Kağıtları (ParallaxWallpaperService reads
+        // it from there); picking one opens the live preview with the real effect.
+        actionsCard.addView(actionRow(ctx, "Paralaks Duvar Kağıdı",
+                "Telefonu eğince resim derinlik kazanır; Loxy resimlerinde nesne ayrı kayar",
+                v -> {
+                    try {
+                        startActivity(new Intent().setComponent(new ComponentName(WALL_PKG,
+                                "com.loxy.wallpapers.ParallaxPickActivity"))
+                                .putExtra("preview_after_pick", true));
+                    } catch (RuntimeException e) {
+                        Toast.makeText(ctx, "Loxy Duvar Kağıtları açılamadı",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }));
         // The video wallpaper keeps its video in Loxy Duvar Kağıtları (VideoWallpaperService
         // reads it from there), so the video is chosen in that app.
         actionsCard.addView(actionRow(ctx, "Video Duvar Kağıdı",

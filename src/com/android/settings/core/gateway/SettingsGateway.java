@@ -165,6 +165,7 @@ import com.android.settings.loxy.LoxyNotifFiltersFragment;
 import com.android.settings.loxy.LoxyActivityLogFragment;
 import com.android.settings.loxy.LoxySettingsLayoutFragment;
 import com.android.settings.loxy.LoxySavedThemesFragment;
+import com.android.settings.loxy.LoxySecurityFragment;
 import com.android.settings.location.WifiScanningFragment;
 import com.android.settings.network.MobileNetworkListFragment;
 import com.android.settings.network.NetworkDashboardFragment;
@@ -267,6 +268,7 @@ public class SettingsGateway {
             LoxyActivityLogFragment.class.getName(),
             LoxySettingsLayoutFragment.class.getName(),
             LoxySavedThemesFragment.class.getName(),
+            LoxySecurityFragment.class.getName(),
             AdvancedConnectedDeviceDashboardFragment.class.getName(),
             CreateShortcut.class.getName(),
             BluetoothPairingDetail.class.getName(),
