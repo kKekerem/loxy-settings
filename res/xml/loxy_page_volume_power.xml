@@ -52,7 +52,7 @@
             android:title="@string/lxs_loxy_power_style_t"
             android:entries="@array/loxy_power_style_entries"
             android:entryValues="@array/loxy_power_style_values"
-            android:defaultValue="pills"
+            android:defaultValue="slide"
             app:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             android:key="loxy_power_advanced"
