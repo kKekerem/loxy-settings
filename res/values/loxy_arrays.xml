@@ -505,6 +505,7 @@
     </string-array>
     <string-array name="loxy_notif_anim_entries" translatable="false">
         <item>Çentikten kopma</item>
+        <item>Adadan (ada bildirime dönüşür)</item>
         <item>Yaylı düşüş</item>
         <item>Yandan kayma</item>
         <item>Büyüyerek belirme</item>
@@ -515,6 +516,7 @@
     </string-array>
     <string-array name="loxy_notif_anim_values" translatable="false">
         <item>notch_detach</item>
+        <item>island</item>
         <item>spring_drop</item>
         <item>slide_side</item>
         <item>pop</item>
