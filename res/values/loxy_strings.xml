@@ -75,6 +75,8 @@
     <string name="lxs_lx_c_look_s">Tema, renk, bileşenler, yazı, ölçek, malzemeler</string>
     <string name="lxs_lx_c_screens_t">Ekranlar</string>
     <string name="lxs_lx_c_screens_s">Kilit ekranı, AOD, ana ekran, ikonlar, duvar kağıdı</string>
+    <string name="lxs_lx_c_security_t">Güvenlik</string>
+    <string name="lxs_lx_c_security_s">Ekran kilidi, parmak izi, yüz tanıma, kilit açma animasyonları</string>
     <string name="lxs_lx_c_panels_t">Bildirimler ve paneller</string>
     <string name="lxs_lx_c_panels_s">Bildirim, hızlı ayarlar, durum çubuğu, kapsül</string>
     <string name="lxs_lx_c_motion_t">Hareket</string>
