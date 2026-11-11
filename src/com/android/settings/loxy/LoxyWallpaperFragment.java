@@ -222,13 +222,17 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         mEffectContainer.removeAllViews();
         String current = LoxyKeys.getString(ctx.getContentResolver(), LoxyKeys.WALL_EFFECT, "none");
         // Stock Material 3 segmented buttons (user decision 23 Oct: AOSP / M3 components only).
+        // Material views need a Material theme: the Settings theme is not one and the page
+        // crashed on open ("specify a valid TextAppearance attribute", 11 Nov).
+        Context m3 = new android.view.ContextThemeWrapper(ctx,
+                com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
         com.google.android.material.button.MaterialButtonToggleGroup group =
-                new com.google.android.material.button.MaterialButtonToggleGroup(ctx);
+                new com.google.android.material.button.MaterialButtonToggleGroup(m3);
         group.setSingleSelection(true);
         group.setSelectionRequired(true);
         for (String[] ef : EFFECTS) {
             com.google.android.material.button.MaterialButton b =
-                    new com.google.android.material.button.MaterialButton(ctx, null,
+                    new com.google.android.material.button.MaterialButton(m3, null,
                             com.google.android.material.R.attr.materialButtonOutlinedStyle);
             b.setId(View.generateViewId());
             b.setText(ef[1].split(" ")[0]);
