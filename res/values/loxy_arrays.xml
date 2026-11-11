@@ -484,10 +484,12 @@
         <item>off</item>
     </string-array>
     <string-array name="loxy_volume_position_entries" translatable="false">
+        <item>Çentikte (dokununca solda açılır)</item>
         <item>Sağ kenar</item>
         <item>Sol kenar</item>
     </string-array>
     <string-array name="loxy_volume_position_values" translatable="false">
+        <item>notch</item>
         <item>right</item>
         <item>left</item>
     </string-array>

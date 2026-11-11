@@ -29,7 +29,7 @@
             android:title="@string/lxs_loxy_volume_position_t"
             android:entries="@array/loxy_volume_position_entries"
             android:entryValues="@array/loxy_volume_position_values"
-            android:defaultValue="right"
+            android:defaultValue="notch"
             app:useSimpleSummaryProvider="true" />
         <Preference
             android:key="lx_volume_drag"

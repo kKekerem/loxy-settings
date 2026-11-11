@@ -359,7 +359,7 @@
     <string name="lxs_loxy_action_show_volume_s">Ses düzeyi değişmeden gerçek panel açılır</string>
     <string name="lxs_loxy_action_show_power_t">Güç menüsünü aç</string>
     <string name="lxs_loxy_action_show_power_s">Güç tuşuna uzun basmakla aynı</string>
-    <string name="lxs_loxy_volume_position_t">Kenar</string>
+    <string name="lxs_loxy_volume_position_t">Konum</string>
     <string name="lxs_lx_volume_drag_t">Konumu ekranda ayarla</string>
     <string name="lxs_lx_volume_drag_s">Paneli sürükleyerek yerini seç</string>
     <string name="lxs_loxy_volume_mixer_t">Uygulama başına ses</string>
