@@ -22,26 +22,6 @@
     settings:keywords="@string/keywords_sounds">
 
     <!-- Remote volume group -->
-        <PreferenceCategory
-        android:key="loxy_sound_integrated_category"
-        android:title="@string/lxs_page_loxy_page_sound"
-        android:order="-200">
-        <Preference
-            android:key="lx_snd_theme_entry"
-            android:title="@string/lxs_lx_p_sound_t"
-            android:summary="@string/lxs_lx_p_sound_s"
-            android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_page_sound" />
-        </Preference>
-        <Preference
-            android:key="lx_snd_volpanel_entry"
-            android:title="@string/lxs_lx_p_volpow_t"
-            android:summary="@string/lxs_lx_p_volpow_s"
-            android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_page_volume_power" />
-        </Preference>
-    </PreferenceCategory>
-
     <PreferenceCategory
         android:key="remote_media_group"
         android:title=""
