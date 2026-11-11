@@ -55,7 +55,6 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
         PAGES.put("loxy_cat_screens", R.xml.loxy_cat_screens);
         PAGES.put("loxy_cat_panels", R.xml.loxy_cat_panels);
         PAGES.put("loxy_cat_motion", R.xml.loxy_cat_motion);
-        PAGES.put("loxy_cat_sound", R.xml.loxy_cat_sound);
         PAGES.put("loxy_cat_system", R.xml.loxy_cat_system);
         // Pages
         PAGES.put("loxy_page_appearance", R.xml.loxy_page_appearance);
