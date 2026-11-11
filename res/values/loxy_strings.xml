@@ -3,6 +3,8 @@
 <resources>
     <string name="menu_key_loxy" translatable="false">top_level_loxy</string>
     <string name="loxy_settings_title">Loxy UI</string>
+    <string name="loxy_face2d_unlock_title">Yüz tanıma</string>
+    <string name="loxy_face2d_unlock_summary">Kamerayla yüz kilidi açma</string>
     <string name="loxy_settings_summary">Tema, cam, kilit ekranı, ana ekran, animasyonlar</string>
     <string name="loxy_preset_applied">Uygulandı</string>
     <string name="loxy_apply_nothing">Uygulanacak değişiklik yok</string>

@@ -53,6 +53,15 @@
         settings:safetySource="AndroidFingerprintUnlock"
         settings:profile="work_profile" />
 
+    <!-- Loxy: 2D camera face unlock (LoxyServices trust agent; begonia has no face HAL, so the
+         AOSP face source never shows). Opens Loxy UI > Güvenlik. -->
+    <Preference
+        android:key="loxy_face2d_unlock"
+        android:order="45"
+        android:title="@string/loxy_face2d_unlock_title"
+        android:summary="@string/loxy_face2d_unlock_summary"
+        android:fragment="com.android.settings.loxy.LoxySecurityFragment" />
+
     <com.android.settingslib.safetycenter.SafetySourcePreference
         android:key="android_face_unlock_personal"
         android:order="60"
