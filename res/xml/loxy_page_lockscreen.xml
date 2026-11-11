@@ -70,6 +70,30 @@
             app:seekBarIncrement="5"
             app:showSeekBarValue="true"
             android:defaultValue="100" />
+        <com.android.settings.loxy.ltd.LoxySliderPreference
+            android:key="loxy_clock_height"
+            android:title="@string/lxs_loxy_clock_height_t"
+            app:min="100"
+            android:max="200"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            android:defaultValue="100" />
+        <com.android.settings.loxy.ltd.LoxySliderPreference
+            android:key="loxy_clock_width"
+            android:title="@string/lxs_loxy_clock_width_t"
+            app:min="62"
+            android:max="100"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            android:defaultValue="75" />
+        <com.android.settings.loxy.ltd.LoxySliderPreference
+            android:key="loxy_clock_frost"
+            android:title="@string/lxs_loxy_clock_frost_t"
+            app:min="0"
+            android:max="100"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            android:defaultValue="18" />
         <ListPreference
             android:key="loxy_clock_position"
             android:title="@string/lxs_loxy_clock_position_t"

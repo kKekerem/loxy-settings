@@ -192,6 +192,9 @@
     <string name="lxs_loxy_clock_weight_t">Kalınlık</string>
     <string name="lxs_loxy_clock_color_t">Renk</string>
     <string name="lxs_loxy_clock_size_t">Boyut (%150 = ekran genişliği)</string>
+    <string name="lxs_loxy_clock_height_t">Yükseklik (%)</string>
+    <string name="lxs_loxy_clock_width_t">Rakam genişliği (şekil)</string>
+    <string name="lxs_loxy_clock_frost_t">Cam buzluluğu (%)</string>
     <string name="lxs_loxy_clock_position_t">Konum</string>
     <string name="lxs_cat_clock">Saat</string>
     <string name="lxs_lx_lock_aod_sub_t">Her zaman açık ekran ve LED matris</string>
