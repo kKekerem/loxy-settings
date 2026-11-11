@@ -391,6 +391,8 @@
     <string name="lxs_lx_wall_sys_t">Sistem duvar kağıdı seçici</string>
     <string name="lxs_lx_wall_sys_s">Kendi fotoğrafını seç</string>
     <string name="lxs_cat_wall">Duvar kağıdı</string>
+    <string name="lxs_loxy_wall_tilt_t">Eğime göre hareket</string>
+    <string name="lxs_loxy_wall_tilt_s">Telefonu sağa sola eğince duvar kağıdı derinlik hissiyle kayar</string>
     <string name="lxs_loxy_wall_effect_t">Hava efekti (sabit duvar kağıtlarında, ana ve kilit ekranı)</string>
     <string name="lxs_cat_fx">Efektler</string>
     <string name="lxs_loxy_sound_theme_t">Tema</string>
