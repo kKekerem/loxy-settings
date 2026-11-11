@@ -7,6 +7,7 @@ package com.android.settings.loxy
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
@@ -61,7 +62,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,6 +80,11 @@ import kotlin.math.min
 // Frames are stored with LoxyLedFrames.encode in props.frames; each stroke is one undo step.
 
 private val LedSwatchShape = SquircleShape(12.dp)
+
+/** Pen (long press then drag: straight line), fill, brightness brush (§6). */
+private const val TOOL_PEN = 0
+private const val TOOL_FILL = 1
+private const val TOOL_BRIGHTNESS = 2
 
 private fun readFrames(e: LoxyCanvasLayout.Element, cols: Int, rows: Int): MutableList<ByteArray> {
     val out = ArrayList<ByteArray>()
@@ -248,7 +256,8 @@ internal fun LoxyLedEditor(model: LoxyCanvasEditorModel, id: String, onClose: ()
     val frames = remember(id, revision, cols, rows) { readFrames(e, cols, rows) }
     var current by remember(id) { mutableIntStateOf(0) }
     var brush by remember { mutableIntStateOf(LoxyLedFrames.LEVELS) }
-    var fillTool by remember { mutableStateOf(false) }
+    var tool by remember { mutableIntStateOf(TOOL_PEN) }
+    val view = LocalView.current
     var playing by remember { mutableStateOf(false) }
     var playIndex by remember { mutableIntStateOf(0) }
     var tick by remember { mutableIntStateOf(0) }
@@ -317,40 +326,94 @@ internal fun LoxyLedEditor(model: LoxyCanvasEditorModel, id: String, onClose: ()
                         fun inside(x: Int, y: Int) = x in 0 until cols && y in 0 until rows
                         val sx = cellX(down.position.x)
                         val sy = cellY(down.position.y)
-                        if (fillTool) {
-                            if (inside(sx, sy)) {
-                                floodFill(frame, cols, rows, sx, sy, brush)
-                                tick++
-                                commit()
-                            }
-                            return@awaitEachGesture
-                        }
-                        val level = brush.toByte()
-                        var lx = sx
-                        var ly = sy
-                        var changed = false
-                        if (inside(sx, sy) && frame[sy * cols + sx] != level) {
-                            frame[sy * cols + sx] = level
-                            changed = true
-                            tick++
-                        }
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val ch = event.changes.firstOrNull { it.id == down.id } ?: break
-                            if (!ch.pressed) break
-                            ch.consume()
-                            val x = cellX(ch.position.x)
-                            val y = cellY(ch.position.y)
-                            if (x == lx && y == ly) continue
-                            line(lx, ly, x, y) { px, py ->
-                                if (inside(px, py) && frame[py * cols + px] != level) {
-                                    frame[py * cols + px] = level
-                                    changed = true
+                        val slop = viewConfiguration.touchSlop
+                        val longPress = viewConfiguration.longPressTimeoutMillis
+                        // Waits for a long press: null when the finger stayed (long press),
+                        // otherwise the change that lifted or moved past the slop.
+                        val early = withTimeoutOrNull(longPress) {
+                            var result: PointerInputChange? = null
+                            while (result == null) {
+                                val ev = awaitPointerEvent()
+                                val ch = ev.changes.firstOrNull { it.id == down.id }
+                                if (ch == null || !ch.pressed ||
+                                    (ch.position - down.position).getDistance() > slop) {
+                                    result = ch ?: down
                                 }
                             }
-                            lx = x
-                            ly = y
+                            result
+                        }
+                        when (tool) {
+                            TOOL_FILL -> {
+                                if (inside(sx, sy)) {
+                                    floodFill(frame, cols, rows, sx, sy, brush)
+                                    tick++
+                                    commit()
+                                }
+                                return@awaitEachGesture
+                            }
+                            TOOL_BRIGHTNESS -> {
+                                // §6 "Parlaklık fırçası": a tap raises the LED one level, a long
+                                // press lowers it.
+                                if (inside(sx, sy) && (early == null || !early.pressed)) {
+                                    val i = sy * cols + sx
+                                    val v = frame[i] + if (early == null) -1 else 1
+                                    frame[i] = v.coerceIn(LoxyLedFrames.OFF, LoxyLedFrames.LEVELS)
+                                        .toByte()
+                                    if (early == null) {
+                                        view.performHapticFeedback(
+                                            HapticFeedbackConstants.LONG_PRESS)
+                                    }
+                                    tick++
+                                    commit()
+                                }
+                                return@awaitEachGesture
+                            }
+                        }
+                        val level = brush.toByte()
+                        var changed = false
+                        val plot: (Int, Int) -> Unit = { px, py ->
+                            if (inside(px, py) && frame[py * cols + px] != level) {
+                                frame[py * cols + px] = level
+                                changed = true
+                            }
+                        }
+                        if (early == null) {
+                            // Long press, then drag: a straight line from the first LED.
+                            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                            val before = frame.copyOf()
+                            plot(sx, sy)
                             tick++
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                val ch = event.changes.firstOrNull { it.id == down.id } ?: break
+                                if (!ch.pressed) break
+                                ch.consume()
+                                before.copyInto(frame)
+                                changed = false
+                                line(sx, sy, cellX(ch.position.x), cellY(ch.position.y), plot)
+                                tick++
+                            }
+                            if (!before.contentEquals(frame)) commit()
+                            return@awaitEachGesture
+                        }
+                        // Free hand.
+                        plot(sx, sy)
+                        tick++
+                        var lx = sx
+                        var ly = sy
+                        var change: PointerInputChange? = early
+                        while (change != null && change.pressed) {
+                            change.consume()
+                            val x = cellX(change.position.x)
+                            val y = cellY(change.position.y)
+                            if (x != lx || y != ly) {
+                                line(lx, ly, x, y, plot)
+                                lx = x
+                                ly = y
+                                tick++
+                            }
+                            val event = awaitPointerEvent()
+                            change = event.changes.firstOrNull { it.id == down.id }
                         }
                         if (changed) commit()
                     }
@@ -392,8 +455,8 @@ internal fun LoxyLedEditor(model: LoxyCanvasEditorModel, id: String, onClose: ()
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LoxySegmented(listOf("Kalem", "Doldur"), if (fillTool) 1 else 0,
-                { fillTool = it == 1 }, segmentWidth = 72.dp)
+            LoxySegmented(listOf("Kalem", "Doldur", "Parlaklık"), tool, { tool = it },
+                segmentWidth = 84.dp)
             LoxyRoundIcon(Icons.Filled.SwapHoriz, "Yatay çevir", enabled = !playing) {
                 mirrorH(frames[index], cols, rows)
                 commit()

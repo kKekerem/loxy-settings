@@ -5,6 +5,7 @@
 package com.android.settings.loxy
 
 import android.app.Application
+import android.app.WallpaperManager
 import android.content.ContentResolver
 import android.hardware.display.AmbientDisplayConfiguration
 import android.os.Bundle
@@ -24,12 +25,14 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.loxy.common.LoxyCanvasLayout
+import com.loxy.common.LoxyCanvasRenderer
 import com.loxy.common.LoxyCanvasStore
 import com.loxy.common.LoxyKeys
 import com.loxy.common.LoxyLedFrames
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.roundToInt
@@ -240,8 +243,11 @@ class LoxyCanvasEditorModel(app: Application) : AndroidViewModel(app) {
         }
         var copy: LoxyCanvasLayout.Element? = null
         val ok = edit { l ->
-            copy = l.duplicate(canvas, id)
-            copy != null
+            val c = l.duplicate(canvas, id) ?: return@edit false
+            // A duplicate is not linked to the other canvas.
+            c.props.remove(TWIN)
+            copy = c
+            true
         }
         if (ok) selectedId = copy?.id else say("Yer yok")
     }
@@ -250,13 +256,167 @@ class LoxyCanvasEditorModel(app: Application) : AndroidViewModel(app) {
     fun canRemove(e: LoxyCanvasLayout.Element): Boolean =
         !(e.type == LoxyCanvasLayout.NOTIFICATIONS && canvas == LoxyCanvasLayout.LOCK)
 
-    fun remove(id: String) {
-        val e = layout.find(canvas, id) ?: return
+    fun remove(id: String): Boolean {
+        val e = layout.find(canvas, id) ?: return false
         if (!canRemove(e)) {
             say("Bildirim alanı silinemez, yalnız taşınır")
-            return
+            return false
         }
-        if (edit { l -> l.remove(canvas, id) } && selectedId == id) selectedId = null
+        val ok = edit { l ->
+            val twin = twinOf(l, canvas, id)
+            if (!l.remove(canvas, id)) return@edit false
+            twin?.props?.remove(TWIN)
+            true
+        }
+        if (ok && selectedId == id) selectedId = null
+        return ok
+    }
+
+    /**
+     * Adds [type] with its top left near ([col], [row]) (dropped from the catalog, §5); when
+     * that place cannot be made, the element stays in the first free place.
+     */
+    fun addAt(type: String, col: Int, row: Int): Boolean {
+        val t = LoxyCanvasLayout.TYPES[type] ?: return false
+        if (layout.count(canvas, type) >= t.maxCount) {
+            say(limitText(t.maxCount))
+            return false
+        }
+        var added: LoxyCanvasLayout.Element? = null
+        val ok = edit { l ->
+            val e = l.add(canvas, type) ?: return@edit false
+            added = e
+            l.place(canvas, e.id, col, row, e.w, e.h)
+            true
+        }
+        if (ok) selectedId = added?.id else say("Yer yok")
+        return ok
+    }
+
+    /**
+     * Adds an app widget of [provider] (flattened component) at [w] x [h] cells, near [at]
+     * (col, row) or in the first free place. SystemUI allocates and binds the widget id.
+     */
+    fun addWidget(provider: String, w: Int, h: Int, at: IntArray?): Boolean {
+        val t = LoxyCanvasLayout.TYPES[LoxyCanvasLayout.WIDGET] ?: return false
+        if (layout.count(canvas, LoxyCanvasLayout.WIDGET) >= t.maxCount) {
+            say(limitText(t.maxCount))
+            return false
+        }
+        var added: LoxyCanvasLayout.Element? = null
+        val ok = edit { l ->
+            val e = l.add(canvas, LoxyCanvasLayout.WIDGET) ?: return@edit false
+            added = e
+            e.props.put(PROVIDER, provider)
+            e.props.put("background", "glass")
+            val col = at?.getOrNull(0) ?: e.col
+            val row = at?.getOrNull(1) ?: e.row
+            if (!l.place(canvas, e.id, col, row, w, h)) l.place(canvas, e.id, col, row, e.w, e.h)
+            true
+        }
+        if (ok) selectedId = added?.id else say("Yer yok")
+        return ok
+    }
+
+    fun setWidgetProvider(id: String, provider: String) {
+        editElement(id) { it.props.put(PROVIDER, provider) }
+    }
+
+    // ------------------------------------------------------------------ lock / AOD
+
+    /** "lock", "aod" or "both": where this element is shown (§7 "Gösterim"). */
+    fun shownOn(id: String): String {
+        val here = canvas
+        return if (twinOf(layout, here, id) != null) BOTH else here
+    }
+
+    /** Whether [type] can be on both canvases. */
+    fun canShowOnBoth(type: String): Boolean {
+        val t = LoxyCanvasLayout.TYPES[type] ?: return false
+        return t.onLock && t.onAod
+    }
+
+    /**
+     * Shows the element on the lock screen, on the AOD or on both. The document keeps the two
+     * canvases apart, so "both" is a linked copy on the other canvas (props.twin on each) and a
+     * move to the other canvas is a copy there and a removal here; the editor follows it.
+     */
+    fun showOn(id: String, target: String): Boolean {
+        val here = canvas
+        val other = otherCanvas(here)
+        if (target == shownOn(id)) return true
+        var movedTo: String? = null
+        val ok = edit { l ->
+            val el = l.find(here, id) ?: return@edit false
+            val twin = twinOf(l, here, id)
+            when (target) {
+                BOTH -> {
+                    val copy = copyTo(l, el, other) ?: return@edit false
+                    el.props.put(TWIN, copy.id)
+                    copy.props.put(TWIN, el.id)
+                }
+                here -> {
+                    if (twin != null) l.remove(other, twin.id)
+                    el.props.remove(TWIN)
+                }
+                else -> {
+                    val dest = twin ?: copyTo(l, el, other) ?: return@edit false
+                    dest.props.remove(TWIN)
+                    if (!l.remove(here, el.id)) return@edit false
+                    movedTo = dest.id
+                }
+            }
+            true
+        }
+        if (!ok) {
+            say(if (target == here) "Değiştirilemedi" else "Diğer ekranda yer yok")
+            return false
+        }
+        val dest = movedTo
+        if (dest != null) {
+            canvas = other
+            selectedId = dest
+        }
+        return true
+    }
+
+    private fun otherCanvas(name: String): String =
+        if (name == LoxyCanvasLayout.LOCK) LoxyCanvasLayout.AOD else LoxyCanvasLayout.LOCK
+
+    /** The linked copy of [id] on the other canvas (both point at each other), or null. */
+    private fun twinOf(l: LoxyCanvasLayout, here: String, id: String): LoxyCanvasLayout.Element? {
+        val el = l.find(here, id) ?: return null
+        val twinId = el.props.optString(TWIN, "")
+        if (twinId.isEmpty()) return null
+        val twin = l.find(otherCanvas(here), twinId) ?: return null
+        return if (twin.props.optString(TWIN, "") == id) twin else null
+    }
+
+    /**
+     * A copy of [src] on canvas [dest] with a new id (LoxyCanvasLayout.add allocates it), at
+     * the same cells if they are free, otherwise the nearest free ones; null if there is no
+     * room or the type is not allowed there.
+     */
+    private fun copyTo(
+        l: LoxyCanvasLayout,
+        src: LoxyCanvasLayout.Element,
+        dest: String,
+    ): LoxyCanvasLayout.Element? {
+        val c = l.add(dest, src.type) ?: return null
+        c.col = src.col
+        c.row = src.row
+        c.w = src.w
+        c.h = src.h
+        c.nudgeX = src.nudgeX
+        c.nudgeY = src.nudgeY
+        c.align = src.align
+        c.alpha = src.alpha
+        c.crop = src.crop?.copyOf()
+        c.props = JSONObject(src.props.toString())
+        c.props.remove(TWIN)
+        if (dest == LoxyCanvasLayout.AOD) c.props.remove("seconds")
+        l.validate(dest)
+        return l.find(dest, c.id)
     }
 
     /** "Öne/Arkaya": to the front, or to the back when it already is in front. */
@@ -271,8 +431,13 @@ class LoxyCanvasEditorModel(app: Application) : AndroidViewModel(app) {
         if (ok) say(if (front) "Arkaya alındı" else "Öne alındı")
     }
 
+    /** Moves / resizes; an LED matrix with a fixed LED size gets the LED count of its cells. */
     fun place(id: String, col: Int, row: Int, w: Int, h: Int): Boolean =
-        edit { l -> l.place(canvas, id, col, row, w, h) }
+        edit { l ->
+            if (!l.place(canvas, id, col, row, w, h)) return@edit false
+            l.find(canvas, id)?.let { syncLedCount(it) }
+            true
+        }
 
     /** Whether [place] would succeed, tried on a copy (for the drag ghost). */
     fun canPlace(id: String, col: Int, row: Int, w: Int, h: Int): Boolean =
@@ -324,6 +489,13 @@ class LoxyCanvasEditorModel(app: Application) : AndroidViewModel(app) {
         mirrorLegacy()
     }
 
+    /** "24" / "12", or "" for the system setting (props.hour24 absent). */
+    fun setHour24(id: String, mode: String) {
+        editElement(id) { e ->
+            if (mode.isEmpty()) e.props.remove("hour24") else e.props.put("hour24", mode == "24")
+        }
+    }
+
     fun setClockDepth(id: String, on: Boolean) {
         setProp(id, "depth", on)
         mirrorLegacy()
@@ -340,37 +512,131 @@ class LoxyCanvasEditorModel(app: Application) : AndroidViewModel(app) {
      * shrinking and growing back loses nothing.
      */
     fun setLedSize(id: String, cols: Int, rows: Int) {
-        val e = layout.find(canvas, id) ?: return
-        val key = "$id/ledsize"
-        if (lastCoalesce != key || ledResizeBase == null) {
+        val base = ledGestureBase(id) ?: return
+        edit("$id/ledsize") { l ->
+            val el = l.find(canvas, id) ?: return@edit false
+            remapLed(el, base, cols, rows)
+            true
+        }
+    }
+
+    /** "LED sayısı sabit" (led_grows) or "LED boyutu sabit" (count_grows), §6. */
+    fun setLedScale(id: String, scale: String) {
+        editElement(id) { e ->
+            e.props.put("scale", scale)
+            if (scale == LoxyCanvasRenderer.SCALE_COUNT_GROWS) {
+                if (!e.props.has(PER_CELL)) e.props.put(PER_CELL, LoxyCanvasRenderer.LEDS_PER_CELL)
+                syncLedCount(e)
+            }
+        }
+    }
+
+    /** LEDs per cell with a fixed LED size; the count follows (one undo step per drag). */
+    fun setLedPerCell(id: String, perCell: Int) {
+        val base = ledGestureBase(id) ?: return
+        val n = perCell.coerceIn(1, LoxyCanvasRenderer.MAX_LEDS_PER_CELL)
+        edit("$id/ledsize") { l ->
+            val el = l.find(canvas, id) ?: return@edit false
+            el.props.put(PER_CELL, n)
+            remapLed(el, base, el.w * n, el.h * n)
+            true
+        }
+    }
+
+    /** A palette colour ("#RRGGBB"); ends "duvar kağıdından". */
+    fun setLedColor(id: String, hex: String) {
+        editElement(id) { e ->
+            e.props.put("color", hex)
+            e.props.remove(COLOR_FROM)
+        }
+    }
+
+    /**
+     * "Duvar kağıdından": the lock wallpaper's primary colour (WallpaperColors), resolved here
+     * into "#RRGGBB" so the lock screen needs nothing else.
+     */
+    fun setLedWallpaperColor(id: String) {
+        val app = getApplication<Application>()
+        io.execute {
+            val hex = wallpaperHex(app)
+            main.post {
+                if (hex == null) {
+                    say("Duvar kağıdının rengi alınamadı")
+                } else {
+                    editElement(id) { e ->
+                        e.props.put("color", hex)
+                        e.props.put(COLOR_FROM, "wallpaper")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun wallpaperHex(app: Application): String? = try {
+        val wm = WallpaperManager.getInstance(app)
+        val which = if (wm.getWallpaperId(WallpaperManager.FLAG_LOCK) > 0) {
+            WallpaperManager.FLAG_LOCK
+        } else {
+            WallpaperManager.FLAG_SYSTEM
+        }
+        val colors = wm.getWallpaperColors(which)
+        if (colors == null) null
+        else String.format(Locale.ROOT, "#%06X", colors.primaryColor.toArgb() and 0xFFFFFF)
+    } catch (e: RuntimeException) {
+        Log.w(TAG, "Wallpaper colours unavailable", e)
+        null
+    }
+
+    /** The props before the current LED size drag (frames are always cut from them). */
+    private fun ledGestureBase(id: String): JSONObject? {
+        val e = layout.find(canvas, id) ?: return null
+        if (lastCoalesce != "$id/ledsize" || ledResizeBase == null) {
             ledResizeBase = try {
                 JSONObject(e.props.toString())
             } catch (ex: JSONException) {
                 null
             }
         }
-        val base = ledResizeBase ?: return
+        return ledResizeBase
+    }
+
+    /** New LED count: the drawing keeps its top left part (or gains off LEDs); no crop. */
+    private fun remapLed(el: LoxyCanvasLayout.Element, base: JSONObject, cols: Int, rows: Int) {
         val oldCols = base.optInt("cols", 10).coerceIn(LoxyLedFrames.MIN_SIZE, LoxyLedFrames.MAX_SIZE)
         val oldRows = base.optInt("rows", 10).coerceIn(LoxyLedFrames.MIN_SIZE, LoxyLedFrames.MAX_SIZE)
         val c = cols.coerceIn(LoxyLedFrames.MIN_SIZE, LoxyLedFrames.MAX_SIZE)
         val r = rows.coerceIn(LoxyLedFrames.MIN_SIZE, LoxyLedFrames.MAX_SIZE)
-        edit(key) { l ->
-            val el = l.find(canvas, id) ?: return@edit false
-            val src = base.optJSONArray("frames")
-            if (src != null) {
-                val frames = JSONArray()
-                for (i in 0 until src.length()) {
-                    val f = LoxyLedFrames.decode(src.optString(i), oldCols * oldRows)
-                    frames.put(LoxyLedFrames.encode(LoxyLedFrames.crop(f, oldCols, oldRows, 0, 0, c, r)))
-                }
-                el.props.put("frames", frames)
+        val src = base.optJSONArray("frames")
+        if (src != null) {
+            val frames = JSONArray()
+            for (i in 0 until src.length()) {
+                val f = LoxyLedFrames.decode(src.optString(i), oldCols * oldRows)
+                frames.put(LoxyLedFrames.encode(LoxyLedFrames.crop(f, oldCols, oldRows, 0, 0, c, r)))
             }
-            el.props.put("cols", c)
-            el.props.put("rows", r)
-            el.crop = null
-            true
+            el.props.put("frames", frames)
         }
+        el.props.put("cols", c)
+        el.props.put("rows", r)
+        el.crop = null
     }
+
+    /** count_grows: cols / rows = cells x LEDs per cell (LoxyCanvasRenderer draws that pitch). */
+    private fun syncLedCount(e: LoxyCanvasLayout.Element) {
+        if (e.type != LoxyCanvasLayout.LED) return
+        if (e.props.optString("scale", "") != LoxyCanvasRenderer.SCALE_COUNT_GROWS) return
+        val per = e.props.optInt(PER_CELL, LoxyCanvasRenderer.LEDS_PER_CELL)
+            .coerceIn(1, LoxyCanvasRenderer.MAX_LEDS_PER_CELL)
+        val c = (e.w * per).coerceIn(LoxyLedFrames.MIN_SIZE, LoxyLedFrames.MAX_SIZE)
+        val r = (e.h * per).coerceIn(LoxyLedFrames.MIN_SIZE, LoxyLedFrames.MAX_SIZE)
+        if (c == ledCols(e) && r == ledRows(e)) return
+        remapLed(e, JSONObject(e.props.toString()), c, r)
+    }
+
+    /** A lock screen clock shows seconds (the stand-in then ticks every second). */
+    fun hasSeconds(): Boolean = canvas == LoxyCanvasLayout.LOCK &&
+        layout.canvas(canvas).any {
+            it.type == LoxyCanvasLayout.CLOCK && it.props.optBoolean("seconds", false)
+        }
 
     fun setLedFrames(id: String, frames: List<ByteArray>) {
         val arr = JSONArray()
@@ -444,15 +710,24 @@ class LoxyCanvasEditorModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private companion object {
-        const val TAG = "LoxyCanvasEditor"
-        const val MAX_UNDO = 50
-        const val CLOCK_FACE_KEY = "lock_screen_custom_clock_face"
+    companion object {
+        /** "Gösterim": shown on both canvases. */
+        const val BOTH = "both"
+        /** props.twin: id of the linked copy on the other canvas. */
+        const val TWIN = "twin"
+        /** Widget props.provider: flattened AppWidgetProviderInfo component. */
+        const val PROVIDER = "provider"
+        const val PER_CELL = "perCell"
+        const val COLOR_FROM = "colorFrom"
 
-        fun limitText(max: Int) = "Bu öğeden en fazla $max tane olabilir"
+        private const val TAG = "LoxyCanvasEditor"
+        private const val MAX_UNDO = 50
+        private const val CLOCK_FACE_KEY = "lock_screen_custom_clock_face"
+
+        private fun limitText(max: Int) = "Bu öğeden en fazla $max tane olabilir"
 
         /** Natural weight of each face (LoxyLockPage.defaultWeight); 0 = one weight only. */
-        fun defaultWeight(face: String): Int = when (face) {
+        private fun defaultWeight(face: String): Int = when (face) {
             "LOXY_HAIRLINE" -> 100
             "LOXY_SERIF" -> 400
             "LOXY_SANS" -> 700

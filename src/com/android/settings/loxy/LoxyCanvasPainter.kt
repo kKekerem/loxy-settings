@@ -17,19 +17,18 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.text.format.DateFormat
 import android.util.Log
 import android.view.WindowManager
 import com.loxy.common.LoxyCanvasLayout
 import com.loxy.common.LoxyCanvasRenderer
+import com.loxy.common.LoxyClockFace
 import com.loxy.common.LoxyDesign
 import com.loxy.common.LoxyLedFrames
 import com.loxy.common.LoxySquircle
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.TimeZone
 import kotlin.math.max
 import kotlin.math.min
@@ -87,8 +86,14 @@ internal class DisplayState {
     /** Spring back offsets (cells) at progress 1. */
     var settle: Map<String, FloatArray> = emptyMap()
     var settleProgress = 0f
+    /** Grid points without a moving element (an element dragged in from the catalog). */
+    var grid = false
+    /** The moving element is over the trash: no ghost. */
+    var overTrash = false
 
     fun clear() {
+        grid = false
+        overTrash = false
         dragId = null
         moveDx = 0f
         moveDy = 0f
@@ -104,6 +109,9 @@ internal class DisplayState {
 
 /** A shortcut whose icon is a vector (flashlight, camera, silent, app without icon). */
 internal class IconSpot(val action: String, val rect: RectF, val alpha: Float)
+
+/** What the editor shows of a widget element: the provider's icon (null = not resolved). */
+internal class WidgetLook(val icon: Drawable?, val label: String)
 
 internal const val FACE_GLASS = "LOXY_GLASS"
 
@@ -144,6 +152,57 @@ internal fun cropFrame(e: LoxyCanvasLayout.Element, r: RectF, crop: IntArray, ou
     out.set(g[0] + crop[0] * g[2], g[1] + crop[1] * g[2], g[0] + crop[2] * g[2],
         g[1] + crop[3] * g[2])
     return out
+}
+
+/** Cells a new element of [type] takes (as LoxyCanvasLayout.add sizes it). */
+internal fun defaultCells(type: String): IntArray {
+    if (type == LoxyCanvasLayout.CLOCK) return intArrayOf(LoxyCanvasLayout.COLS, 2)
+    val t = LoxyCanvasLayout.TYPES[type] ?: return intArrayOf(1, 1)
+    return intArrayOf(t.minW, t.minH)
+}
+
+/**
+ * A one-element document for the catalog's live sample of [type] (§5), the element id "e1"
+ * on the lock canvas; null for types the catalog does not offer.
+ */
+internal fun sampleLayout(type: String): LoxyCanvasLayout? {
+    val props = JSONObject()
+    val size: IntArray
+    when (type) {
+        LoxyCanvasLayout.CLOCK -> {
+            size = intArrayOf(4, 2)
+            props.put("face", FACE_GLASS).put("weight", 600)
+        }
+        LoxyCanvasLayout.DATE -> size = intArrayOf(4, 1)
+        LoxyCanvasLayout.LED -> {
+            size = intArrayOf(2, 2)
+            // A small pyramid that shows the five glow levels.
+            val n = 7
+            val frame = ByteArray(n * n)
+            for (y in 0 until n) {
+                for (x in 0 until n) {
+                    val d = max(kotlin.math.abs(x - n / 2), kotlin.math.abs(y - n / 2))
+                    frame[y * n + x] = max(1, LoxyLedFrames.LEVELS - d).toByte()
+                }
+            }
+            props.put("cols", n).put("rows", n)
+                .put("frames", JSONArray().put(LoxyLedFrames.encode(frame)))
+        }
+        LoxyCanvasLayout.NOTIFICATIONS -> size = intArrayOf(6, 3)
+        LoxyCanvasLayout.SHORTCUT -> {
+            size = intArrayOf(1, 1)
+            props.put("action", "flashlight")
+        }
+        LoxyCanvasLayout.WIDGET -> size = intArrayOf(2, 2)
+        else -> return null
+    }
+    val element = JSONObject()
+        .put("id", "e1").put("type", type).put("col", 0).put("row", 0)
+        .put("w", size[0]).put("h", size[1]).put("props", props)
+    val doc = JSONObject()
+        .put("version", LoxyCanvasLayout.VERSION)
+        .put(LoxyCanvasLayout.LOCK, JSONObject().put("elements", JSONArray().put(element)))
+    return LoxyCanvasLayout.parse(doc.toString())
 }
 
 internal fun realScreenSize(context: Context): IntArray {
@@ -224,7 +283,14 @@ internal class CanvasPainter(context: Context) {
     private var shader: BitmapShader? = null
     private var shaderBitmap: Bitmap? = null
     private val saved = ArrayList<Saved>()
+    private val clockFace = LoxyClockFace()
+    private val clockEnv = LoxyClockFace.Env()
+    private val screen = realScreenSize(context)
     var accent: Int = LoxyDesign.ACCENT_DEFAULT
+    /** The wallpaper scaled down and Kawase-blurred, for the glass clock. */
+    var blurredWallpaper: Bitmap? = null
+    /** The wallpaper supports dark text (WallpaperColors): dark veil and ink. */
+    var lightWallpaper = false
 
     private class Saved(
         val e: LoxyCanvasLayout.Element,
@@ -254,6 +320,7 @@ internal class CanvasPainter(context: Context) {
         now: Long,
         ledTimeMs: Long,
         icons: Map<String, Drawable>,
+        widgets: Map<String, WidgetLook>,
         spots: MutableList<IconSpot>,
     ) {
         val aod = LoxyCanvasLayout.AOD == canvasName
@@ -291,8 +358,24 @@ internal class CanvasPainter(context: Context) {
         apply(list, d)
         try {
             if (!preview) drawSafeAreas(c, g, aod, layout, canvasName, d)
-            if (!preview && d.dragId != null && d.cropId == null) drawGrid(c, g)
-            if (!preview) d.ghost?.let { drawGhost(c, g, it, d.ghostOk) }
+            if (!preview && !d.overTrash && (d.grid || (d.dragId != null && d.cropId == null))) {
+                drawGrid(c, g)
+            }
+            if (!preview && !d.overTrash) d.ghost?.let { drawGhost(c, g, it, d.ghostOk) }
+            // Widget backgrounds go under the drawn elements (SystemUI hosts the widget itself).
+            for (e in list) {
+                if (e.type == LoxyCanvasLayout.WIDGET &&
+                    e.props.optString("background", "glass") != "none") {
+                    LoxyCanvasRenderer.cellRect(e, g.area, canvasName, rect)
+                    rect.inset(2f * density * g.scale, 2f * density * g.scale)
+                    mark.reset()
+                    LoxySquircle.addRect(mark, rect, LoxyDesign.RADIUS_L * density * g.scale,
+                        LoxySquircle.N_CARD)
+                    fill.color = 0x33FFFFFF
+                    fill.alpha = (0x33 * e.alpha.coerceIn(0.1f, 1f)).roundToInt()
+                    c.drawPath(mark, fill)
+                }
+            }
             state.now = now
             state.ledTimeMs = ledTimeMs
             state.editor = !preview
@@ -304,7 +387,22 @@ internal class CanvasPainter(context: Context) {
                 when (e.type) {
                     LoxyCanvasLayout.CLOCK -> {
                         LoxyCanvasRenderer.cellRect(e, g.area, canvasName, rect)
-                        drawClock(c, e, rect, aod, now)
+                        drawClock(c, e, rect, aod, now, g.phone.left, g.phone.top, g.scale)
+                    }
+                    LoxyCanvasLayout.WIDGET -> {
+                        val icon = widgets[e.id]?.icon
+                        if (icon != null) {
+                            LoxyCanvasRenderer.cellRect(e, g.area, canvasName, rect)
+                            // The provider's icon above the renderer's "Widget" label.
+                            val side = min(rect.width(), rect.height()) * 0.34f
+                            val cx = rect.centerX()
+                            val bottom = rect.centerY() - 2f * density * g.scale
+                            icon.setBounds((cx - side / 2f).roundToInt(), (bottom - side).roundToInt(),
+                                (cx + side / 2f).roundToInt(), bottom.roundToInt())
+                            icon.alpha = (255 * e.alpha.coerceIn(0.1f, 1f)).roundToInt()
+                            icon.draw(c)
+                            icon.alpha = 255
+                        }
                     }
                     LoxyCanvasLayout.SHORTCUT -> {
                         val action = e.props.optString("action", "flashlight")
@@ -330,6 +428,39 @@ internal class CanvasPainter(context: Context) {
             c.restoreToCount(save)
         }
     }
+
+    /**
+     * A catalog sample (§5 "canlı küçük önizleme"): element [id] of [layout]'s lock canvas
+     * drawn into [box] with the lock screen's own renderer.
+     */
+    fun drawSample(c: Canvas, layout: LoxyCanvasLayout, id: String, box: RectF, now: Long,
+            ledTimeMs: Long) {
+        val e = layout.find(LoxyCanvasLayout.LOCK, id) ?: return
+        // An area whose cells put the element exactly on the box.
+        val area = Rect(
+            box.left.roundToInt(),
+            box.top.roundToInt(),
+            (box.left + box.width() * LoxyCanvasLayout.COLS / max(1, e.w)).roundToInt(),
+            (box.top + box.height() * LoxyCanvasLayout.ROWS / max(1, e.h)).roundToInt(),
+        )
+        val save = c.save()
+        c.clipRect(box)
+        val scale = box.width() / max(1f, realWidthPx / LoxyCanvasLayout.COLS.toFloat() * e.w)
+        state.now = now
+        state.ledTimeMs = ledTimeMs
+        state.editor = true
+        state.density = density * max(0.5f, scale)
+        state.doze = 0f
+        state.shortcutIcons = null
+        renderer.draw(c, layout, LoxyCanvasLayout.LOCK, area, state)
+        if (e.type == LoxyCanvasLayout.CLOCK) {
+            LoxyCanvasRenderer.cellRect(e, area, LoxyCanvasLayout.LOCK, rect)
+            drawClock(c, e, rect, false, now, rect.left, rect.top, scale)
+        }
+        c.restoreToCount(save)
+    }
+
+    private val realWidthPx = screen[0].toFloat()
 
     private fun shaderFor(b: Bitmap): BitmapShader {
         val s = shader
@@ -514,78 +645,42 @@ internal class CanvasPainter(context: Context) {
     }
 
     /**
-     * Phase 1 stand-in for the clock (the glass numerals are SystemUI's LoxyClockView): the
-     * time in the element's cells with its face, weight, height, digit width, colour and zone.
+     * The clock with LoxyClockFace, the lock screen's own drawer (LOXY_SAAT_TASARIMI.md). It
+     * draws in screen pixels: the canvas is moved and scaled so ([left], [top]) is the screen's
+     * origin at [scale], which makes the glass sample the blurred wallpaper where the clock
+     * really is (Env.screenX / screenY = 0 on that canvas).
      */
     private fun drawClock(c: Canvas, e: LoxyCanvasLayout.Element, r: RectF, aod: Boolean,
-            now: Long) {
-        val p = e.props
-        val fmt = SimpleDateFormat(if (DateFormat.is24HourFormat(appContext)) "HH:mm" else "h:mm",
-            Locale.getDefault())
-        val tz = p.optString("tz", "")
-        if (tz.isNotEmpty()) fmt.timeZone = TimeZone.getTimeZone(tz)
-        val time = fmt.format(Date(now))
-        val face = p.optString("face", FACE_GLASS)
-        val weight = p.optInt("weight", 650).coerceIn(100, 900)
-        val base = when (face) {
-            "LOXY_SERIF" -> Typeface.SERIF
-            "LOXY_CYBER", "LOXY_DOTS" -> Typeface.MONOSPACE
-            else -> Typeface.create(LoxyDesign.FONT_FAMILY, Typeface.NORMAL)
+            now: Long, left: Float, top: Float, scale: Float) {
+        val s = max(0.01f, scale)
+        val style = LoxyClockFace.Style.fromProps(e.props)
+        clockEnv.density = density
+        clockEnv.doze = if (aod) 1f else 0f
+        clockEnv.system24 = DateFormat.is24HourFormat(appContext)
+        clockEnv.blurredWallpaper = blurredWallpaper
+        clockEnv.lightWallpaper = lightWallpaper
+        clockEnv.screenW = screen[0]
+        clockEnv.screenH = screen[1]
+        clockEnv.screenX = 0f
+        clockEnv.screenY = 0f
+        // props.tz: the face reads the default zone, so show that zone's wall time.
+        val tz = e.props.optString("tz", "")
+        val shown = if (tz.isEmpty()) now else {
+            now + TimeZone.getTimeZone(tz).getOffset(now) - TimeZone.getDefault().getOffset(now)
         }
-        text.setTypeface(Typeface.create(base, weight, false))
-        val variable = face == FACE_GLASS || face == "LOXY_SANS" || face == "LOXY_HAIRLINE"
-        val width = p.optInt("width", 75).coerceIn(62, 100)
-        try {
-            text.setFontVariationSettings(if (variable) "'wdth' $width, 'wght' $weight" else null)
-        } catch (ex: IllegalArgumentException) {
-            text.setFontVariationSettings(null)
+        val alpha = e.alpha.coerceIn(0.1f, 1f) * (if (aod) 0.85f else 1f)
+        val pad = 24f * density * s
+        val save = if (alpha < 0.999f) {
+            c.saveLayerAlpha(r.left - pad, r.top - pad, r.right + pad, r.bottom + pad,
+                (alpha * 255f).roundToInt())
+        } else {
+            c.save()
         }
-        val heightScale = p.optInt("height", 100).coerceIn(100, 200) / 100f
-        val userColor = p.optInt("color", 0)
-        var argb = if (userColor == 0) Color.WHITE else userColor or 0xFF000000.toInt()
-        if (aod) argb = (argb and 0x00FFFFFF) or 0xD9000000.toInt()
-        val glass = face == FACE_GLASS && p.optBoolean("glass", true) && !aod
-        val alpha = e.alpha.coerceIn(0.1f, 1f) * (if (aod) 0.85f else 1f) *
-            (if (glass) 0.55f else 1f) * ((argb ushr 24) / 255f)
-        text.style = Paint.Style.FILL
-        text.color = argb
-        text.alpha = (alpha * 255f).roundToInt().coerceIn(0, 255)
-        var size = r.height() * 0.8f / heightScale
-        text.textSize = size
-        val maxW = r.width() * 0.96f
-        val w = text.measureText(time)
-        if (w > maxW && w > 0f) {
-            size *= maxW / w
-            text.textSize = size
-        }
-        val x = when (e.align) {
-            "start" -> {
-                text.textAlign = Paint.Align.LEFT
-                r.left + r.width() * 0.02f
-            }
-            "end" -> {
-                text.textAlign = Paint.Align.RIGHT
-                r.right - r.width() * 0.02f
-            }
-            else -> {
-                text.textAlign = Paint.Align.CENTER
-                r.centerX()
-            }
-        }
-        val fm = text.fontMetrics
-        val y = r.centerY() - (fm.ascent + fm.descent) / 2f
-        val s = c.save()
-        c.scale(1f, heightScale, r.centerX(), r.centerY())
-        c.drawText(time, x, y, text)
-        if (glass) {
-            // Glass numerals: a light edge over the frosted fill.
-            text.style = Paint.Style.STROKE
-            text.strokeWidth = max(1f, size * 0.012f)
-            text.color = 0xFFFFFFFF.toInt()
-            text.alpha = (e.alpha.coerceIn(0.1f, 1f) * 200f).roundToInt()
-            c.drawText(time, x, y, text)
-            text.style = Paint.Style.FILL
-        }
-        c.restoreToCount(s)
+        c.translate(left, top)
+        c.scale(s, s)
+        frame.set((r.left - left) / s, (r.top - top) / s, (r.right - left) / s,
+            (r.bottom - top) / s)
+        clockFace.draw(c, frame, shown, style, clockEnv, e.align ?: "center")
+        c.restoreToCount(save)
     }
 }

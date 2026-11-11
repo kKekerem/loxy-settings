@@ -4,6 +4,9 @@
  */
 package com.android.settings.loxy
 
+import android.app.WallpaperColors
+import android.app.WallpaperManager
+import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -47,6 +50,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -56,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import com.loxy.common.LoxyCanvasLayout
 import com.loxy.common.LoxyCanvasRenderer
 import com.loxy.common.LoxyDesign
+import com.loxy.common.LoxyGlassShader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -107,6 +113,26 @@ internal class CanvasController(private val model: LoxyCanvasEditorModel) {
     var settle by mutableStateOf<Map<String, FloatArray>>(emptyMap())
         private set
     val settleProgress = Animatable(0f)
+    /** An element is being moved: the trash shows at the top (§5 "Silme"). */
+    var moving by mutableStateOf(false)
+        private set
+    var overTrash by mutableStateOf(false)
+        private set
+    /** The trash area in the canvas view's coordinates (centred, from [trashSize]). */
+    private val trashRect = RectF()
+    private var trashW = 0f
+    private var trashH = 0f
+    private var trashTop = 0f
+    /** Width of the canvas view, set on every draw. */
+    var viewWidth = 0f
+    /** Where the canvas view is in the window (for drags that start in the catalog). */
+    var originX = 0f
+    var originY = 0f
+    /** Type being dragged in from the catalog, null otherwise. */
+    var incoming by mutableStateOf<String?>(null)
+        private set
+    private var startX = 0f
+    private var startY = 0f
 
     /** Forget any gesture state (canvas switch). */
     fun reset() {
@@ -115,6 +141,60 @@ internal class CanvasController(private val model: LoxyCanvasEditorModel) {
         settle = emptyMap()
         mode = Mode.NONE
         targetId = null
+        incoming = null
+    }
+
+    fun trashSize(width: Float, height: Float, top: Float) {
+        trashW = width
+        trashH = height
+        trashTop = top
+    }
+
+    // ------------------------------------------------------------------ catalog drag
+
+    /**
+     * A catalog sample dragged over the window at ([rootX], [rootY]): shows the cells it would
+     * take (centred under the finger), or nothing when the finger is off the phone.
+     */
+    fun dragIncoming(type: String, rootX: Float, rootY: Float) {
+        incoming = type
+        val cells = incomingCells(type, rootX, rootY)
+        val cur = ghost
+        if (cells == null) {
+            ghost = null
+            return
+        }
+        if (cur != null && cur.contentEquals(cells)) return
+        ghost = cells
+        ghostOk = true
+        if (cur != null) view?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+    }
+
+    /** The drop of a catalog sample: its cells (col, row, w, h), or null off the phone. */
+    fun dropIncoming(type: String, rootX: Float, rootY: Float): IntArray? {
+        val cells = incomingCells(type, rootX, rootY)
+        incoming = null
+        ghost = null
+        return cells
+    }
+
+    fun cancelIncoming() {
+        incoming = null
+        ghost = null
+    }
+
+    private fun incomingCells(type: String, rootX: Float, rootY: Float): IntArray? {
+        val g = geom ?: return null
+        val x = rootX - originX
+        val y = rootY - originY
+        if (!g.phone.contains(x, y)) return null
+        val size = defaultCells(type)
+        val rows = LoxyCanvasLayout.rows(model.canvas)
+        val col = clampI(((x - g.area.left) / g.cellW - size[0] / 2f).roundToInt(), 0,
+            LoxyCanvasLayout.COLS - size[0])
+        val row = clampI(((y - g.area.top) / g.cellH - size[1] / 2f).roundToInt(), 0,
+            rows - size[1])
+        return intArrayOf(col, row, size[0], size[1])
     }
 
     /** Copies what is being shown into [out] (reads Compose state: the draw follows it). */
@@ -131,6 +211,8 @@ internal class CanvasController(private val model: LoxyCanvasEditorModel) {
         else cropCandidate ?: layout.find(canvasName, crop)?.let { currentCrop(it) }
         out.settle = settle
         out.settleProgress = settleProgress.value
+        out.grid = incoming != null && ghost != null
+        out.overTrash = overTrash
     }
 
     suspend fun handle(input: PointerInputScope) {
@@ -170,6 +252,8 @@ internal class CanvasController(private val model: LoxyCanvasEditorModel) {
         mode = Mode.NONE
         targetId = null
         mask = 0
+        startX = x
+        startY = y
         if (settle.isNotEmpty()) {
             settle = emptyMap()
             scope?.launch { settleProgress.snapTo(0f) }
@@ -209,6 +293,7 @@ internal class CanvasController(private val model: LoxyCanvasEditorModel) {
         if (mode == Mode.NONE || targetId == null) return false
         clearDrag()
         if (mode != Mode.CROP) dragId = targetId
+        moving = mode == Mode.MOVE
         return true
     }
 
@@ -222,6 +307,13 @@ internal class CanvasController(private val model: LoxyCanvasEditorModel) {
             Mode.MOVE -> {
                 moveDx = dx / g.cellW
                 moveDy = dy / g.cellH
+                trashRect.set(viewWidth / 2f - trashW / 2f, trashTop, viewWidth / 2f + trashW / 2f,
+                    trashTop + trashH)
+                val over = trashRect.contains(startX + dx, startY + dy)
+                if (over != overTrash) {
+                    overTrash = over
+                    view?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                }
                 val col = clampI((e.col + moveDx).roundToInt(), 0, LoxyCanvasLayout.COLS - e.w)
                 val row = clampI((e.row + moveDy).roundToInt(), 0, rows - e.h)
                 setGhost(e, col, row, e.w, e.h)
@@ -277,7 +369,18 @@ internal class CanvasController(private val model: LoxyCanvasEditorModel) {
         val e = if (id == null) null else model.layout.find(model.canvas, id)
         if (e != null) {
             when (mode) {
-                Mode.MOVE -> drop(e, commit)
+                Mode.MOVE -> if (commit && overTrash) {
+                    // Dropped on the trash; the lock screen's notification area stays.
+                    if (model.canRemove(e) && model.remove(e.id)) {
+                        confirm()
+                    } else {
+                        view?.performHapticFeedback(HapticFeedbackConstants.REJECT)
+                        if (!model.canRemove(e)) model.say("Bildirim alanı silinemez, yalnız taşınır")
+                        drop(e, false)
+                    }
+                } else {
+                    drop(e, commit)
+                }
                 Mode.RESIZE -> {
                     val r = resize
                     val changed = r != null &&
@@ -380,6 +483,8 @@ internal class CanvasController(private val model: LoxyCanvasEditorModel) {
     // ------------------------------------------------------------------ helpers
 
     private fun clearDrag() {
+        moving = false
+        overTrash = false
         dragId = null
         moveDx = 0f
         moveDy = 0f
@@ -438,6 +543,46 @@ internal class CanvasController(private val model: LoxyCanvasEditorModel) {
     }
 }
 
+/** The blurred wallpaper the glass clock samples, and whether the wallpaper is light. */
+internal class ClockBackdrop(val blurred: Bitmap?, val light: Boolean)
+
+/**
+ * [wallpaper] scaled down 8x and blurred with the dual Kawase blur (LoxyGlassShader), off the
+ * main thread, once per wallpaper.
+ */
+@Composable
+internal fun rememberClockBackdrop(wallpaper: Bitmap?): ClockBackdrop {
+    val context = LocalContext.current
+    val backdrop by produceState(ClockBackdrop(null, false), wallpaper) {
+        value = withContext(Dispatchers.Default) { makeClockBackdrop(context, wallpaper) }
+    }
+    return backdrop
+}
+
+private fun makeClockBackdrop(context: Context, wallpaper: Bitmap?): ClockBackdrop {
+    val light = try {
+        val wm = WallpaperManager.getInstance(context)
+        val which = if (wm.getWallpaperId(WallpaperManager.FLAG_LOCK) > 0) {
+            WallpaperManager.FLAG_LOCK
+        } else {
+            WallpaperManager.FLAG_SYSTEM
+        }
+        val colors = wm.getWallpaperColors(which)
+        colors != null && (colors.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT) != 0
+    } catch (e: RuntimeException) {
+        false
+    }
+    if (wallpaper == null) return ClockBackdrop(null, light)
+    val blurred = try {
+        val small = Bitmap.createScaledBitmap(wallpaper, maxOf(1, wallpaper.width / 8),
+            maxOf(1, wallpaper.height / 8), true)
+        LoxyGlassShader.kawaseBlur(small, 3, 1f)
+    } catch (e: RuntimeException) {
+        null
+    }
+    return ClockBackdrop(blurred, light)
+}
+
 /** The lock screen wallpaper, loaded once off the main thread. */
 @Composable
 internal fun rememberLockWallpaper(): Bitmap? {
@@ -457,6 +602,7 @@ internal fun LoxyCanvasView(
     model: LoxyCanvasEditorModel,
     controller: CanvasController?,
     wallpaper: Bitmap?,
+    backdrop: ClockBackdrop,
     modifier: Modifier = Modifier,
     preview: Boolean = false,
 ) {
@@ -482,7 +628,10 @@ internal fun LoxyCanvasView(
     val revision = model.revision
     val animatedLed = remember(revision, canvasName) { model.hasAnimatedLed() }
     val icons = remember(revision, canvasName) { shortcutIcons(context, model, iconCache) }
+    val widgetCache = remember { HashMap<String, WidgetLook>() }
+    val widgets = remember(revision, canvasName) { widgetLooks(context, model, widgetCache) }
     val description = remember(revision, canvasName) { describe(model) }
+    val seconds = remember(revision, canvasName) { model.hasSeconds() }
     val band = with(density) { 20.dp.toPx() }
 
     LaunchedEffect(animatedLed) {
@@ -493,10 +642,11 @@ internal fun LoxyCanvasView(
             }
         }
     }
-    LaunchedEffect(Unit) {
-        // The clock stand-in follows the minute.
+    LaunchedEffect(seconds) {
+        // The clock stand-in follows the minute (the second when a clock shows seconds).
+        val period = if (seconds) 1_000L else 60_000L
         while (true) {
-            delay(60_000L - System.currentTimeMillis() % 60_000L + 20L)
+            delay(period - System.currentTimeMillis() % period + 20L)
             minute++
         }
     }
@@ -508,7 +658,13 @@ internal fun LoxyCanvasView(
         }
     }
     val input = if (controller != null && !preview) {
-        Modifier.pointerInput(controller) { controller.handle(this) }
+        Modifier
+            .onGloballyPositioned { coords ->
+                val p = coords.positionInRoot()
+                controller.originX = p.x
+                controller.originY = p.y
+            }
+            .pointerInput(controller) { controller.handle(this) }
     } else {
         Modifier
     }
@@ -516,6 +672,7 @@ internal fun LoxyCanvasView(
         val g = CanvasGeometry.compute(size.width, size.height, screen, statusTop, navBottom,
             if (preview) 1f else 0.94f)
         controller?.geom = g
+        controller?.viewWidth = size.width
         // State read here so the canvas redraws on every change, minute and LED frame.
         @Suppress("UNUSED_VARIABLE")
         val layoutRevision = model.revision
@@ -529,11 +686,13 @@ internal fun LoxyCanvasView(
         }
         val spots = ArrayList<IconSpot>()
         val now = System.currentTimeMillis()
+        painter.blurredWallpaper = backdrop.blurred
+        painter.lightWallpaper = backdrop.light
         drawIntoCanvas { c ->
             painter.draw(
                 c.nativeCanvas, model.layout, canvasName, g, wallpaper, model.aodWallpaper,
                 preview, display, if (preview) null else model.selectedId, now, ledMs, icons,
-                spots,
+                widgets, spots,
             )
         }
         for (s in spots) {
@@ -569,6 +728,40 @@ private fun shortcutIcons(
         if (d != null) out[e.id] = d
     }
     return out
+}
+
+private fun widgetLooks(
+    context: Context,
+    model: LoxyCanvasEditorModel,
+    cache: HashMap<String, WidgetLook>,
+): Map<String, WidgetLook> {
+    val out = HashMap<String, WidgetLook>()
+    for (e in model.layout.canvas(model.canvas)) {
+        if (e.type != LoxyCanvasLayout.WIDGET) continue
+        val provider = e.props.optString(LoxyCanvasEditorModel.PROVIDER, "")
+        if (provider.isEmpty()) continue
+        out[e.id] = cache.getOrPut(provider) { loadWidgetLook(context, provider) }
+    }
+    return out
+}
+
+/** Label and icon of an installed widget provider (flattened component). */
+internal fun loadWidgetLook(context: Context, provider: String): WidgetLook {
+    val cn = ComponentName.unflattenFromString(provider) ?: return WidgetLook(null, provider)
+    return try {
+        val info = AppWidgetManager.getInstance(context)?.installedProviders
+            ?.firstOrNull { it.provider == cn }
+        if (info == null) {
+            WidgetLook(null, "Yüklü değil")
+        } else {
+            WidgetLook(
+                info.loadIcon(context, context.resources.displayMetrics.densityDpi),
+                info.loadLabel(context.packageManager) ?: cn.packageName,
+            )
+        }
+    } catch (e: RuntimeException) {
+        WidgetLook(null, cn.packageName)
+    }
 }
 
 internal fun loadAppIcon(context: Context, target: String): Drawable? = try {
