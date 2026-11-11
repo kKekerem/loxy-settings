@@ -85,4 +85,14 @@
             settings:forWork="true"
             settings:controller="com.android.settings.inputmethod.SpellCheckerForWorkPreferenceController" />
     </com.android.settings.widget.WorkOnlyCategory>
+    <!-- loxy:begin (gen_loxy_settings_xml.py) -->
+        <Preference
+            android:key="lx_aosp_kb"
+            android:title="@string/lxs_lx_aosp_kb_t"
+            android:summary="@string/lxs_lx_aosp_kb_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_keyboard" />
+        </Preference>
+    <!-- loxy:end -->
 </PreferenceScreen>

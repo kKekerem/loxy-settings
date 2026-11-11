@@ -253,4 +253,14 @@
             settings:controller="com.android.settings.notification.NotificationAssistantPreferenceController"/>
 
     </PreferenceCategory>
+    <!-- loxy:begin (gen_loxy_settings_xml.py) -->
+        <Preference
+            android:key="lx_aosp_notif"
+            android:title="@string/lxs_lx_aosp_notif_t"
+            android:summary="@string/lxs_lx_aosp_notif_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_notifications" />
+        </Preference>
+    <!-- loxy:end -->
 </PreferenceScreen>

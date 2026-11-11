@@ -226,30 +226,10 @@ public class LoxySecurityFragment extends InstrumentedFragment {
         mMethods.removeAllViews();
         List<View> rows = new ArrayList<>();
 
-        ScreenLockPreferenceDetailsUtils lock = new ScreenLockPreferenceDetailsUtils(ctx);
-        String lockSummary = lock.getSummary(mUserId);
-        rows.add(row(ctx, R.drawable.ic_lock, "Ekran kilidi",
-                lockSummary != null ? lockSummary : "PIN, desen ya da şifre",
-                v -> lock.openChooseLockGenericFragment(getMetricsCategory())));
-
-        if (hasFingerprint(ctx)) {
-            FingerprintManager fpm = Utils.getFingerprintManagerOrNull(ctx);
-            String s = fpm != null ? new FingerprintStatusUtils(ctx, fpm, mUserId).getSummary()
-                    : null;
-            rows.add(row(ctx, R.drawable.ic_fingerprint_header, "Parmak izi",
-                    s != null ? s : "Parmak izi ekle ve yönet",
-                    v -> new BiometricNavigationUtils(mUserId).launchBiometricSettings(ctx,
-                            FingerprintSettings.class.getName(), new Bundle(), null)));
-        }
-        if (hasFaceHal(ctx)) {
-            FaceManager fm = Utils.getFaceManagerOrNull(ctx);
-            String s = fm != null ? new FaceStatusUtils(ctx, fm, mUserId).getSummary() : null;
-            rows.add(row(ctx, R.drawable.ic_face_header, "Yüz tanıma",
-                    s != null ? s : "Yüzünü ekle ve yönet",
-                    v -> new BiometricNavigationUtils(mUserId).launchBiometricSettings(ctx,
-                            com.android.settings.Settings.FaceSettingsInternalActivity.class
-                                    .getName(), new Bundle(), null)));
-        } else if (hasCameraFace(ctx)) {
+        // User, 11 Nov: no setting twice. Screen lock, fingerprint and a hardware face unlock
+        // are on Android's own Device unlock page (this page is opened from there); only the
+        // Loxy camera face unlock lives here.
+        if (!hasFaceHal(ctx) && hasCameraFace(ctx)) {
             rows.addAll(cameraFaceRows(ctx));
         }
         for (int i = 0; i < rows.size(); i++) {

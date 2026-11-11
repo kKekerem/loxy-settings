@@ -31,13 +31,6 @@
             <extra android:name="loxy_page" android:value="loxy_cat_screens" />
         </Preference>
         <Preference
-            android:key="lx_c_security"
-            android:title="@string/lxs_lx_c_security_t"
-            android:summary="@string/lxs_lx_c_security_s"
-            android:persistent="false"
-            android:icon="@drawable/ic_homepage_security"
-            android:fragment="com.android.settings.loxy.LoxySecurityFragment" />
-        <Preference
             android:key="lx_c_panels"
             android:title="@string/lxs_lx_c_panels_t"
             android:summary="@string/lxs_lx_c_panels_s"
@@ -54,15 +47,6 @@
             android:icon="@drawable/ic_homepage_modes"
             android:fragment="com.android.settings.loxy.LoxyPageFragment">
             <extra android:name="loxy_page" android:value="loxy_cat_motion" />
-        </Preference>
-        <Preference
-            android:key="lx_c_sound"
-            android:title="@string/lxs_lx_c_sound_t"
-            android:summary="@string/lxs_lx_c_sound_s"
-            android:persistent="false"
-            android:icon="@drawable/ic_homepage_sound"
-            android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_cat_sound" />
         </Preference>
         <Preference
             android:key="lx_c_system"

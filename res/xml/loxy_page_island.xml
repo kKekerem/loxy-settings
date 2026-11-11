@@ -117,14 +117,4 @@
             android:summary="@string/lxs_loxy_island_split_s"
             android:defaultValue="true" />
     </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="lxcat_apply"
-        android:title="@string/lxs_cat_apply">
-        <Preference
-            android:key="loxy_action_apply"
-            android:title="@string/lxs_loxy_action_apply_t"
-            android:summary="@string/lxs_loxy_action_apply_s"
-            android:persistent="false" />
-    </PreferenceCategory>
 </PreferenceScreen>

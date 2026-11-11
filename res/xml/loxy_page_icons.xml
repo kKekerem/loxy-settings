@@ -10,6 +10,20 @@
         android:key="loxy_preview" />
 
     <PreferenceCategory
+        android:key="lxcat_studio"
+        android:title="@string/lxs_cat_studio">
+        <Preference
+            android:key="lx_icon_studio"
+            android:title="@string/lxs_lx_icon_studio_t"
+            android:summary="@string/lxs_lx_icon_studio_s"
+            android:persistent="false">
+            <intent android:action="android.intent.action.MAIN"
+                android:targetPackage="com.loxy.iconstudio"
+                android:targetClass="com.loxy.iconstudio.IconStudioActivity" />
+        </Preference>
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="lxcat_mode"
         android:title="@string/lxs_cat_mode">
         <ListPreference
@@ -189,15 +203,5 @@
             android:summary="@string/lxs_lx_icon_pack_s"
             android:persistent="false"
             android:fragment="com.android.settings.loxy.LoxyIconPackFragment" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="lxcat_apply"
-        android:title="@string/lxs_cat_apply">
-        <Preference
-            android:key="loxy_action_apply"
-            android:title="@string/lxs_loxy_action_apply_t"
-            android:summary="@string/lxs_loxy_action_apply_s"
-            android:persistent="false" />
     </PreferenceCategory>
 </PreferenceScreen>

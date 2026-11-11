@@ -13,14 +13,6 @@
         android:key="lxcat_system"
         android:title="@string/lxs_cat_system">
         <Preference
-            android:key="lx_p_nav"
-            android:title="@string/lxs_lx_p_nav_t"
-            android:summary="@string/lxs_lx_p_nav_s"
-            android:persistent="false"
-            android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_page_navigation" />
-        </Preference>
-        <Preference
             android:key="lx_p_mw"
             android:title="@string/lxs_lx_p_mw_t"
             android:summary="@string/lxs_lx_p_mw_s"
@@ -58,13 +50,6 @@
             android:fragment="com.android.settings.loxy.LoxyPageFragment">
             <extra android:name="loxy_page" android:value="loxy_page_volume_power" />
         </Preference>
-        <ListPreference
-            android:key="loxy_apply_mode"
-            android:title="@string/lxs_loxy_apply_mode_t"
-            android:entries="@array/loxy_apply_mode_entries"
-            android:entryValues="@array/loxy_apply_mode_values"
-            android:defaultValue="instant"
-            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
     <PreferenceCategory

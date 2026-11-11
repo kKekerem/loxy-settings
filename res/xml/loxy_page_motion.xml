@@ -60,34 +60,6 @@
             android:entryValues="@array/loxy_screen_anim_values"
             android:defaultValue="fade"
             app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            android:key="loxy_unlock_anim"
-            android:title="@string/lxs_loxy_unlock_anim_t_2"
-            android:entries="@array/loxy_unlock_anim_entries"
-            android:entryValues="@array/loxy_unlock_anim_values"
-            android:defaultValue="zoom"
-            app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            android:key="loxy_unlock_effect"
-            android:title="@string/lxs_loxy_unlock_effect_t"
-            android:entries="@array/loxy_unlock_effect_entries"
-            android:entryValues="@array/loxy_unlock_effect_values"
-            android:defaultValue="none"
-            app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            android:key="loxy_fp_anim"
-            android:title="@string/lxs_loxy_fp_anim_t_2"
-            android:entries="@array/loxy_fp_anim_entries"
-            android:entryValues="@array/loxy_fp_anim_values"
-            android:defaultValue="pressure_ripple"
-            app:useSimpleSummaryProvider="true" />
-        <ListPreference
-            android:key="loxy_face_anim"
-            android:title="@string/lxs_loxy_face_anim_t_2"
-            android:entries="@array/loxy_face_anim_entries"
-            android:entryValues="@array/loxy_face_anim_values"
-            android:defaultValue="ring_sweep"
-            app:useSimpleSummaryProvider="true" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -120,15 +92,5 @@
             app:seekBarIncrement="5"
             app:showSeekBarValue="true"
             android:defaultValue="35" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="lxcat_apply"
-        android:title="@string/lxs_cat_apply">
-        <Preference
-            android:key="loxy_action_apply"
-            android:title="@string/lxs_loxy_action_apply_t"
-            android:summary="@string/lxs_loxy_action_apply_s"
-            android:persistent="false" />
     </PreferenceCategory>
 </PreferenceScreen>

@@ -87,4 +87,14 @@
         android:title="@string/gesture_prevent_ringing_screen_title"
         android:fragment="com.android.settings.gestures.PreventRingingGestureSettings"
         settings:controller="com.android.settings.gestures.PreventRingingParentPreferenceController" />
+    <!-- loxy:begin (gen_loxy_settings_xml.py) -->
+        <Preference
+            android:key="lx_aosp_nav"
+            android:title="@string/lxs_lx_aosp_nav_t"
+            android:summary="@string/lxs_lx_aosp_nav_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_navigation" />
+        </Preference>
+    <!-- loxy:end -->
 </PreferenceScreen>

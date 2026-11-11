@@ -283,4 +283,14 @@
             android:order="100"
             settings:controller="com.android.settings.notification.WorkSoundsPreferenceController"/>
     </PreferenceCategory>
+    <!-- loxy:begin (gen_loxy_settings_xml.py) -->
+        <Preference
+            android:key="lx_aosp_sound"
+            android:title="@string/lxs_lx_aosp_sound_t"
+            android:summary="@string/lxs_lx_aosp_sound_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_sound" />
+        </Preference>
+    <!-- loxy:end -->
 </PreferenceScreen>

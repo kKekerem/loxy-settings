@@ -154,4 +154,22 @@
 
     </PreferenceCategory>
 
+    <!-- loxy:begin (gen_loxy_settings_xml.py) -->
+        <Preference
+            android:key="lx_aosp_lock"
+            android:title="@string/lxs_lx_aosp_lock_t"
+            android:summary="@string/lxs_lx_aosp_lock_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_lockscreen" />
+        </Preference>
+        <Preference
+            android:key="lx_aosp_aod"
+            android:title="@string/lxs_lx_aosp_aod_t"
+            android:summary="@string/lxs_lx_aosp_aod_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_aod" />
+        </Preference>
+    <!-- loxy:end -->
 </PreferenceScreen>

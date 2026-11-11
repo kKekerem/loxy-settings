@@ -21,14 +21,6 @@
             <extra android:name="loxy_page" android:value="loxy_page_appearance" />
         </Preference>
         <Preference
-            android:key="lx_p_display"
-            android:title="@string/lxs_lx_p_display_t"
-            android:summary="@string/lxs_lx_p_display_s"
-            android:persistent="false"
-            android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_page_display" />
-        </Preference>
-        <Preference
             android:key="lx_p_materials"
             android:title="@string/lxs_lx_p_materials_t"
             android:summary="@string/lxs_lx_p_materials_s"

@@ -13,22 +13,6 @@
         android:key="lxcat_screens"
         android:title="@string/lxs_cat_screens">
         <Preference
-            android:key="lx_p_lock"
-            android:title="@string/lxs_lx_p_lock_t"
-            android:summary="@string/lxs_lx_p_lock_s"
-            android:persistent="false"
-            android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_page_lockscreen" />
-        </Preference>
-        <Preference
-            android:key="lx_p_aod"
-            android:title="@string/lxs_lx_p_aod_t"
-            android:summary="@string/lxs_lx_p_aod_s"
-            android:persistent="false"
-            android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_page_aod" />
-        </Preference>
-        <Preference
             android:key="lx_p_home"
             android:title="@string/lxs_lx_p_home_t"
             android:summary="@string/lxs_lx_p_home_s"

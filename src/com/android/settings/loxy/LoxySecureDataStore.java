@@ -126,8 +126,9 @@ public class LoxySecureDataStore extends PreferenceDataStore {
     // ---------------------------------------------------------------- staging
     /** True when changes wait for "Uygula" (the mode key itself always applies at once). */
     private boolean stages(String key) {
-        return !LoxyKeys.APPLY_MODE.equals(key)
-                && "button".equals(LoxyKeys.getString(mResolver, LoxyKeys.APPLY_MODE, "instant"));
+        // User, 11 Nov: every setting applies at once; the "Uygula" mode is gone (a phone left
+        // in button mode kept every lock screen / AOD change waiting).
+        return false;
     }
 
     public boolean hasStaged() {
