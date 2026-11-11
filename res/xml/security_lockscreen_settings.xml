@@ -143,12 +143,13 @@
 
     <!-- loxy:begin (gen_loxy_settings_xml.py) -->
         <Preference
-            android:key="lx_aosp_lock"
-            android:title="@string/lxs_lx_aosp_lock_t"
-            android:summary="@string/lxs_lx_aosp_lock_s"
-            android:persistent="false"
-            android:fragment="com.android.settings.loxy.LoxyPageFragment">
-            <extra android:name="loxy_page" android:value="loxy_page_lockscreen" />
+            android:key="lx_aosp_canvas"
+            android:title="@string/lxs_lx_aosp_canvas_t"
+            android:summary="@string/lxs_lx_aosp_canvas_s"
+            android:persistent="false">
+            <intent android:action="android.intent.action.MAIN"
+                android:targetPackage="com.android.settings"
+                android:targetClass="com.android.settings.loxy.LoxyCanvasEditorActivity" />
         </Preference>
         <Preference
             android:key="lx_aosp_aod"

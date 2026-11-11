@@ -12,7 +12,7 @@
         <Preference
             android:key="loxy_action_screen_off"
             android:title="@string/lxs_loxy_action_screen_off_t"
-            android:summary="@string/lxs_loxy_action_screen_off_s_3"
+            android:summary="@string/lxs_loxy_action_screen_off_s_2"
             android:persistent="false" />
     </PreferenceCategory>
 

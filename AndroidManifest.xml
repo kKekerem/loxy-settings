@@ -71,6 +71,9 @@
     <!-- Loxy: the activity log viewer reads LoxyServices' log provider (signature permission
          defined by LoxyServices; Settings shares the platform signature). -->
     <uses-permission android:name="com.loxy.permission.READ_ACTIVITY_LOG"/>
+    <!-- Loxy: the lock screen / AOD editor reads and writes the layout document of
+         LoxyServices' LayoutProvider (signature permission defined by LoxyServices). -->
+    <uses-permission android:name="com.loxy.permission.LAYOUT"/>
     <uses-permission android:name="android.permission.BATTERY_STATS"/>
     <uses-permission android:name="com.android.launcher.permission.READ_SETTINGS" />
     <uses-permission android:name="com.android.launcher.permission.WRITE_SETTINGS" />
@@ -5303,6 +5306,16 @@
             <meta-data android:name="com.android.settings.HIGHLIGHT_MENU_KEY"
                        android:value="@string/menu_key_loxy"/>
         </activity>
+
+        <!-- Loxy: lock screen and AOD editor (LOXY_KILIT_AOD_DUZENLEYICI.md §4, §9.4), opened
+             from Ekran > Kilit ekranı > "Kilit ekranını ve AOD'u düzenle". -->
+        <activity
+            android:name=".loxy.LoxyCanvasEditorActivity"
+            android:label="@string/loxy_canvas_editor_title"
+            android:theme="@android:style/Theme.Material.NoActionBar"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="false" />
 
         <activity
             android:name=".Settings$ResetDashboardActivity"

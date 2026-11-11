@@ -60,7 +60,6 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
         PAGES.put("loxy_page_appearance", R.xml.loxy_page_appearance);
         PAGES.put("loxy_page_materials", R.xml.loxy_page_materials);
         PAGES.put("loxy_page_display", R.xml.loxy_page_display);
-        PAGES.put("loxy_page_lockscreen", R.xml.loxy_page_lockscreen);
         PAGES.put("loxy_page_aod", R.xml.loxy_page_aod);
         PAGES.put("loxy_page_home", R.xml.loxy_page_home);
         PAGES.put("loxy_page_icons", R.xml.loxy_page_icons);
