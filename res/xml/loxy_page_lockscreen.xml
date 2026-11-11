@@ -46,7 +46,7 @@
             android:max="100"
             app:seekBarIncrement="1"
             app:showSeekBarValue="true"
-            android:defaultValue="70" />
+            android:defaultValue="92" />
         <com.android.settings.loxy.ltd.LoxySliderPreference
             android:key="loxy_clock_weight"
             android:title="@string/lxs_loxy_clock_weight_t"
@@ -54,7 +54,7 @@
             android:max="900"
             app:seekBarIncrement="50"
             app:showSeekBarValue="true"
-            android:defaultValue="500" />
+            android:defaultValue="650" />
         <ListPreference
             android:key="loxy_clock_color"
             android:title="@string/lxs_loxy_clock_color_t"
