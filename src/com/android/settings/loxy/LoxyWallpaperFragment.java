@@ -375,6 +375,44 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
                 && data != null && data.getData() != null && getContext() != null) {
             final Uri uri = data.getData();
             final Context ctx = getContext();
+            int[] size = imageSize(ctx, uri);
+            android.util.DisplayMetrics dm = ctx.getResources().getDisplayMetrics();
+            int screenShort = Math.min(dm.widthPixels, dm.heightPixels);
+            if (size != null && Math.min(size[0], size[1]) < screenShort * 0.6f) {
+                // User, 12 Nov: "the quality drops a lot when I set a wallpaper". The picture
+                // was a 323 x 619 preview saved by the Google app; nothing here shrinks it, the
+                // screen just has to stretch it 3.6 times. Say so before applying.
+                new android.app.AlertDialog.Builder(ctx)
+                        .setTitle("Fotoğraf küçük")
+                        .setMessage("Bu fotoğraf " + size[0] + " × " + size[1] + " piksel, ekran "
+                                + dm.widthPixels + " × " + dm.heightPixels + ". Duvar kağıdı "
+                                + "olunca büyütülür ve bulanık görünür. Daha net bir sonuç için "
+                                + "fotoğrafın tam boyutunu indirip onu seç.")
+                        .setPositiveButton("Yine de uygula",
+                                (dialog, b) -> applyPhoto(ctx, uri))
+                        .setNegativeButton("Vazgeç", null)
+                        .show();
+                return;
+            }
+            applyPhoto(ctx, uri);
+        }
+    }
+
+    /** Width and height of the picture at {@code uri}, or null when it cannot be read. */
+    private static int[] imageSize(Context ctx, Uri uri) {
+        try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
+            if (in == null) return null;
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            android.graphics.BitmapFactory.decodeStream(in, null, o);
+            return o.outWidth > 0 && o.outHeight > 0 ? new int[] {o.outWidth, o.outHeight} : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void applyPhoto(Context ctx, Uri uri) {
+        {
             askTarget(ctx, which -> {
                 try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
                     if (in != null) {
