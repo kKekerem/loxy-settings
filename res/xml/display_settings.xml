@@ -59,10 +59,14 @@
 
         <Preference
             android:key="lockscreen_from_display_settings"
-            android:title="@string/lockscreen_settings_title"
-            android:fragment="com.android.settings.security.LockscreenDashboardFragment"
+            android:title="@string/lxs_page_loxy_page_aod"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment"
             settings:keywords="@string/keywords_ambient_display_screen"
-            settings:controller="com.android.settings.security.screenlock.LockScreenPreferenceController"/>
+            settings:controller="com.android.settings.security.screenlock.LockScreenPreferenceController">
+            <!-- Loxy (item 118): the lock screen / clock / AOD category is one Loxy page that
+                 holds Android lock screen page as a section. -->
+            <extra android:name="loxy_page" android:value="loxy_page_aod" />
+        </Preference>
 
         <com.android.settingslib.PrimarySwitchPreference
             android:key="ambient_display_always_on_screen"

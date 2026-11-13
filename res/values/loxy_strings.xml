@@ -80,6 +80,8 @@
     <string name="lxs_lx_c_screens_s">Ana ekran, ikonlar, İkon Stüdyosu, duvar kağıdı</string>
     <string name="lxs_lx_c_panels_t">Paneller ve kapsül</string>
     <string name="lxs_lx_c_panels_s">Durum çubuğu, hızlı ayarlar, dinamik ada</string>
+    <string name="lxs_lx_c_lock_t">Kilit ekranı ve AOD</string>
+    <string name="lxs_lx_c_lock_s">Saat, kilit ekranı düzeni, LED matris, her zaman açık ekran</string>
     <string name="lxs_lx_c_motion_t">Hareket</string>
     <string name="lxs_lx_c_motion_s">Animasyonlar, açılış ve kapanış, şarj, parmak izi</string>
     <string name="lxs_lx_matrix_t">Matris kodla</string>
@@ -163,16 +165,22 @@
     <string name="lxs_lx_text_reading_t">Yazı boyutu ve kalın metin</string>
     <string name="lxs_lx_text_reading_s">Sistem yazı boyutu, kalınlık, kontrast</string>
     <string name="lxs_cat_font">Yazı</string>
-    <string name="lxs_loxy_action_screen_off_t">Ekranı kapat ve dene</string>
-    <string name="lxs_loxy_action_screen_off_s">Ekran gerçekten kapanır: AOD\'u, açınca kilit ekranını, kilidi açınca kilit açma ve parmak izi efektlerini görürsün</string>
-    <string name="lxs_cat_test">Dene</string>
+    <string name="lxs_lx_lock_editor_t">Kilit ekranını ve AOD\'u düzenle</string>
+    <string name="lxs_lx_lock_editor_s">Saat ve görünümü, LED matris, bildirim alanı, widget\'lar ve kısayollar</string>
+    <string name="lxs_cat_lock_layout">Kilit ekranı ve AOD düzeni</string>
+    <string name="lxs_lx_lock_aod_android_t">Her zaman açık ekran</string>
+    <string name="lxs_lx_lock_aod_android_s">Aç, kapat ve ne zaman açık kalacağı</string>
     <string name="lxs_loxy_smart_aod_t">Akıllı AOD</string>
     <string name="lxs_loxy_smart_aod_s">Hiç bakmadığın saatlerde (gece gibi) AOD kapanır; kullanımını öğrenir</string>
     <string name="lxs_loxy_pocket_off_t">Cebe girince ekranı kapat</string>
     <string name="lxs_loxy_pocket_off_s">Ekran açıkken telefon cebe girerse ekran kapanır</string>
-    <string name="lxs_lx_aod_toggle_t">Her zaman açık ekranı aç/kapat</string>
-    <string name="lxs_lx_aod_toggle_s">Sistem kilit ekranı ayarları</string>
-    <string name="lxs_cat_aod">Kapalı ekran</string>
+    <string name="lxs_cat_aod">Her zaman açık ekran</string>
+    <string name="lxs_lx_lock_android_t">Kilit ekranında gösterilenler</string>
+    <string name="lxs_lx_lock_android_s">Bildirimler, cüzdan, cihaz denetimleri, kısayollar, dokununca ve kaldırınca uyanma</string>
+    <string name="lxs_cat_lock_android">Kilit ekranı</string>
+    <string name="lxs_loxy_action_screen_off_t">Ekranı kapat ve dene</string>
+    <string name="lxs_loxy_action_screen_off_s">Ekran gerçekten kapanır: AOD\'u, açınca kilit ekranını, kilidi açınca kilit açma ve parmak izi efektlerini görürsün</string>
+    <string name="lxs_cat_test">Dene</string>
     <string name="lxs_loxy_home_grid_t">Izgara</string>
     <string name="lxs_loxy_icon_size_t">İkon boyutu (%)</string>
     <string name="lxs_loxy_icon_labels_t">Uygulama adları</string>
@@ -431,8 +439,6 @@
     <string name="lxs_cat_kb_text">Yazım</string>
     <string name="lxs_loxy_quality_mode_t">Kalite modu</string>
     <string name="lxs_cat_q">Görsel kalite</string>
-    <string name="lxs_lx_aosp_canvas_t">Kilit ekranını ve AOD\'u düzenle</string>
-    <string name="lxs_lx_aosp_canvas_s">Saat, LED matris, bildirim alanı ve kısayolları sürükleyip yerleştir</string>
     <string name="lxs_page_loxy_ui_main">Loxy UI</string>
     <string name="lxs_page_loxy_cat_look">Görünüm</string>
     <string name="lxs_page_loxy_cat_screens">Ekranlar</string>
@@ -442,7 +448,7 @@
     <string name="lxs_page_loxy_page_appearance">Tema ve renk</string>
     <string name="lxs_page_loxy_page_materials">Malzemeler</string>
     <string name="lxs_page_loxy_page_display">Ekran ve ölçek</string>
-    <string name="lxs_page_loxy_page_aod">Her zaman açık ekran</string>
+    <string name="lxs_page_loxy_page_aod">Kilit ekranı ve AOD</string>
     <string name="lxs_page_loxy_page_home">Ana ekran ve ikonlar</string>
     <string name="lxs_page_loxy_page_icons">İkonlar</string>
     <string name="lxs_page_loxy_page_notifications">Bildirimler</string>
@@ -469,6 +475,4 @@
     <string name="lxs_lx_aosp_display_s">Loxy ölçeği, çözünürlük, yazı tipi</string>
     <string name="lxs_lx_aosp_nav_t">Kenar hareketleri</string>
     <string name="lxs_lx_aosp_nav_s">Geri hareketi hassasiyeti, kenardan kaydırma eylemleri</string>
-    <string name="lxs_lx_aosp_aod_t">Her zaman açık ekran</string>
-    <string name="lxs_lx_aosp_aod_s">Akıllı AOD, cebe girince kapanma, ekranı kapatıp dene</string>
 </resources>

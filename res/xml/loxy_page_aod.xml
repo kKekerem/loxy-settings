@@ -7,18 +7,28 @@
     android:title="@string/lxs_page_loxy_page_aod">
 
     <PreferenceCategory
-        android:key="lxcat_test"
-        android:title="@string/lxs_cat_test">
+        android:key="lxcat_lock_layout"
+        android:title="@string/lxs_cat_lock_layout">
         <Preference
-            android:key="loxy_action_screen_off"
-            android:title="@string/lxs_loxy_action_screen_off_t"
-            android:summary="@string/lxs_loxy_action_screen_off_s"
-            android:persistent="false" />
+            android:key="lx_lock_editor"
+            android:title="@string/lxs_lx_lock_editor_t"
+            android:summary="@string/lxs_lx_lock_editor_s"
+            android:persistent="false">
+            <intent android:action="android.intent.action.MAIN"
+                android:targetPackage="com.android.settings"
+                android:targetClass="com.android.settings.loxy.LoxyCanvasEditorActivity" />
+        </Preference>
     </PreferenceCategory>
 
     <PreferenceCategory
         android:key="lxcat_aod"
         android:title="@string/lxs_cat_aod">
+        <Preference
+            android:key="lx_lock_aod_android"
+            android:title="@string/lxs_lx_lock_aod_android_t"
+            android:summary="@string/lxs_lx_lock_aod_android_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.display.AmbientPreferenceFragment" />
         <SwitchPreferenceCompat
             android:key="loxy_smart_aod"
             android:title="@string/lxs_loxy_smart_aod_t"
@@ -29,12 +39,26 @@
             android:title="@string/lxs_loxy_pocket_off_t"
             android:summary="@string/lxs_loxy_pocket_off_s"
             android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_lock_android"
+        android:title="@string/lxs_cat_lock_android">
         <Preference
-            android:key="lx_aod_toggle"
-            android:title="@string/lxs_lx_aod_toggle_t"
-            android:summary="@string/lxs_lx_aod_toggle_s"
-            android:persistent="false">
-            <intent android:action="android.settings.LOCK_SCREEN_SETTINGS" />
-        </Preference>
+            android:key="lx_lock_android"
+            android:title="@string/lxs_lx_lock_android_t"
+            android:summary="@string/lxs_lx_lock_android_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.security.LockscreenDashboardFragment" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_test"
+        android:title="@string/lxs_cat_test">
+        <Preference
+            android:key="loxy_action_screen_off"
+            android:title="@string/lxs_loxy_action_screen_off_t"
+            android:summary="@string/lxs_loxy_action_screen_off_s"
+            android:persistent="false" />
     </PreferenceCategory>
 </PreferenceScreen>
