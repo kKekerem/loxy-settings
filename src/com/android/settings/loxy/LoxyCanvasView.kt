@@ -615,7 +615,12 @@ internal fun LoxyCanvasView(
     val density = LocalDensity.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
-    val statusTop = WindowInsets.statusBars.getTop(density)
+    // Item 120: the canvas starts below the notch (+ gap), exactly as on the lock screen.
+    val statusTop = LoxyCanvasRenderer.canvasTop(
+        WindowInsets.statusBars.getTop(density),
+        view.display?.cutout?.safeInsetTop ?: 0,
+        density.density,
+    )
     val navBottom = WindowInsets.navigationBars.getBottom(density)
     val screen = remember(context) { realScreenSize(context) }
     val painter = remember(context) {
