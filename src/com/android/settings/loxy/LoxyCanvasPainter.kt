@@ -268,6 +268,10 @@ internal fun loadLockWallpaper(context: Context): Bitmap? {
 internal class CanvasPainter(context: Context) {
     private val appContext = context.applicationContext
     private val density = context.resources.displayMetrics.density
+
+    /** Item 120: the display's notch (cutout) in screen pixels; null without one. */
+    private val notchPath: Path? =
+        runCatching { context.display?.cutout?.cutoutPath }.getOrNull()
     private val renderer = LoxyCanvasRenderer()
     private val state = LoxyCanvasRenderer.State()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -532,12 +536,23 @@ internal class CanvasPainter(context: Context) {
         if (id != null) {
             layout.find(canvasName, id)?.let { e ->
                 LoxyCanvasRenderer.cellRect(e, g.area, canvasName, rect)
-                hitTop = rect.top < g.area.top - 1f
+                // Item 120: cellRect keeps every element under the canvas top; a drag that
+                // wants to go higher (into the notch strip) turns the strip red.
+                hitTop = e.row + e.nudgeY < -0.01f || rect.top < g.area.top - 1f
                 hitBottom = rect.bottom > bottomLimit + 1f
             }
         }
         fill.color = if (hitTop) 0x59FF453A else 0x59000000
         c.drawRect(g.phone.left, g.phone.top, g.phone.right, g.area.top.toFloat(), fill)
+        // Item 120: the phone's own notch: nothing of the lock screen goes there.
+        notchPath?.let { p ->
+            c.save()
+            c.translate(g.phone.left, g.phone.top)
+            c.scale(g.scale, g.scale)
+            fill.color = Color.BLACK
+            c.drawPath(p, fill)
+            c.restore()
+        }
         fill.color = if (hitBottom) 0x59FF453A else 0x59000000
         c.drawRect(g.phone.left, bottomLimit, g.phone.right, g.phone.bottom, fill)
     }
