@@ -64,16 +64,6 @@ import kotlin.math.roundToInt
 // Settings sheet of the selected element (§7): the type's own rows, then the rows every
 // element has (fine offset, alignment, opacity). Every change is stored at once.
 
-private val CLOCK_FACES = listOf(
-    "Cam" to FACE_GLASS,
-    "Sans" to "LOXY_SANS",
-    "Serif" to "LOXY_SERIF",
-    "İnce" to "LOXY_HAIRLINE",
-    "Nokta" to "LOXY_DOTS",
-    "Siber" to "LOXY_CYBER",
-    "El yazısı" to "LOXY_CURSIVE",
-)
-
 private val TIME_ZONES = listOf(
     "Yerel" to "",
     "İstanbul" to "Europe/Istanbul",
@@ -174,8 +164,8 @@ private fun ClockRows(model: LoxyCanvasEditorModel, e: LoxyCanvasLayout.Element)
     val id = e.id
     val p = e.props
     val style = LoxyClockFace.Style.fromProps(p)
-    LoxySectionLabel("Saat yüzü")
-    LoxyChips(CLOCK_FACES, p.optString("face", FACE_GLASS), { model.setClockFace(id, it) })
+    // Item 116: one clock style. "Saat yüzü" (the old clocks) only changed the small clock and
+    // the old keys; the lock screen clock is drawn from "Görünüm".
     LoxySectionLabel("Görünüm")
     LoxyChips(CLOCK_LOOKS, style.face, { model.setProp(id, "look", it) })
     LoxySectionLabel("Düzen")

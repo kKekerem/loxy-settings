@@ -683,7 +683,9 @@ class LoxyCanvasEditorModel(app: Application) : AndroidViewModel(app) {
         val lock = layout.canvas(LoxyCanvasLayout.LOCK)
         val clock = lock.firstOrNull { it.type == LoxyCanvasLayout.CLOCK }
         val notif = lock.firstOrNull { it.type == LoxyCanvasLayout.NOTIFICATIONS }
-        val face = clock?.props?.optString("face", "")?.takeIf { it.isNotEmpty() }
+        // Item 116: the system's clock record is always the Loxy clock; its look is the
+        // document's ("Görünüm"), so no other face may be chosen from anywhere.
+        val face = clock?.let { FACE_GLASS }
         val depth = clock?.props?.takeIf { it.has("depth") }?.optBoolean("depth", true)
         val mode = notif?.props?.optString("mode", "")?.takeIf { it.isNotEmpty() }
         io.execute {

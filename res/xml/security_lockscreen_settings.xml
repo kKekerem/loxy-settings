@@ -83,11 +83,8 @@
             android:summary="@string/summary_placeholder"
             settings:controller="com.android.settings.display.CustomizableLockScreenQuickAffordancesPreferenceController" />
 
-        <SwitchPreferenceCompat
-            android:key="lockscreen_double_line_clock_switch"
-            android:title="@string/lockscreen_double_line_clock_setting_toggle"
-            android:summary="@string/lockscreen_double_line_clock_summary"
-            settings:controller="com.android.settings.display.LockscreenClockPreferenceController" />
+        <!-- Loxy (item 116): AOSP "Dinamik saat" removed; the lock screen / AOD editor alone
+             sizes and places the clock (one setting, one place). -->
     </PreferenceCategory>
 
     <PreferenceCategory
