@@ -643,6 +643,7 @@ private fun TypeSample(type: String, backdrop: ClockBackdrop, modifier: Modifier
         val box = RectF((size.width - w) / 2f, (size.height - h) / 2f, (size.width + w) / 2f,
             (size.height + h) / 2f)
         painter.blurredWallpaper = backdrop.blurred
+        painter.sharpWallpaper = backdrop.sharp
         painter.lightWallpaper = backdrop.light
         drawIntoCanvas { c ->
             painter.drawSample(c.nativeCanvas, layout, "e1", box, System.currentTimeMillis(), 0L)

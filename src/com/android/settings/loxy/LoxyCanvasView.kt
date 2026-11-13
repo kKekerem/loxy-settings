@@ -544,7 +544,12 @@ internal class CanvasController(private val model: LoxyCanvasEditorModel) {
 }
 
 /** The blurred wallpaper the glass clock samples, and whether the wallpaper is light. */
-internal class ClockBackdrop(val blurred: Bitmap?, val light: Boolean)
+internal class ClockBackdrop(
+    val blurred: Bitmap?,
+    val light: Boolean,
+    /** The wallpaper itself: the glass body bends it (item 117). */
+    val sharp: Bitmap? = null,
+)
 
 /**
  * [wallpaper] scaled down 8x and blurred with the dual Kawase blur (LoxyGlassShader), off the
@@ -580,7 +585,7 @@ private fun makeClockBackdrop(context: Context, wallpaper: Bitmap?): ClockBackdr
     } catch (e: RuntimeException) {
         null
     }
-    return ClockBackdrop(blurred, light)
+    return ClockBackdrop(blurred, light, wallpaper)
 }
 
 /** The lock screen wallpaper, loaded once off the main thread. */
@@ -687,6 +692,7 @@ internal fun LoxyCanvasView(
         val spots = ArrayList<IconSpot>()
         val now = System.currentTimeMillis()
         painter.blurredWallpaper = backdrop.blurred
+        painter.sharpWallpaper = backdrop.sharp
         painter.lightWallpaper = backdrop.light
         drawIntoCanvas { c ->
             painter.draw(

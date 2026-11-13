@@ -289,6 +289,8 @@ internal class CanvasPainter(context: Context) {
     var accent: Int = LoxyDesign.ACCENT_DEFAULT
     /** The wallpaper scaled down and Kawase-blurred, for the glass clock. */
     var blurredWallpaper: Bitmap? = null
+    /** The wallpaper (centre-cropped to the screen) the glass body bends (item 117). */
+    var sharpWallpaper: Bitmap? = null
     /** The wallpaper supports dark text (WallpaperColors): dark veil and ink. */
     var lightWallpaper = false
 
@@ -658,6 +660,7 @@ internal class CanvasPainter(context: Context) {
         clockEnv.doze = if (aod) 1f else 0f
         clockEnv.system24 = DateFormat.is24HourFormat(appContext)
         clockEnv.blurredWallpaper = blurredWallpaper
+        clockEnv.sharpWallpaper = sharpWallpaper
         clockEnv.lightWallpaper = lightWallpaper
         clockEnv.screenW = screen[0]
         clockEnv.screenH = screen[1]
