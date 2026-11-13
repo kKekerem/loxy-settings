@@ -89,18 +89,4 @@
             android:summary="@string/lxs_loxy_kb_emoji_anim_s"
             android:defaultValue="true" />
     </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="lxcat_kb_text"
-        android:title="@string/lxs_cat_kb_text">
-        <Preference
-            android:key="lx_kb_correction"
-            android:title="@string/lxs_lx_kb_correction_t"
-            android:summary="@string/lxs_lx_kb_correction_s"
-            android:persistent="false">
-            <intent android:action="android.intent.action.MAIN"
-                android:targetPackage="com.android.inputmethod.latin"
-                android:targetClass="com.android.inputmethod.latin.settings.SettingsActivity" />
-        </Preference>
-    </PreferenceCategory>
 </PreferenceScreen>

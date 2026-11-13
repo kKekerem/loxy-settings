@@ -217,7 +217,9 @@ internal class DisplaySizePreference(
 
     override fun getAvailabilityStability() = PreconditionStability.UNSTABLE
 
-    override fun isAvailable(context: Context) = context.display.isInternal
+    // Loxy (item 118): the display size is Loxy UI's "Arayüz ölçeği" (LoxyServices
+    // ScaleController owns the forced density); a second slider here would be overwritten.
+    override fun isAvailable(context: Context) = false
 
     @VisibleForTesting
     internal fun commitChange(delay: Duration, index: Int) {

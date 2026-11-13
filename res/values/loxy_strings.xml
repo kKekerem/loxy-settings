@@ -162,8 +162,6 @@
     <string name="lxs_loxy_resolution_t">Çözünürlük</string>
     <string name="lxs_cat_scale">Ölçek</string>
     <string name="lxs_loxy_v_font_t">Yazı tipi</string>
-    <string name="lxs_lx_text_reading_t">Yazı boyutu ve kalın metin</string>
-    <string name="lxs_lx_text_reading_s">Sistem yazı boyutu, kalınlık, kontrast</string>
     <string name="lxs_cat_font">Yazı</string>
     <string name="lxs_lx_lock_editor_t">Kilit ekranını ve AOD\'u düzenle</string>
     <string name="lxs_lx_lock_editor_s">Saat ve görünümü, LED matris, bildirim alanı, widget\'lar ve kısayollar</string>
@@ -245,11 +243,9 @@
     <string name="lxs_lx_app_styles_t">Uygulama başına stil</string>
     <string name="lxs_lx_app_styles_s">Her uygulama için renk, kenar ışığı ve ses</string>
     <string name="lxs_cat_style">Stil</string>
-    <string name="lxs_lx_notif_history_t">Bildirim geçmişi</string>
-    <string name="lxs_lx_notif_history_s">Son 24 saatte gelen ve kapatılan bildirimler</string>
     <string name="lxs_lx_notif_filters_t">Anahtar kelime filtreleri</string>
     <string name="lxs_lx_notif_filters_s">Kelimeyi içeren bildirimi gizle ya da kenar ışığı ve kapsülle vurgula</string>
-    <string name="lxs_cat_history">Geçmiş ve filtreler</string>
+    <string name="lxs_cat_history">Filtreler</string>
     <string name="lxs_loxy_edge_light_t">Kenar ışığı</string>
     <string name="lxs_loxy_edge_light_s">Bildirim gelince ekran kenarları uygulamanın renginde parlar</string>
     <string name="lxs_loxy_edge_style_t">Işık stili</string>
@@ -362,11 +358,6 @@
     <string name="lxs_cat_blur">Bulanıklık</string>
     <string name="lxs_loxy_action_motion_tune_reset_t">İnce ayarı sıfırla</string>
     <string name="lxs_loxy_action_motion_tune_reset_s">Bu sayfadaki değerler varsayılana döner</string>
-    <string name="lxs_loxy_v_back_left_t">Sol kenar hassasiyeti</string>
-    <string name="lxs_loxy_v_back_right_t">Sağ kenar hassasiyeti</string>
-    <string name="lxs_lx_sys_nav_t">Sistem gezinmesi</string>
-    <string name="lxs_lx_sys_nav_s">Hareketle gezinme ya da 3 düğmeli gezinme</string>
-    <string name="lxs_cat_back">Geri hareketi (hareketle gezinmede)</string>
     <string name="lxs_loxy_v_edge_left_up_t">Sol kenar, yukarı</string>
     <string name="lxs_loxy_v_edge_left_down_t">Sol kenar, aşağı</string>
     <string name="lxs_loxy_v_edge_right_up_t">Sağ kenar, yukarı</string>
@@ -413,8 +404,8 @@
     <string name="lxs_loxy_haptic_audio_t">Sese bağlı titreşim</string>
     <string name="lxs_loxy_haptic_audio_s">Ses yükselirken titreşim de yavaşça yükselir</string>
     <string name="lxs_cat_haptic">Titreşim</string>
-    <string name="lxs_lx_kb_languages_t">Diller ve tuş düzeni</string>
-    <string name="lxs_lx_kb_languages_s">Türkçe Q, Türkçe F, QWERTY, AZERTY, Dvorak ve özel düzenler</string>
+    <string name="lxs_lx_kb_languages_t">Diller, tuş düzeni ve yazım</string>
+    <string name="lxs_lx_kb_languages_s">Türkçe Q/F, QWERTY ve özel düzenler; öneri şeridi, otomatik düzeltme, Türkçe sözlük</string>
     <string name="lxs_loxy_kb_height_t">Klavye yüksekliği (%)</string>
     <string name="lxs_lx_kb_key_editor_t">Tuş düzenleyici</string>
     <string name="lxs_lx_kb_key_editor_s">Her tuşun yerini, genişliğini ve ne yazacağını değiştirin</string>
@@ -434,9 +425,6 @@
     <string name="lxs_loxy_kb_emoji_anim_t">Hareketli emoji</string>
     <string name="lxs_loxy_kb_emoji_anim_s">Emoji paneline dokununca canlanır</string>
     <string name="lxs_cat_kb_fx">Efektler</string>
-    <string name="lxs_lx_kb_correction_t">Kelime tamamlama ve düzeltme</string>
-    <string name="lxs_lx_kb_correction_s">Öneri şeridi, otomatik düzeltme, sonraki kelime önerisi (Türkçe sözlük dahil)</string>
-    <string name="lxs_cat_kb_text">Yazım</string>
     <string name="lxs_loxy_quality_mode_t">Kalite modu</string>
     <string name="lxs_cat_q">Görsel kalite</string>
     <string name="lxs_page_loxy_ui_main">Loxy UI</string>
@@ -457,7 +445,7 @@
     <string name="lxs_page_loxy_page_volume_power">Ses paneli ve güç menüsü</string>
     <string name="lxs_page_loxy_page_motion">Animasyonlar</string>
     <string name="lxs_page_loxy_page_motion_tune">Açılış ve kapanış ince ayarı</string>
-    <string name="lxs_page_loxy_page_navigation">Gezinme ve kenar hareketleri</string>
+    <string name="lxs_page_loxy_page_navigation">Kenardan kaydırma</string>
     <string name="lxs_page_loxy_page_multiwindow">Çoklu pencere</string>
     <string name="lxs_page_loxy_page_log">Günlük ve geçmiş</string>
     <string name="lxs_page_loxy_page_boot">Açılış ve kapanış</string>
@@ -471,8 +459,8 @@
     <string name="lxs_lx_aosp_sound_s">Zil, bildirim, alarm ve sistem sesleri; titreşim</string>
     <string name="lxs_lx_aosp_kb_t">Loxy klavye görünümü</string>
     <string name="lxs_lx_aosp_kb_s">Tema, tuş düzeni, tuşa basma efekti, hareketli emoji</string>
-    <string name="lxs_lx_aosp_display_t">Arayüz ölçeği ve yazı tipi</string>
-    <string name="lxs_lx_aosp_display_s">Loxy ölçeği, çözünürlük, yazı tipi</string>
-    <string name="lxs_lx_aosp_nav_t">Kenar hareketleri</string>
-    <string name="lxs_lx_aosp_nav_s">Geri hareketi hassasiyeti, kenardan kaydırma eylemleri</string>
+    <string name="lxs_lx_aosp_display_t">Ekran ölçeği ve yazı tipi</string>
+    <string name="lxs_lx_aosp_display_s">Arayüz ölçeği (ekran boyutu), çözünürlük, yazı tipi</string>
+    <string name="lxs_lx_aosp_nav_t">Kenardan kaydırma</string>
+    <string name="lxs_lx_aosp_nav_s">Ekran kenarından yukarı ve aşağı kaydırma eylemleri</string>
 </resources>

@@ -68,14 +68,7 @@
             <extra android:name="loxy_page" android:value="loxy_page_aod" />
         </Preference>
 
-        <com.android.settingslib.PrimarySwitchPreference
-            android:key="ambient_display_always_on_screen"
-            android:title="@string/doze_always_on_title2"
-            android:summary="@string/doze_always_on_summary"
-            android:fragment="com.android.settings.display.AmbientPreferenceFragment"
-            settings:searchable="false"
-            settings:controller="com.android.settings.display.AmbientDisplayAlwaysOnPreferenceScreenController"
-            settings:userRestriction="no_ambient_display" />
+        <!-- Loxy (item 118): no AOD row here; Kilit ekranı above opens the Loxy page that holds the AOD page (one entry) -->
 
         <com.android.settingslib.RestrictedPreference
             android:fragment="com.android.settings.display.FoldLockBehaviorSettings"

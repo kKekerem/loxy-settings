@@ -26,7 +26,6 @@ import com.android.settings.R
 import com.android.settings.accessibility.shared.utils.configureFocusRingsForDialog
 import com.android.settings.accessibility.shared.utils.shouldShowFocusRingsInSuw
 import com.android.settings.accessibility.textreading.data.BoldTextDataStore
-import com.android.settings.accessibility.textreading.data.DisplaySizeDataStore
 import com.android.settings.accessibility.textreading.data.FontSizeDataStore
 import com.android.settings.accessibility.textreading.data.OutlineTextDataStore
 import com.android.settings.accessibility.textreading.ui.BoldTextPreference
@@ -68,7 +67,7 @@ class TextReadingResetDialog : InstrumentedDialogFragment() {
     }
 
     private fun resetTextReadingRelatedSettings() {
-        DisplaySizeDataStore(requireContext()).resetToDefault()
+        // Loxy (item 118): the density belongs to Loxy's "Arayüz ölçeği", not reset here.
         FontSizeDataStore(requireContext()).resetToDefault()
         BoldTextDataStore(requireContext()).setBoolean(BoldTextPreference.KEY, false)
         OutlineTextDataStore(requireContext()).setBoolean(OutlineTextPreference.KEY, false)

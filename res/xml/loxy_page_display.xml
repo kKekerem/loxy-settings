@@ -39,11 +39,5 @@
             android:entryValues="@array/loxy_font_values"
             android:defaultValue="default"
             app:useSimpleSummaryProvider="true" />
-        <Preference
-            android:key="lx_text_reading"
-            android:title="@string/lxs_lx_text_reading_t"
-            android:summary="@string/lxs_lx_text_reading_s"
-            android:persistent="false"
-            android:fragment="com.android.settings.accessibility.TextReadingPreferenceFragment" />
     </PreferenceCategory>
 </PreferenceScreen>
