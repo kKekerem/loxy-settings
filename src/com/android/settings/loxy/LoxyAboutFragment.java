@@ -5,12 +5,14 @@
 package com.android.settings.loxy;
 
 import android.app.ActivityManager;
+import android.app.Dialog;
 import android.app.settings.SettingsEnums;
 import android.app.usage.StorageStatsManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Outline;
 import android.graphics.Paint;
@@ -35,8 +37,11 @@ import android.util.TypedValue;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -72,6 +77,14 @@ public class LoxyAboutFragment extends InstrumentedFragment {
     private LoxyLogoView mLogo;
     private int mTaps;
     private long mFirstTap;
+
+    // A quiet easter egg on the processor card (user, 13 Nov): eight quick taps show a picture.
+    // No counter, no hint, no sound; taps further apart than CPU_EGG_GAP_MS start over.
+    private static final int CPU_EGG_TAPS = 8;
+    private static final long CPU_EGG_GAP_MS = 700L;
+    private int mCpuTaps;
+    private long mCpuLastTap;
+    private Dialog mCpuEgg;
 
     private final Runnable mLiveRam = new Runnable() {
         @Override
@@ -136,7 +149,10 @@ public class LoxyAboutFragment extends InstrumentedFragment {
         List<View> cards = new ArrayList<>();
         String cpu = cpuName();
         if (!cpu.isEmpty()) {
-            cards.add(card(ctx, getString(R.string.loxy_about_cpu), cpu, cpuDetail()));
+            View cpuCard = card(ctx, getString(R.string.loxy_about_cpu), cpu, cpuDetail());
+            // Only touches: not clickable, so no ripple, no click sound, no button announcement.
+            cpuCard.setOnTouchListener(this::onCpuTouch);
+            cards.add(cpuCard);
         }
         View ram = card(ctx, getString(R.string.loxy_about_ram), ramText(ctx),
                 getString(R.string.loxy_about_ram_sub));
@@ -193,6 +209,44 @@ public class LoxyAboutFragment extends InstrumentedFragment {
     public void onPause() {
         super.onPause();
         mHandler.removeCallbacks(mLiveRam);
+        if (mCpuEgg != null) {
+            mCpuEgg.dismiss();
+            mCpuEgg = null;
+        }
+    }
+
+    private boolean onCpuTouch(View v, MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_UP
+                && e.getEventTime() - e.getDownTime() < ViewConfiguration.getLongPressTimeout()) {
+            long now = e.getEventTime();
+            mCpuTaps = now - mCpuLastTap <= CPU_EGG_GAP_MS ? mCpuTaps + 1 : 1;
+            mCpuLastTap = now;
+            if (mCpuTaps >= CPU_EGG_TAPS) {
+                mCpuTaps = 0;
+                showCpuEgg();
+            }
+        }
+        return true; // a drag still goes to the scroll view, which takes it over
+    }
+
+    private void showCpuEgg() {
+        Context ctx = getContext();
+        if (ctx == null || (mCpuEgg != null && mCpuEgg.isShowing())) return;
+        Dialog d = new Dialog(ctx, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+        ImageView img = new ImageView(ctx);
+        img.setImageResource(R.drawable.loxy_about_egg);
+        img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        img.setBackgroundColor(Color.BLACK);
+        img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        img.setOnClickListener(x -> d.dismiss());
+        img.setSoundEffectsEnabled(false);
+        d.setContentView(img);
+        if (d.getWindow() != null) d.getWindow().setWindowAnimations(0); // at once
+        d.setOnDismissListener(x -> {
+            if (mCpuEgg == d) mCpuEgg = null;
+        });
+        mCpuEgg = d;
+        d.show();
     }
 
     private void onLogoTap() {
