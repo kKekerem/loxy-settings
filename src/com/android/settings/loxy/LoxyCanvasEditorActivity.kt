@@ -51,9 +51,14 @@ class LoxyCanvasEditorActivity : ComponentActivity() {
         )
         super.onCreate(savedInstanceState)
         val model = ViewModelProvider(this).get(LoxyCanvasEditorModel::class.java)
+        // "Matris kodla" (item 115): straight into one matrix's drawing.
+        val startLed = if (savedInstanceState == null) intent.getStringExtra(EXTRA_LED) else null
+        if (savedInstanceState == null) {
+            intent.getStringExtra(EXTRA_CANVAS)?.let { model.switchCanvas(it) }
+        }
         setContent {
             LoxyEditorTheme {
-                LoxyCanvasEditorScreen(model, onDone = { finish() })
+                LoxyCanvasEditorScreen(model, onDone = { finish() }, startLed = startLed)
             }
         }
     }

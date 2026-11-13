@@ -82,6 +82,8 @@
     <string name="lxs_lx_c_panels_s">Durum çubuğu, hızlı ayarlar, dinamik ada</string>
     <string name="lxs_lx_c_motion_t">Hareket</string>
     <string name="lxs_lx_c_motion_s">Animasyonlar, açılış ve kapanış, şarj, parmak izi</string>
+    <string name="lxs_lx_matrix_t">Matris kodla</string>
+    <string name="lxs_lx_matrix_s">AOD ve kilit ekranı nokta matrislerine çizim, fotoğraf, GIF, yazı, hazır animasyon</string>
     <string name="lxs_lx_c_system_t">Sistem</string>
     <string name="lxs_lx_c_system_s">Çoklu pencere, günlük, ayarlar düzeni, performans</string>
     <string name="lxs_cat_main">Kategoriler</string>

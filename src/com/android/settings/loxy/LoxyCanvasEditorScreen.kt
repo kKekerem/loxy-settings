@@ -109,7 +109,11 @@ private const val PICK_HOST_ID = 0x4C58504B
  * bottom, where the thumb is (the top third stays for looking).
  */
 @Composable
-internal fun LoxyCanvasEditorScreen(model: LoxyCanvasEditorModel, onDone: () -> Unit) {
+internal fun LoxyCanvasEditorScreen(
+    model: LoxyCanvasEditorModel,
+    onDone: () -> Unit,
+    startLed: String? = null,
+) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val controller = remember(model) { CanvasController(model) }
@@ -117,6 +121,12 @@ internal fun LoxyCanvasEditorScreen(model: LoxyCanvasEditorModel, onDone: () -> 
     val backdrop = rememberClockBackdrop(wallpaper)
     var catalog by remember { mutableStateOf(false) }
     var ledEditor by remember { mutableStateOf<String?>(null) }
+    // Opened from "Matris kodla" (item 115): that matrix's LED editor once the document is in.
+    LaunchedEffect(model.loaded) {
+        if (model.loaded && startLed != null && model.element(startLed) != null) {
+            ledEditor = startLed
+        }
+    }
     var previewing by remember { mutableStateOf(false) }
     var drag by remember { mutableStateOf<CatalogDrag?>(null) }
     var pending by remember { mutableStateOf<PendingPick?>(null) }
