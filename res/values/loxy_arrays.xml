@@ -602,12 +602,14 @@
         <item>unified</item>
     </string-array>
     <string-array name="loxy_qs_tile_shape_entries" translatable="false">
+        <item>iOS (daire ve kapsül)</item>
         <item>Squircle</item>
         <item>Daire</item>
         <item>Hap</item>
         <item>Yuvarlatılmış</item>
     </string-array>
     <string-array name="loxy_qs_tile_shape_values" translatable="false">
+        <item>ios</item>
         <item>squircle</item>
         <item>circle</item>
         <item>pill</item>

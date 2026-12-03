@@ -71,7 +71,7 @@
             android:title="@string/lxs_loxy_qs_tile_shape_t"
             android:entries="@array/loxy_qs_tile_shape_entries"
             android:entryValues="@array/loxy_qs_tile_shape_values"
-            android:defaultValue="squircle"
+            android:defaultValue="ios"
             app:useSimpleSummaryProvider="true" />
         <ListPreference
             android:key="loxy_qs_slider_style"
