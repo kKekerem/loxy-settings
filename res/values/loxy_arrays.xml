@@ -316,6 +316,7 @@
         <item>10</item>
     </string-array>
     <string-array name="loxy_charge_anim_entries" translatable="false">
+        <item>Çentikten (ada)</item>
         <item>Loxy Enerji (yeşil yükselen noktalar)</item>
         <item>Durum çubuğu kapsülü</item>
         <item>Kristal kırılma dalgası</item>
@@ -326,6 +327,7 @@
         <item>Kapalı</item>
     </string-array>
     <string-array name="loxy_charge_anim_values" translatable="false">
+        <item>notch</item>
         <item>energy</item>
         <item>capsule</item>
         <item>crystal</item>

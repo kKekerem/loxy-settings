@@ -82,7 +82,7 @@
             android:title="@string/lxs_loxy_charge_anim_t"
             android:entries="@array/loxy_charge_anim_entries"
             android:entryValues="@array/loxy_charge_anim_values"
-            android:defaultValue="energy"
+            android:defaultValue="notch"
             app:useSimpleSummaryProvider="true" />
         <com.android.settings.loxy.ltd.LoxySliderPreference
             android:key="loxy_charge_height"
