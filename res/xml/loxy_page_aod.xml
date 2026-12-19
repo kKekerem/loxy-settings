@@ -18,6 +18,15 @@
                 android:targetPackage="com.android.settings"
                 android:targetClass="com.android.settings.loxy.LoxyCanvasEditorActivity" />
         </Preference>
+        <Preference
+            android:key="lx_lock_gallery"
+            android:title="@string/lxs_lx_lock_gallery_t"
+            android:summary="@string/lxs_lx_lock_gallery_s"
+            android:persistent="false">
+            <intent android:action="android.intent.action.MAIN"
+                android:targetPackage="com.android.settings"
+                android:targetClass="com.android.settings.loxy.LoxyLockGalleryActivity" />
+        </Preference>
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -29,6 +38,13 @@
             android:summary="@string/lxs_lx_lock_aod_android_s"
             android:persistent="false"
             android:fragment="com.android.settings.display.AmbientPreferenceFragment" />
+        <ListPreference
+            android:key="loxy_aod_style"
+            android:title="@string/lxs_loxy_aod_style_t"
+            android:entries="@array/loxy_aod_style_entries"
+            android:entryValues="@array/loxy_aod_style_values"
+            android:defaultValue="lock"
+            app:useSimpleSummaryProvider="true" />
         <SwitchPreferenceCompat
             android:key="loxy_smart_aod"
             android:title="@string/lxs_loxy_smart_aod_t"
@@ -39,6 +55,48 @@
             android:title="@string/lxs_loxy_pocket_off_t"
             android:summary="@string/lxs_loxy_pocket_off_s"
             android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_anim"
+        android:title="@string/lxs_cat_anim">
+        <Preference
+            android:key="lx_lock_unlock_anims"
+            android:title="@string/lxs_lx_lock_unlock_anims_t"
+            android:summary="@string/lxs_lx_lock_unlock_anims_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxySecurityFragment">
+            <extra android:name="loxy_section" android:value="anims" />
+        </Preference>
+        <ListPreference
+            android:key="loxy_screen_off_anim"
+            android:title="@string/lxs_loxy_screen_off_anim_t"
+            android:entries="@array/loxy_screen_anim_entries"
+            android:entryValues="@array/loxy_screen_anim_values"
+            android:defaultValue="fade"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_screen_on_anim"
+            android:title="@string/lxs_loxy_screen_on_anim_t"
+            android:entries="@array/loxy_screen_anim_entries"
+            android:entryValues="@array/loxy_screen_anim_values"
+            android:defaultValue="fade"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_charge_anim"
+            android:title="@string/lxs_loxy_charge_anim_t"
+            android:entries="@array/loxy_charge_anim_entries"
+            android:entryValues="@array/loxy_charge_anim_values"
+            android:defaultValue="energy"
+            app:useSimpleSummaryProvider="true" />
+        <com.android.settings.loxy.ltd.LoxySliderPreference
+            android:key="loxy_charge_height"
+            android:title="@string/lxs_loxy_charge_height_t"
+            app:min="0"
+            android:max="100"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            android:defaultValue="35" />
     </PreferenceCategory>
 
     <PreferenceCategory

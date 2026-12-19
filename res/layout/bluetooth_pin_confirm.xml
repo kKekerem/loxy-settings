@@ -114,16 +114,14 @@
                     android:hyphenationFrequency="normalFast"
                     android:textAppearance="@*android:style/TextAppearance.DeviceDefault.Caption" />
             </LinearLayout>
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+            <Switch
                 android:id="@+id/phonebook_sharing_message_confirm_pin"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:gravity="center_vertical"
                 android:contentDescription="@string/bluetooth_pairing_phonebook_toggle_text"
                 android:switchMinWidth="48dp" />
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+            <Switch
                 android:id="@+id/phonebook_sharing_message_confirm_pin_expressive"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"

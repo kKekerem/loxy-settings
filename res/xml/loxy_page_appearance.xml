@@ -46,15 +46,48 @@
             android:title="@string/lxs_loxy_switch_style_t"
             android:entries="@array/loxy_switch_style_entries"
             android:entryValues="@array/loxy_switch_style_values"
-            android:defaultValue="m3"
+            android:defaultValue="standart"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_switch_color"
+            android:title="@string/lxs_loxy_switch_color_t"
+            android:entries="@array/loxy_switch_color_entries"
+            android:entryValues="@array/loxy_switch_color_values"
+            android:defaultValue="yesil"
             app:useSimpleSummaryProvider="true" />
         <ListPreference
             android:key="loxy_slider_style"
             android:title="@string/lxs_loxy_slider_style_t"
             android:entries="@array/loxy_slider_style_entries"
             android:entryValues="@array/loxy_slider_style_values"
-            android:defaultValue="m3"
+            android:defaultValue="loxy"
             app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_check_style"
+            android:title="@string/lxs_loxy_check_style_t"
+            android:entries="@array/loxy_check_style_entries"
+            android:entryValues="@array/loxy_check_style_values"
+            android:defaultValue="loxy"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_alert_style"
+            android:title="@string/lxs_loxy_alert_style_t"
+            android:entries="@array/loxy_alert_style_entries"
+            android:entryValues="@array/loxy_alert_style_values"
+            android:defaultValue="loxy"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_menu_style"
+            android:title="@string/lxs_loxy_menu_style_t"
+            android:entries="@array/loxy_menu_style_entries"
+            android:entryValues="@array/loxy_menu_style_values"
+            android:defaultValue="loxy"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_settings_app"
+        android:title="@string/lxs_cat_settings_app">
         <ListPreference
             android:key="loxy_settings_icon_tint"
             android:title="@string/lxs_loxy_settings_icon_tint_t"

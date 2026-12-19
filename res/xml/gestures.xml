@@ -96,5 +96,13 @@
             android:fragment="com.android.settings.loxy.LoxyPageFragment">
             <extra android:name="loxy_page" android:value="loxy_page_navigation" />
         </Preference>
+        <Preference
+            android:key="lx_aosp_back_tap"
+            android:title="@string/lxs_lx_aosp_back_tap_t"
+            android:summary="@string/lxs_lx_aosp_back_tap_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_back_tap" />
+        </Preference>
     <!-- loxy:end -->
 </PreferenceScreen>

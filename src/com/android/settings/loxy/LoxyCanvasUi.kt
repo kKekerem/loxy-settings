@@ -7,7 +7,6 @@ package com.android.settings.loxy
 import android.graphics.RectF
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.SpringSpec
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -39,8 +38,6 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
@@ -68,7 +65,10 @@ import com.loxy.common.LoxyCanvasLayout
 import com.loxy.common.LoxyDesign
 import com.loxy.common.LoxySquircle
 import java.util.Locale
-import kotlin.math.roundToInt
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.asAndroidBitmap
 
 // Building blocks of the lock screen / AOD editor: Madde 24 springs, G2 squircle shapes
 // (Madde 19) and the few controls the editor needs, all on the AMOLED black editor theme.
@@ -132,13 +132,15 @@ internal fun LoxyEditorTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
-/** Spring scale while pressed, instead of a ripple. */
+/** Spring swell while pressed, instead of a ripple. */
 @Composable
 internal fun pressScale(source: MutableInteractionSource): Float {
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) LoxyDesign.PRESS_SCALE else 1f,
-        animationSpec = loxyPressSpring(),
+        // Stüdyo's parts swell when pressed and spring back past their size ("biraz daha fazla genişlesin sonra geri
+        // sönsün"): +8.5 % on the button press spring (k 700, ζ 0.56), the same as the system button
+        targetValue = if (pressed) 1.085f else 1f,
+        animationSpec = spring(dampingRatio = 0.56f, stiffness = 700f),
         label = "press",
     )
     return scale
@@ -158,6 +160,7 @@ internal fun Modifier.tap(
     onClick = onClick,
 )
 
+/** item 263 (17 Dec): LoxyPill is THE system button (LoxySystemButton), no longer a drawn Row. */
 @Composable
 internal fun LoxyPill(
     text: String,
@@ -167,46 +170,10 @@ internal fun LoxyPill(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val source = remember { MutableInteractionSource() }
-    val scale = pressScale(source)
-    val accent = MaterialTheme.colorScheme.primary
-    val bg = if (primary) accent else accent.copy(alpha = 0.18f)
-    val fg = if (primary) Color.White else accent
-    Row(
-        modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                alpha = if (enabled) 1f else 0.38f
-            }
-            .background(bg, PillShape)
-            .clickable(
-                interactionSource = source,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .heightIn(min = 40.dp)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        if (icon != null) {
-            Icon(icon, contentDescription = null, tint = fg, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(6.dp))
-        }
-        Text(
-            text,
-            color = fg,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
+    LoxySystemButton(text, modifier, icon = icon, primary = primary, enabled = enabled, onClick = onClick)
 }
 
+/** A round icon button: THE system button as a glass circle of [boxSize]; [description] is read by TalkBack. */
 @Composable
 internal fun LoxyRoundIcon(
     icon: ImageVector,
@@ -216,32 +183,23 @@ internal fun LoxyRoundIcon(
     boxSize: Dp = 44.dp,
     onClick: () -> Unit,
 ) {
-    val source = remember { MutableInteractionSource() }
-    val scale = pressScale(source)
-    Box(
-        modifier
-            .size(boxSize)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                alpha = if (enabled) 1f else 0.38f
-            }
-            .background(ControlFill, PillShape)
-            .clickable(
-                interactionSource = source,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = description, tint = Color.White,
-            modifier = Modifier.size(22.dp))
-    }
+    LoxySystemButton(
+        "",
+        modifier.size(boxSize),
+        icon = icon,
+        enabled = enabled,
+        circle = true,
+        description = description,
+        onClick = onClick,
+    )
 }
 
-/** Two or three segments with a spring-moved indicator (§4 "Kilit ekranı | AOD"). */
+/**
+ * Two or three segments (§4 "Kilit ekranı | AOD"): THE system segmented control (LoxySegment — the approved Stüdyo
+ * segment v7: glass well, a travelling glass piece that swells and stretches on springs) inside an AndroidView, so
+ * Compose screens use the same control as the rest of the system (item 263). [segmentWidth] sizes each segment; the
+ * view adds its own room around the well for the swell. The editor is dark: labels come from a dark theme.
+ */
 @Composable
 internal fun LoxySegmented(
     options: List<String>,
@@ -250,43 +208,34 @@ internal fun LoxySegmented(
     modifier: Modifier = Modifier,
     segmentWidth: Dp = 96.dp,
 ) {
-    val accent = MaterialTheme.colorScheme.primary
-    val x by animateDpAsState(
-        targetValue = segmentWidth * selectedIndex,
-        animationSpec = loxySpring(),
-        label = "segment",
-    )
-    Box(modifier.background(Color(0x24FFFFFF), PillShape).padding(3.dp)) {
-        Box(
-            Modifier
-                .offset(x = x)
-                .width(segmentWidth)
-                .height(36.dp)
-                .background(accent, PillShape),
-        )
-        Row {
-            options.forEachIndexed { i, label ->
-                Box(
-                    Modifier
-                        .width(segmentWidth)
-                        .height(36.dp)
-                        .tap(role = Role.Tab) { onSelect(i) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        label,
-                        color = if (i == selectedIndex) Color.White else TextSoft,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                }
+    val latest by rememberUpdatedState(onSelect)
+    AndroidView(
+        factory = { ctx ->
+            com.android.internal.loxy.LoxySegment(
+                android.view.ContextThemeWrapper(ctx, android.R.style.Theme_DeviceDefault)
+            ).apply {
+                setItems(*options.toTypedArray<CharSequence>())
+                setSelectedIndex(selectedIndex, false)
+                setOnSelectedListener { _, i -> latest(i) }
+                tag = options
             }
-        }
-    }
+        },
+        update = { v ->
+            if (v.tag != options) {
+                v.setItems(*options.toTypedArray<CharSequence>())
+                v.tag = options
+            }
+            if (v.selectedIndex != selectedIndex) v.setSelectedIndex(selectedIndex, true)
+        },
+        // segments + the well's 3 dp inset + 15 dp swell room on each side; 36 dp well + 9 dp room above and below
+        modifier = modifier.width(segmentWidth * options.size + 36.dp).height(54.dp),
+    )
 }
 
-/** One choice out of a few, as a scrolling row of pills; [swatch] adds a colour dot. */
+/**
+ * One choice out of a few, as a scrolling row of system buttons: the chosen one has the accent inside its glass;
+ * [swatch] adds a colour dot in front of the label.
+ */
 @Composable
 internal fun <T> LoxyChips(
     options: List<Pair<String, T>>,
@@ -294,36 +243,21 @@ internal fun <T> LoxyChips(
     onSelect: (T) -> Unit,
     swatch: ((T) -> Color?)? = null,
 ) {
-    val accent = MaterialTheme.colorScheme.primary
     Row(
         Modifier
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = 12.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         for ((label, value) in options) {
-            val on = value == selected
-            val bg by animateColorAsState(
-                targetValue = if (on) accent else ControlFill,
-                animationSpec = loxySpring(),
-                label = "chip",
+            LoxySystemButton(
+                label,
+                primary = value == selected,
+                dot = swatch?.invoke(value),
+                onClick = { onSelect(value) },
             )
-            Row(
-                Modifier
-                    .background(bg, PillShape)
-                    .tap { onSelect(value) }
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                val dot = swatch?.invoke(value)
-                if (dot != null) {
-                    Box(Modifier.size(14.dp).background(dot, PillShape))
-                    Spacer(Modifier.width(6.dp))
-                }
-                Text(label, color = Color.White, fontSize = 14.sp, maxLines = 1)
-            }
         }
     }
 }
@@ -351,15 +285,34 @@ internal fun LoxySliderRow(
             Text(title, color = Color.White, fontSize = 15.sp, modifier = Modifier.weight(1f))
             Text(valueText, color = TextSoft, fontSize = 14.sp)
         }
-        Slider(
-            value = value.coerceIn(min, max).toFloat(),
-            onValueChange = { v ->
-                val snapped = (min + ((v - min) / step).roundToInt() * step).coerceIn(min, max)
-                if (snapped != value) onChange(snapped)
+        // THE system slider (LoxySeekBar, approved Stüdyo slider v3) on the step grid
+        val steps = ((max - min) / step).coerceAtLeast(1)
+        val latestChange by rememberUpdatedState(onChange)
+        val latestDone by rememberUpdatedState(onDone)
+        AndroidView(
+            factory = { ctx ->
+                android.widget.SeekBar(
+                    android.view.ContextThemeWrapper(ctx, android.R.style.Theme_DeviceDefault)
+                ).apply {
+                    this.min = 0
+                    this.max = steps
+                    progress = ((value.coerceIn(min, max) - min) / step)
+                    setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                        override fun onProgressChanged(sb: android.widget.SeekBar, p: Int, fromUser: Boolean) {
+                            if (fromUser) latestChange((min + p * step).coerceIn(min, max))
+                        }
+                        override fun onStartTrackingTouch(sb: android.widget.SeekBar) {}
+                        override fun onStopTrackingTouch(sb: android.widget.SeekBar) = latestDone()
+                    })
+                }
             },
-            valueRange = min.toFloat()..max.toFloat(),
-            enabled = enabled,
-            onValueChangeFinished = onDone,
+            update = { sb ->
+                if (sb.max != steps) sb.max = steps
+                val p = (value.coerceIn(min, max) - min) / step
+                if (sb.progress != p) sb.progress = p
+                sb.isEnabled = enabled
+            },
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -385,8 +338,23 @@ internal fun LoxySwitchRow(
             if (summary != null) Text(summary, color = TextDim, fontSize = 13.sp)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = if (enabled) onChange else null,
-            enabled = enabled)
+        // THE system switch (LoxySwitch, approved Stüdyo switch v3); the row takes the tap
+        AndroidView(
+            factory = { ctx ->
+                android.widget.Switch(
+                    android.view.ContextThemeWrapper(ctx, android.R.style.Theme_DeviceDefault)
+                ).apply {
+                    isClickable = false
+                    isFocusable = false
+                    background = null
+                    isChecked = checked
+                }
+            },
+            update = { sw ->
+                if (sw.isChecked != checked) sw.isChecked = checked
+                sw.isEnabled = enabled
+            },
+        )
     }
 }
 
@@ -474,4 +442,88 @@ internal fun parseHex(value: String): Color? = try {
     Color(android.graphics.Color.parseColor(value))
 } catch (e: IllegalArgumentException) {
     null
+}
+
+/**
+ * THE system button in Compose (item 263, user 16 Dec: "artık tüm her şey bizim butonlarımızla olacak"): LoxyButton —
+ * a capsule of the system's liquid glass (a circle with [circle]), the accent inside the glass for [primary], the spring
+ * press of Stüdyo's button — in an AndroidView. An [icon] (in the label colour) or a colour [dot] is a character of the
+ * label, so it stays centred with the text. The editors are dark: the button takes its label colours from a dark theme.
+ */
+@Composable
+internal fun LoxySystemButton(
+    text: String,
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    primary: Boolean = false,
+    enabled: Boolean = true,
+    circle: Boolean = false,
+    description: String? = null,
+    dot: Color? = null,
+    onClick: () -> Unit,
+) {
+    val latest by rememberUpdatedState(onClick)
+    val iconDrawable = if (icon != null) rememberIconDrawable(icon, if (circle) 22.dp else 18.dp) else null
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    AndroidView(
+        modifier = modifier,
+        factory = { ctx ->
+            com.android.internal.loxy.LoxyButton(
+                android.view.ContextThemeWrapper(ctx, android.R.style.Theme_DeviceDefault)
+            ).apply {
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
+                setOnClickListener { latest() }
+            }
+        },
+        update = { b ->
+            b.setKind(
+                if (primary) com.android.internal.loxy.LoxyButton.KIND_PRIMARY
+                else com.android.internal.loxy.LoxyButton.KIND_GLASS
+            )
+            b.setCircle(circle)
+            val glyph: android.graphics.drawable.Drawable? = when {
+                iconDrawable != null -> iconDrawable.also { it.setTint(b.currentTextColor) }
+                dot != null -> android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(dot.toArgb())
+                    val px = with(density) { 14.dp.roundToPx() }
+                    setSize(px, px)
+                }
+                else -> null
+            }
+            if (glyph != null) {
+                glyph.setBounds(0, 0, glyph.intrinsicWidth, glyph.intrinsicHeight)
+                val label = android.text.SpannableStringBuilder("\uFFFC")
+                label.setSpan(
+                    android.text.style.ImageSpan(glyph, android.text.style.ImageSpan.ALIGN_CENTER),
+                    0, 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
+                if (text.isNotEmpty()) label.append("\u2002").append(text)
+                b.text = label
+            } else {
+                b.text = text
+            }
+            b.contentDescription = description ?: text.ifEmpty { null }
+            b.isEnabled = enabled
+        },
+    )
+}
+
+/** [icon] drawn once into a bitmap of [size] (black; the button tints it with its label colour). */
+@Composable
+private fun rememberIconDrawable(icon: ImageVector, size: Dp): android.graphics.drawable.Drawable {
+    val painter = androidx.compose.ui.graphics.vector.rememberVectorPainter(icon)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+    val resources = LocalContext.current.resources
+    return remember(icon, size, density, direction) {
+        val px = with(density) { size.roundToPx() }.coerceAtLeast(1)
+        val bitmap = androidx.compose.ui.graphics.ImageBitmap(px, px)
+        androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(
+            density, direction, androidx.compose.ui.graphics.Canvas(bitmap), Size(px.toFloat(), px.toFloat())
+        ) {
+            with(painter) { draw(this@draw.size) }
+        }
+        android.graphics.drawable.BitmapDrawable(resources, bitmap.asAndroidBitmap())
+    }
 }

@@ -91,6 +91,14 @@ public class SettingsBaseActivity extends FragmentActivity implements CategoryHa
     }
 
     @Override
+    protected void onPostCreate(android.os.Bundle savedInstanceState) {
+        super.onPostCreate(savedInstanceState);
+        // Loxy (item 250): the function layer in system glass where Apple uses Liquid Glass (toolbar buttons,
+        // search, the knob of a switch / slider under the finger). Rows and cards stay content.
+        com.android.settings.loxy.ltd.LoxySettingsGlass.install(this);
+    }
+
+    @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         final boolean isAnySetupWizard = WizardManagerHelper.isAnySetupWizard(getIntent());
         if (isAnySetupWizard) {

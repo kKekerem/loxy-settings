@@ -448,10 +448,9 @@
                     android:textAppearance="?android:attr/textAppearanceSmall"/>
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <Switch
                 android:id="@+id/share_wifi_network"
                 style="@style/SettingslibSwitchStyle.Expressive"
-                android:theme="@style/Theme.Material3.DynamicColors.DayNight"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:padding="8dp"
@@ -492,10 +491,9 @@
                     android:textAppearance="?android:attr/textAppearanceSmall"/>
             </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <Switch
                 android:id="@+id/edit_wifi_network_configuration"
                 style="@style/SettingslibSwitchStyle.Expressive"
-                android:theme="@style/Theme.Material3.DynamicColors.DayNight"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:padding="8dp"

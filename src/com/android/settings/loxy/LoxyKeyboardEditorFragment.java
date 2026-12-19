@@ -4,6 +4,7 @@
  */
 package com.android.settings.loxy;
 
+import com.android.internal.loxy.LoxySegment;
 import android.app.settings.SettingsEnums;
 import android.content.ContentResolver;
 import android.content.Context;
@@ -84,7 +85,6 @@ public class LoxyKeyboardEditorFragment extends InstrumentedFragment {
     private EditText mOutput;
     private TextView mWidthLabel;
     private final List<View> mKeyControls = new ArrayList<>();
-    private final List<TextView> mLayoutButtons = new ArrayList<>();
     private boolean mBinding;
 
     @Override
@@ -106,28 +106,22 @@ public class LoxyKeyboardEditorFragment extends InstrumentedFragment {
         scroll.addView(col);
         int pad = LoxyEditorUi.dp(ctx, LoxyDesign.PAGE_MARGIN);
 
-        // Layout being edited.
-        LinearLayout layouts = new LinearLayout(ctx);
-        layouts.setGravity(Gravity.CENTER);
-        layouts.setPadding(pad, LoxyEditorUi.dp(ctx, 6), pad, LoxyEditorUi.dp(ctx, 6));
-        for (int i = 0; i < LAYOUT_NAMES.length; i++) {
-            final int index = i;
-            TextView b = LoxyEditorUi.button(ctx, LAYOUT_TITLES[i], i == mLayout, v -> {
-                if (index == mLayout) return;
-                save(ctx);
-                mLayout = index;
-                mSelected = null;
-                load(ctx);
-                ((ViewGroup) scroll.getParent()).post(() -> rebuildLayoutButtons(ctx));
-                bind();
-            });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i > 0) lp.setMarginStart(LoxyEditorUi.dp(ctx, 8));
-            layouts.addView(b, lp);
-            mLayoutButtons.add(b);
-        }
-        col.addView(layouts);
+        // Layout being edited: THE system segment (item 263), not a row of hand-styled pills.
+        LoxySegment layouts = new LoxySegment(ctx);
+        layouts.setItems(LAYOUT_TITLES);
+        layouts.setSelectedIndex(mLayout, false);
+        layouts.setOnSelectedListener((segment, index) -> {
+            if (index == mLayout) return;
+            save(ctx);
+            mLayout = index;
+            mSelected = null;
+            load(ctx);
+            bind();
+        });
+        LinearLayout.LayoutParams layoutsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        layoutsLp.setMargins(pad, LoxyEditorUi.dp(ctx, 6), pad, LoxyEditorUi.dp(ctx, 6));
+        col.addView(layouts, layoutsLp);
 
         mKeys = new KeysView(ctx);
         LinearLayout.LayoutParams keysLp = new LinearLayout.LayoutParams(
@@ -243,18 +237,6 @@ public class LoxyKeyboardEditorFragment extends InstrumentedFragment {
 
         bind();
         return scroll;
-    }
-
-    private void rebuildLayoutButtons(Context ctx) {
-        int accent = LoxyDesign.accent(ctx);
-        for (int i = 0; i < mLayoutButtons.size(); i++) {
-            boolean on = i == mLayout;
-            TextView b = mLayoutButtons.get(i);
-            b.setTextColor(on ? Color.WHITE : accent);
-            b.setBackground(new com.loxy.common.LoxySquircleDrawable(
-                    on ? accent : LoxyDesign.withAlpha(accent, 0.14f),
-                    LoxyDesign.dp(ctx, LoxyDesign.BUTTON_HEIGHT / 2f)));
-        }
     }
 
     /** Shows the selected key in the controls. */

@@ -76,8 +76,8 @@ public class LoxyIslandControlsFragment extends InstrumentedFragment {
     private final List<Item> mFull = new ArrayList<>();
     private StageEditor mHalfEditor;
     private StageEditor mFullEditor;
-    private MaterialButton mHalfAdd;
-    private MaterialButton mFullAdd;
+    private com.android.internal.loxy.LoxyButton mHalfAdd;
+    private com.android.internal.loxy.LoxyButton mFullAdd;
     private TextView mHalfCount;
     private TextView mFullCount;
     private Resolver mResolver;
@@ -124,7 +124,7 @@ public class LoxyIslandControlsFragment extends InstrumentedFragment {
         mFullAdd = button(m3, true, "Kontrol ekle", v -> pickNew(ctx, mFull, -1));
         col.addView(actionRow(ctx, mFullCount, mFullAdd));
 
-        MaterialButton reset = button(m3, false, "Varsayılana dön", v -> {
+        com.android.internal.loxy.LoxyButton reset = button(m3, false, "Varsayılana dön", v -> {
             Settings.Secure.putString(ctx.getContentResolver(), LoxyIslandControls.KEY, null);
             load(ctx);
             changed();
@@ -139,11 +139,10 @@ public class LoxyIslandControlsFragment extends InstrumentedFragment {
         return scroll;
     }
 
-    private static MaterialButton button(Context m3, boolean tonal, CharSequence label,
+    /** Item 263: THE system button (glass capsule; the prominent one carries the accent inside the glass). */
+    private static com.android.internal.loxy.LoxyButton button(Context m3, boolean tonal, CharSequence label,
             View.OnClickListener l) {
-        MaterialButton b = new MaterialButton(m3, null, tonal
-                ? com.google.android.material.R.attr.materialButtonTonalStyle
-                : com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        com.android.internal.loxy.LoxyButton b = new com.android.internal.loxy.LoxyButton(m3).setKind(tonal ? com.android.internal.loxy.LoxyButton.KIND_PRIMARY : com.android.internal.loxy.LoxyButton.KIND_GLASS);
         b.setText(label);
         b.setOnClickListener(l);
         return b;

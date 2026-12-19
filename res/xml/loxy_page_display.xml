@@ -12,14 +12,7 @@
     <PreferenceCategory
         android:key="lxcat_scale"
         android:title="@string/lxs_cat_scale">
-        <com.android.settings.loxy.ltd.LoxySliderPreference
-            android:key="loxy_ui_scale"
-            android:title="@string/lxs_loxy_ui_scale_t"
-            app:min="75"
-            android:max="125"
-            app:seekBarIncrement="5"
-            app:showSeekBarValue="true"
-            android:defaultValue="90" />
+        <!-- 15 Dec (243-20): the size is Android's own Display size slider (one setting, one place) -->
         <ListPreference
             android:key="loxy_resolution"
             android:title="@string/lxs_loxy_resolution_t"

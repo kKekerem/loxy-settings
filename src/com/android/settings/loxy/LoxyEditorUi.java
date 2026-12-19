@@ -4,6 +4,8 @@
  */
 package com.android.settings.loxy;
 
+import com.android.internal.loxy.LoxyButton;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -120,36 +122,28 @@ final class LoxyEditorUi {
     }
 
     // ---------------------------------------------------------------- buttons
-    /** LTD pill button (44 dp tall); {@code primary} = accent fill, otherwise accent tint. */
+    /**
+     * A page's action button — item 263 (17 Dec): THE system button, LoxyButton (a capsule of the system's liquid
+     * glass, the accent inside the glass when {@code primary}, Stüdyo's spring press), not a TextView on a drawable.
+     */
     static TextView button(Context c, CharSequence label, boolean primary, View.OnClickListener l) {
-        int accent = LoxyDesign.accent(c);
-        TextView b = text(c, label, LoxyDesign.TYPE_BUTTON, LoxyDesign.WEIGHT_TITLE,
-                primary ? Color.WHITE : accent);
-        b.setGravity(Gravity.CENTER);
-        b.setMinHeight(dp(c, LoxyDesign.BUTTON_HEIGHT));
-        int pad = dp(c, 20);
-        b.setPadding(pad, 0, pad, 0);
-        b.setBackground(new LoxySquircleDrawable(
-                primary ? accent : LoxyDesign.withAlpha(accent, 0.14f),
-                LoxyDesign.dp(c, LoxyDesign.BUTTON_HEIGHT / 2f)));
-        b.setFocusable(true);
+        LoxyButton b = new LoxyButton(c)
+                .setKind(primary ? LoxyButton.KIND_PRIMARY : LoxyButton.KIND_GLASS);
+        b.setText(label);
         b.setOnClickListener(l);
-        pressFeedback(b);
         return b;
     }
 
     /** Round 36 dp button for steppers and arrows; {@code description} is read by TalkBack. */
     static TextView roundButton(Context c, CharSequence glyph, CharSequence description,
             View.OnClickListener l) {
-        int accent = LoxyDesign.accent(c);
-        TextView b = text(c, glyph, 17f, LoxyDesign.WEIGHT_TITLE, accent);
-        b.setGravity(Gravity.CENTER);
-        int size = dp(c, 36);
-        b.setBackground(new LoxySquircleDrawable(LoxyDesign.withAlpha(accent, 0.14f), size / 2f));
+        // item 263 (16 Dec): THE system button — a glass circle with its own spring press, not a drawn TextView
+        LoxyButton b = new LoxyButton(c).setCircle(true);
+        b.setText(glyph);
+        b.setTextSize(17f);
         b.setContentDescription(description);
-        b.setFocusable(true);
         b.setOnClickListener(l);
-        pressFeedback(b);
+        int size = dp(c, 40);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(size, size);
         lp.setMarginStart(dp(c, 6));
         b.setLayoutParams(lp);
@@ -159,24 +153,6 @@ final class LoxyEditorUi {
     static void setEnabled(View v, boolean enabled) {
         v.setEnabled(enabled);
         v.setAlpha(enabled ? 1f : 0.38f);
-    }
-
-    /** Spring press scale (LTD PRESS_SCALE) instead of a ripple. */
-    static void pressFeedback(View v) {
-        LoxySpringValue spring = new LoxySpringValue(1f, LoxyDesign.SPRING_PRESS,
-                (val, vel, done) -> {
-                    v.setScaleX(val);
-                    v.setScaleY(val);
-                });
-        v.setOnTouchListener((view, e) -> {
-            int a = e.getActionMasked();
-            if (a == MotionEvent.ACTION_DOWN && view.isEnabled()) {
-                spring.animateTo(LoxyDesign.PRESS_SCALE);
-            } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
-                spring.animateTo(1f);
-            }
-            return false;
-        });
     }
 
     // ------------------------------------------------------------------ cards

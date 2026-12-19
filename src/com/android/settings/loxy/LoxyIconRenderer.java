@@ -102,8 +102,13 @@ final class LoxyIconRenderer {
         if (TextUtils.isEmpty(shapePkg) || shapePkg.startsWith("loxy_v_")) {
             shapePkg = overlayShape(cr);
         }
-        for (String s : new String[] {"circle", "rounded", "teardrop", "hexagon", "pebble"}) {
-            if (shapePkg.endsWith("." + s)) p.shape = s;
+        if (cacheMask(ctx, shapePkg)) {
+            // 246b: the overlay's own mask (every shape, the new ones too) — the preview draws what the system will
+            p.shape = shapePkg;
+        } else {
+            for (String s : new String[] {"circle", "rounded", "teardrop", "hexagon", "pebble"}) {
+                if (shapePkg.endsWith("." + s)) p.shape = s;
+            }
         }
         p.dark = (ctx.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
@@ -128,6 +133,11 @@ final class LoxyIconRenderer {
     void draw(Canvas c, RectF r, LoxyIconAssets.Icon icon, Params p, RectF screen,
             float tiltX, float tiltY) {
         if (icon == null || r.width() < 2) return;
+        if ("auto".equals(p.mode)) {
+            // item 140: "Otomatik" previews as the launcher draws it in the current theme
+            p = p.copy();
+            p.mode = p.dark ? "dark" : "default";
+        }
         float size = r.width();
         double ang = Math.toRadians(p.lightAngle);
         // Light direction in screen space (90° = from above: the light vector points up).
@@ -477,7 +487,46 @@ final class LoxyIconRenderer {
     }
 
     // ------------------------------------------------------------------ shape
+    /** Masks of icon shape overlays (package → config_icon_mask in a 100 × 100 box; null = none), see cacheMask. */
+    private static final java.util.HashMap<String, Path> sMasks = new java.util.HashMap<>();
+
+    /**
+     * 246b (16 Dec): reads and caches the icon mask of shape overlay [pkg] (its own config_icon_mask string). The
+     * previews only knew five names by package suffix; the seven new shapes (Yumuşak, Organik, Kurabiye, …) fell
+     * back to another shape — the preview showed something the system would not. False when [pkg] has no mask.
+     */
+    static boolean cacheMask(Context ctx, String pkg) {
+        if (TextUtils.isEmpty(pkg) || pkg.indexOf('.') < 0) return false;
+        synchronized (sMasks) {
+            if (sMasks.containsKey(pkg)) return sMasks.get(pkg) != null;
+        }
+        Path path = null;
+        try {
+            android.content.res.Resources res = ctx.getPackageManager().getResourcesForApplication(pkg);
+            int id = res.getIdentifier("config_icon_mask", "string", pkg);
+            if (id != 0) path = android.util.PathParser.createPathFromPathData(res.getString(id));
+        } catch (Exception e) {
+            path = null;
+        }
+        synchronized (sMasks) {
+            sMasks.put(pkg, path);
+        }
+        return path != null;
+    }
+
     static Path shapePath(RectF r, String shape) {
+        Path mask;
+        synchronized (sMasks) {
+            mask = sMasks.get(shape);
+        }
+        if (mask != null) {
+            Path m = new Path(mask);
+            android.graphics.Matrix t = new android.graphics.Matrix();
+            t.setScale(r.width() / 100f, r.height() / 100f);
+            t.postTranslate(r.left, r.top);
+            m.transform(t);
+            return m;
+        }
         Path p = new Path();
         float w = r.width();
         switch (shape) {

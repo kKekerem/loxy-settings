@@ -87,7 +87,7 @@ import com.android.wifi.flags.Flags;
 import com.android.wifitrackerlib.WifiEntry;
 import com.android.wifitrackerlib.WifiEntry.ConnectedInfo;
 
-import com.google.android.material.materialswitch.MaterialSwitch;
+import android.widget.Switch;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.net.Inet4Address;
@@ -212,9 +212,9 @@ public class WifiConfigController2 implements TextWatcher,
     private TextView mDns2View;
 
     private LinearLayout mSharedToggleField;
-    private MaterialSwitch mSharedSwitch;
+    private Switch mSharedSwitch;
     private LinearLayout mEditConfigurationField;
-    private MaterialSwitch mEditConfigurationSwitch;
+    private Switch mEditConfigurationSwitch;
     private Spinner mProxySettingsSpinner;
     @Nullable
     private Spinner mMeteredSettingsSpinner;
@@ -379,11 +379,11 @@ public class WifiConfigController2 implements TextWatcher,
         mSecurityInPosition = new Integer[WifiEntry.NUM_SECURITY_TYPES];
 
         mSharedToggleField = (LinearLayout) mView.findViewById(R.id.sharing_toggle_fields);
-        mSharedSwitch = (MaterialSwitch) mView.findViewById(R.id.share_wifi_network);
+        mSharedSwitch = (Switch) mView.findViewById(R.id.share_wifi_network);
         mEditConfigurationField = (LinearLayout) mView.findViewById(
                 R.id.edit_wifi_network_configuration_fields);
         mEditConfigurationSwitch =
-            (MaterialSwitch) mView.findViewById(R.id.edit_wifi_network_configuration);
+            (Switch) mView.findViewById(R.id.edit_wifi_network_configuration);
 
         if (WifiUtils.isWifiMultiuserEnabled()) {
             mSharedToggleField.setVisibility(mIsMultiUser ? View.VISIBLE : View.GONE);
@@ -1362,11 +1362,11 @@ public class WifiConfigController2 implements TextWatcher,
 
     @VisibleForTesting
     class SwitchRowAccessibilityDelegate extends View.AccessibilityDelegate {
-        private final MaterialSwitch mSwitch;
+        private final Switch mSwitch;
         private final String mTitle;
         private final String mSummary;
 
-        SwitchRowAccessibilityDelegate(MaterialSwitch switchView, String title, String summary) {
+        SwitchRowAccessibilityDelegate(Switch switchView, String title, String summary) {
             mSwitch = switchView;
             mTitle = title;
             mSummary = summary;
@@ -1389,7 +1389,7 @@ public class WifiConfigController2 implements TextWatcher,
     }
 
     @VisibleForTesting
-    void updateNetworkFieldState(int containerId, MaterialSwitch switchView, boolean enabled) {
+    void updateNetworkFieldState(int containerId, Switch switchView, boolean enabled) {
         // Handle the actual switch widget.
         if (switchView != null) {
             switchView.setEnabled(enabled);
@@ -1403,7 +1403,7 @@ public class WifiConfigController2 implements TextWatcher,
     }
 
     @VisibleForTesting
-    void setupNetworkField(int viewId, MaterialSwitch switchView, String title, String summary) {
+    void setupNetworkField(int viewId, Switch switchView, String title, String summary) {
         View view = mView.findViewById(viewId);
 
         if (view != null && switchView != null) {

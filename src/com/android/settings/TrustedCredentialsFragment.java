@@ -74,7 +74,6 @@ import com.android.settings.TrustedCredentialsSettings.Tab;
 import com.android.settingslib.core.lifecycle.ObservableFragment;
 import com.android.settingslib.widget.SettingsThemeHelper;
 
-import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.security.cert.CertificateEncodingException;
 import java.security.cert.X509Certificate;
@@ -452,7 +451,7 @@ public class TrustedCredentialsFragment extends ObservableFragment
                 holder.mSubjectSecondaryView =
                         convertView.findViewById(R.id.trusted_credential_subject_secondary);
 
-                MaterialSwitch expressiveSwitch = convertView.requireViewById(
+                Switch expressiveSwitch = convertView.requireViewById(
                         R.id.trusted_credential_status_expressive);
                 Switch nonExpressiveSwitch = convertView.requireViewById(
                         R.id.trusted_credential_status);

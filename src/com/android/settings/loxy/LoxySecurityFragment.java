@@ -38,7 +38,6 @@ import com.android.settings.security.ScreenLockPreferenceDetailsUtils;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.materialswitch.MaterialSwitch;
 import com.loxy.common.LoxyDesign;
 import com.loxy.common.LoxyKeys;
 
@@ -87,6 +86,10 @@ public class LoxySecurityFragment extends InstrumentedFragment {
     private LinearLayout mMethods;
     private LinearLayout mAnims;
 
+    /** Item 262: the argument that opens the animations section (Kilit ekranı ve AOD > Animasyonlar). */
+    public static final String ARG_SECTION = "loxy_section";
+    public static final String SECTION_ANIMS = "anims";
+
     @Override
     public int getMetricsCategory() {
         return SettingsEnums.PAGE_UNKNOWN;
@@ -107,6 +110,18 @@ public class LoxySecurityFragment extends InstrumentedFragment {
         col.setPadding(0, LoxyEditorUi.dp(ctx, 8), 0, LoxyEditorUi.dp(ctx, 32));
         scroll.addView(col);
 
+        // Item 262 (user, 16 Dec): the unlock animations live in the lock screen's own section (Kilit ekranı ve AOD >
+        // Animasyonlar, reached by a long press on the lock screen > Özelleştir); this page shows them only when opened
+        // from there, otherwise the unlock methods. One setting, one place.
+        Bundle args = getArguments();
+        if (args == null || !SECTION_ANIMS.equals(args.getString(ARG_SECTION))) {
+            col.addView(LoxyEditorUi.header(ctx, "Kilit açma yöntemleri"));
+            mMethods = new LinearLayout(ctx);
+            mMethods.setOrientation(LinearLayout.VERTICAL);
+            col.addView(mMethods);
+            return scroll;
+        }
+
         // Viewing area: the live unlock preview (top third, no controls inside).
         mPreview = new LoxyUnlockPreview(ctx);
         int maxH = Math.round(ctx.getResources().getDisplayMetrics().heightPixels * 0.34f);
@@ -119,11 +134,6 @@ public class LoxySecurityFragment extends InstrumentedFragment {
                 + "kendi efektleriyle oynar. Dokununca tekrar oynar."));
         col.addView(previewModes(ctx));
 
-        col.addView(LoxyEditorUi.header(ctx, "Kilit açma yöntemleri"));
-        mMethods = new LinearLayout(ctx);
-        mMethods.setOrientation(LinearLayout.VERTICAL);
-        col.addView(mMethods);
-
         col.addView(LoxyEditorUi.header(ctx, "Kilit açma animasyonları"));
         mAnims = new LinearLayout(ctx);
         mAnims.setOrientation(LinearLayout.VERTICAL);
@@ -132,8 +142,8 @@ public class LoxySecurityFragment extends InstrumentedFragment {
         LinearLayout tryRow = new LinearLayout(ctx);
         tryRow.setGravity(Gravity.CENTER);
         tryRow.setPadding(0, LoxyEditorUi.dp(ctx, LoxyDesign.GROUP_GAP), 0, 0);
-        MaterialButton tryIt = new MaterialButton(mM3, null,
-                com.google.android.material.R.attr.materialButtonTonalStyle);
+        // item 263: THE system button (the accent inside the glass)
+        com.android.internal.loxy.LoxyButton tryIt = new com.android.internal.loxy.LoxyButton(mM3).setKind(com.android.internal.loxy.LoxyButton.KIND_PRIMARY);
         tryIt.setText("Ekranı kapat ve gerçekten dene");
         tryIt.setOnClickListener(v -> LoxyRealTests.screenOff(ctx));
         tryRow.addView(tryIt);
@@ -146,14 +156,14 @@ public class LoxySecurityFragment extends InstrumentedFragment {
         super.onResume();
         Context ctx = getContext();
         if (ctx == null) return;
-        buildMethods(ctx);
-        buildAnimations(ctx);
+        if (mMethods != null) buildMethods(ctx);
+        if (mAnims != null) buildAnimations(ctx);
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        mPreview.stop();
+        if (mPreview != null) mPreview.stop();
     }
 
     // ------------------------------------------------------------------ hardware
@@ -182,9 +192,7 @@ public class LoxySecurityFragment extends InstrumentedFragment {
 
     // ------------------------------------------------------------------ preview modes
     private View previewModes(Context ctx) {
-        MaterialButtonToggleGroup g = new MaterialButtonToggleGroup(mM3);
-        g.setSingleSelection(true);
-        g.setSelectionRequired(true);
+        // item 263: THE system segmented control (glass capsule, the choice slides on a spring)
         List<int[]> modes = new ArrayList<>();
         modes.add(new int[] {LoxyUnlockPreview.MODE_SWIPE});
         List<String> labels = new ArrayList<>();
@@ -197,24 +205,9 @@ public class LoxySecurityFragment extends InstrumentedFragment {
             modes.add(new int[] {LoxyUnlockPreview.MODE_FACE});
             labels.add("Yüz");
         }
-        int first = 0;
-        for (int i = 0; i < modes.size(); i++) {
-            MaterialButton b = new MaterialButton(mM3, null,
-                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
-            b.setId(View.generateViewId());
-            b.setText(labels.get(i));
-            b.setCheckable(true);
-            final int mode = modes.get(i)[0];
-            b.setTag(mode);
-            g.addView(b);
-            if (i == 0) first = b.getId();
-        }
-        g.check(first);
-        g.addOnButtonCheckedListener((group, id, checked) -> {
-            if (!checked) return;
-            View b = group.findViewById(id);
-            if (b != null && b.getTag() instanceof Integer) mPreview.play((Integer) b.getTag());
-        });
+        com.android.internal.loxy.LoxySegment g = new com.android.internal.loxy.LoxySegment(mM3).setItems(labels.toArray(new CharSequence[0]));
+        g.setSelectedIndex(0, false);
+        g.setOnSelectedListener((s, i) -> mPreview.play(modes.get(i)[0]));
         LinearLayout row = new LinearLayout(ctx);
         row.setGravity(Gravity.CENTER);
         row.addView(g);
@@ -249,7 +242,7 @@ public class LoxySecurityFragment extends InstrumentedFragment {
                     v -> warnThen(ctx, () -> enroll(ctx))));
             return rows;
         }
-        MaterialSwitch sw = new MaterialSwitch(mM3);
+        android.widget.Switch sw = new android.widget.Switch(mM3);
         sw.setChecked(on);
         sw.setOnCheckedChangeListener((b, checked) -> {
             if (checked == faceEnabled()) return;
@@ -275,7 +268,7 @@ public class LoxySecurityFragment extends InstrumentedFragment {
             return rows;
         }
 
-        MaterialSwitch bypass = new MaterialSwitch(mM3);
+        android.widget.Switch bypass = new android.widget.Switch(mM3);
         bypass.setChecked(Settings.Secure.getInt(mCr, KEY_FACE_BYPASS, 1) == 1);
         bypass.setOnCheckedChangeListener((b, checked) ->
                 Settings.Secure.putInt(mCr, KEY_FACE_BYPASS, checked ? 1 : 0));
@@ -284,21 +277,12 @@ public class LoxySecurityFragment extends InstrumentedFragment {
         bypassRow.setOnClickListener(v -> bypass.toggle());
         rows.add(bypassRow);
 
-        MaterialButtonToggleGroup strict = new MaterialButtonToggleGroup(mM3);
-        strict.setSingleSelection(true);
-        strict.setSelectionRequired(true);
-        MaterialButton normal = toggle("Normal");
-        MaterialButton tight = toggle("Sıkı");
-        strict.addView(normal);
-        strict.addView(tight);
+        // item 263: THE system segmented control
+        com.android.internal.loxy.LoxySegment strict = new com.android.internal.loxy.LoxySegment(mM3).setItems("Normal", "Sıkı");
         int t = Settings.Secure.getInt(mCr, KEY_FACE_THRESHOLD, THRESHOLD_NORMAL);
-        strict.check(t >= THRESHOLD_STRICT ? tight.getId() : normal.getId());
-        strict.addOnButtonCheckedListener((g, id, checked) -> {
-            if (checked) {
-                Settings.Secure.putInt(mCr, KEY_FACE_THRESHOLD,
-                        id == tight.getId() ? THRESHOLD_STRICT : THRESHOLD_NORMAL);
-            }
-        });
+        strict.setSelectedIndex(t >= THRESHOLD_STRICT ? 1 : 0, false);
+        strict.setOnSelectedListener((s, i) -> Settings.Secure.putInt(mCr, KEY_FACE_THRESHOLD,
+                i == 1 ? THRESHOLD_STRICT : THRESHOLD_NORMAL));
         rows.add(LoxyEditorUi.row(ctx, null, "Eşleşme",
                 "Sıkı: benzer yüzleri daha zor kabul eder, ışık kötüyse geç açar", strict));
 
@@ -411,7 +395,7 @@ public class LoxySecurityFragment extends InstrumentedFragment {
     private void buildAnimations(Context ctx) {
         mAnims.removeAllViews();
         List<View> rows = new ArrayList<>();
-        rows.add(choice(ctx, LoxyKeys.UNLOCK_EFFECT, "Kilit ekranı açılma efekti", "none",
+        rows.add(choice(ctx, LoxyKeys.UNLOCK_EFFECT, "Kilit ekranı açılma efekti", "akis",
                 R.array.loxy_unlock_effect_entries, R.array.loxy_unlock_effect_values,
                 LoxyUnlockPreview.MODE_SWIPE));
         rows.add(choice(ctx, LoxyKeys.UNLOCK_ANIM, "Ana ekrana geçiş", "zoom",

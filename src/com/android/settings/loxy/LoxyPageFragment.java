@@ -75,9 +75,33 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
         PAGES.put("loxy_page_performance", R.xml.loxy_page_performance);
         PAGES.put("loxy_page_motion_tune", R.xml.loxy_page_motion_tune);
         PAGES.put("loxy_page_navigation", R.xml.loxy_page_navigation);
+        PAGES.put("loxy_page_back_tap", R.xml.loxy_page_back_tap);
         PAGES.put("loxy_page_multiwindow", R.xml.loxy_page_multiwindow);
         PAGES.put("loxy_page_log", R.xml.loxy_page_log);
+        PAGES.put("loxy_page_cove", R.xml.loxy_page_cove); // item 222
     }
+
+    /** Places of the system glass (com.android.internal.loxy.LoxyMaterial.PLACES). */
+    private static final String[] CAM_PLACES = {
+            "kilit_saat",
+            "kilit_dugme",
+            "medya_kontrol",
+            "tutamak",
+            "dock",
+            "klasor",
+            "sekme_cubugu",
+            "arama",
+            "dugme",
+            "ses_paneli",
+            "denetim_merkezi",
+            "widget",
+            "bildirim",
+            "menu",
+            "popover",
+            "alt_sayfa",
+            "uyari",
+            "klavye",
+    };
 
     /** §1.3 glass detail keys ("Cam ayrıntılarını sıfırla" clears them). */
     private static final String[] ICON_GLASS_KEYS = {
@@ -255,9 +279,14 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
     private void updateApplyRow() {
         Preference cat = findPreference(KEY_APPLY_CAT);
         if (cat == null || getContext() == null) return;
-        boolean buttonMode = "button".equals(LoxyKeys.getString(
-                getContext().getContentResolver(), LoxyKeys.APPLY_MODE, "instant"));
-        cat.setVisible(buttonMode);
+        // Item 21 (11 Nov): every setting applies at once; a phone left in the old button mode
+        // must not keep showing an "Uygula" row that does nothing.
+        if ("button".equals(LoxyKeys.getString(getContext().getContentResolver(),
+                LoxyKeys.APPLY_MODE, "instant"))) {
+            android.provider.Settings.Secure.putString(getContext().getContentResolver(),
+                    LoxyKeys.APPLY_MODE, "instant");
+        }
+        cat.setVisible(false);
         Preference apply = findPreference(KEY_APPLY);
         if (apply != null) apply.setEnabled(mStore != null && mStore.hasStaged());
     }
@@ -350,20 +379,64 @@ public class LoxyPageFragment extends SettingsPreferenceFragment
                 LoxyPresets.resetAll(cr);
                 break;
             case "loxy_action_materials_all_glass":
-                for (String s : LoxyMaterial.SURFACES) {
-                    Settings.Secure.putInt(cr, LoxyKeys.MATERIAL_PREFIX + s, LoxyMaterial.GLASS);
-                }
+                // every place back to its own kind (an unset key = the place's default kind), the panel
+                // backgrounds glass
+                for (String p : CAM_PLACES) Settings.Secure.putString(cr, "loxy_cam_yer_" + p, null);
+                Settings.Secure.putInt(cr, LoxyKeys.MATERIAL_PREFIX + LoxyMaterial.SHADE, LoxyMaterial.GLASS);
+                Settings.Secure.putInt(cr, LoxyKeys.MATERIAL_PREFIX + LoxyMaterial.DRAWER, LoxyMaterial.GLASS);
                 break;
             case "loxy_action_materials_all_opaque":
-                for (String s : LoxyMaterial.SURFACES) {
-                    Settings.Secure.putInt(cr, LoxyKeys.MATERIAL_PREFIX + s, LoxyMaterial.OPAQUE);
-                }
+                for (String p : CAM_PLACES) Settings.Secure.putInt(cr, "loxy_cam_yer_" + p, 0);
+                Settings.Secure.putInt(cr, LoxyKeys.MATERIAL_PREFIX + LoxyMaterial.SHADE, LoxyMaterial.OPAQUE);
+                Settings.Secure.putInt(cr, LoxyKeys.MATERIAL_PREFIX + LoxyMaterial.DRAWER, LoxyMaterial.OPAQUE);
                 break;
             // ---- Section resets: unset keys = the documented defaults (renderers' own)
             case "loxy_action_icon_glass_reset":
                 mStore.discardStaged(ICON_GLASS_KEYS);
                 for (String k : ICON_GLASS_KEYS) Settings.Secure.putString(cr, k, null);
                 break;
+            case "loxy_action_cam_reset": {
+                // the system glass back to its defaults (LoxyMaterial: an unset key = the default)
+                String[] cam = {
+                        "loxy_cam_bulaniklik_seffaf",
+                        "loxy_cam_ton_seffaf",
+                        "loxy_cam_bulaniklik_hafif",
+                        "loxy_cam_ton_hafif",
+                        "loxy_cam_bulaniklik_yogun",
+                        "loxy_cam_ton_yogun",
+                        "loxy_cam_yer_kilit_saat",
+                        "loxy_cam_yer_kilit_dugme",
+                        "loxy_cam_yer_medya_kontrol",
+                        "loxy_cam_yer_tutamak",
+                        "loxy_cam_yer_dock",
+                        "loxy_cam_yer_klasor",
+                        "loxy_cam_yer_sekme_cubugu",
+                        "loxy_cam_yer_arama",
+                        "loxy_cam_yer_dugme",
+                        "loxy_cam_yer_ses_paneli",
+                        "loxy_cam_yer_denetim_merkezi",
+                        "loxy_cam_yer_widget",
+                        "loxy_cam_yer_bildirim",
+                        "loxy_cam_yer_menu",
+                        "loxy_cam_yer_popover",
+                        "loxy_cam_yer_alt_sayfa",
+                        "loxy_cam_yer_uyari",
+                        "loxy_cam_yer_klavye",
+                        "loxy_cam_serit_ton",
+                        "loxy_cam_serit",
+                        "loxy_cam_serit_karsi",
+                        "loxy_cam_serit_eni",
+                        "loxy_cam_isik",
+                        "loxy_cam_kalinlik",
+                        "loxy_cam_kirilma",
+                        "loxy_cam_ayrisma",
+                        "loxy_cam_doygunluk",
+                        "loxy_cam_buyutme",
+                        "loxy_cam_aydinlik"};
+                mStore.discardStaged(cam);
+                for (String k : cam) Settings.Secure.putString(cr, k, null);
+                break;
+            }
             case "loxy_action_motion_tune_reset":
                 mStore.discardStaged(MOTION_TUNE_KEYS);
                 for (String k : MOTION_TUNE_KEYS) Settings.Secure.putString(cr, k, null);

@@ -77,6 +77,9 @@ public class SettingsApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // Loxy (item 273): every SettingsLib slider is drawn as the system slider (LoxySliderLook)
+        com.android.settingslib.widget.SliderPreference.sLoxyBindHook =
+                com.android.settings.loxy.ltd.LoxySliderLook::bind;
 
         if (Flags.catalyst()) {
             CatalystFlagProviderFactory.INSTANCE.setProvider(

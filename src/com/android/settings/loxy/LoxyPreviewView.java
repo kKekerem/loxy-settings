@@ -107,6 +107,8 @@ public class LoxyPreviewView extends View {
     private float mD;
 
     private String mPage = "";
+    /** The lock screen itself is shown live by SystemUI next to this view (LoxyLockLivePreview). */
+    private boolean mLockLive;
     private Map<String, Object> mStaged = Collections.emptyMap();
 
     // ------------------------------------------------------------------ settings values
@@ -217,6 +219,14 @@ public class LoxyPreviewView extends View {
 
     // ================================================================== public API
     /** The Loxy UI page this preview belongs to (changes the scene). */
+    /** Item 21: the lock screen half of the lock / AOD page is the real one; this view draws AOD + LED only. */
+    public void setLockLive(boolean live) {
+        if (mLockLive != live) {
+            mLockLive = live;
+            invalidate();
+        }
+    }
+
     public void setPage(String page) {
         mPage = page != null ? page : "";
         invalidate();
@@ -265,8 +275,12 @@ public class LoxyPreviewView extends View {
         String shapePkg = str(cr, LoxySecureDataStore.V_SHAPE,
                 overlays.optString("android.theme.customization.adaptive_icon_shape", ""));
         mShape = "squircle";
-        for (String s : new String[] {"circle", "rounded", "teardrop", "hexagon", "pebble"}) {
-            if (shapePkg.endsWith("." + s)) mShape = s;
+        if (LoxyIconRenderer.cacheMask(getContext(), shapePkg)) {
+            mShape = shapePkg; // 246b: the overlay's own mask
+        } else {
+            for (String s : new String[] {"circle", "rounded", "teardrop", "hexagon", "pebble"}) {
+                if (shapePkg.endsWith("." + s)) mShape = s;
+            }
         }
         String fontPkg = str(cr, LoxySecureDataStore.V_FONT,
                 overlays.optString("android.theme.customization.font", "default"));
@@ -430,8 +444,13 @@ public class LoxyPreviewView extends View {
                 drawAodPhone(c, w * 0.70f, h);
                 break;
             case "loxy_page_aod":
-                drawAodPhone(c, w * 0.30f, h);
-                drawLedPanel(c, w * 0.70f, h);
+                if (mLockLive) {
+                    drawAodPhone(c, w * 0.28f, h);
+                    drawLedPanel(c, w * 0.76f, h);
+                } else {
+                    drawAodPhone(c, w * 0.30f, h);
+                    drawLedPanel(c, w * 0.70f, h);
+                }
                 break;
             case "loxy_page_home":
                 drawHomePhone(c, w * 0.30f, h, true);
@@ -2347,6 +2366,7 @@ public class LoxyPreviewView extends View {
     }
 
     private Path shapePath(RectF r) {
+        if (mShape.indexOf('.') >= 0) return LoxyIconRenderer.shapePath(r, mShape);
         Path p = new Path();
         float w = r.width();
         switch (mShape) {

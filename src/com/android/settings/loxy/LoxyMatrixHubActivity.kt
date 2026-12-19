@@ -49,7 +49,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -345,15 +344,15 @@ internal fun LoxyMatrixHubScreen(resumeTick: Int, onDone: () -> Unit) {
                     singleLine = true, label = { Text("${selected.name} için yazı") })
             },
             confirmButton = {
-                TextButton(onClick = {
+                LoxySystemButton("Uygula", primary = true) {
                     textDialog = false
                     if (text.isNotBlank()) {
                         val r = textFrames(text.trim(), selected.cols, selected.rows)
                         store(selected, r.first, r.second, "kayan yazı")
                     }
-                }) { Text("Uygula") }
+                }
             },
-            dismissButton = { TextButton(onClick = { textDialog = false }) { Text("Vazgeç") } },
+            dismissButton = { LoxySystemButton("Vazgeç") { textDialog = false } },
         )
     }
 }

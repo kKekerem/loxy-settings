@@ -67,8 +67,7 @@
                 android:visibility="gone" />
         </RelativeLayout>
 
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+        <Switch
             android:id="@android:id/switch_widget"
             android:layout_gravity="center"
             style="?attr/expressiveSwitchStyle" />

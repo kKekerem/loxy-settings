@@ -96,6 +96,16 @@
     </PreferenceCategory>
 
     <com.android.settingslib.widget.UntitledPreferenceCategory>
+      <!-- loxy:cove (settings_cove_yama.py, madde 222) -->
+      <Preference
+          android:key="lx_cove"
+          android:title="Cove"
+          android:summary="Bilgisayarla pano, dosya, bildirim ve medya köprüsü"
+          android:persistent="false"
+          android:fragment="com.android.settings.loxy.LoxyPageFragment">
+          <extra android:name="loxy_page" android:value="loxy_page_cove" />
+      </Preference>
+      <!-- loxy:cove end -->
       <Preference
           android:fragment="com.android.settings.connecteddevice.AdvancedConnectedDeviceDashboardFragment"
           android:key="connection_preferences"

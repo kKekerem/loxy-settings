@@ -32,10 +32,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.android.settings.core.InstrumentedFragment;
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.slider.Slider;
 import com.loxy.common.LoxyDesign;
 import com.loxy.common.LoxyKeys;
@@ -87,9 +84,7 @@ public class LoxyLedMatrixFragment extends InstrumentedFragment {
     private TextView mFrameLabel;
     private TextView mHoldLabel;
     private Slider mFps;
-    private MaterialButtonToggleGroup mSizeGroup;
-    private int mSize5Id;
-    private int mSize10Id;
+    private com.android.internal.loxy.LoxySegment mSizeGroup;
     private LinearLayout mLibraryList;
     private View mAodHint;
     private final List<FrameThumb> mThumbs = new ArrayList<>();
@@ -233,19 +228,11 @@ public class LoxyLedMatrixFragment extends InstrumentedFragment {
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         col.addView(fpsRow);
 
-        mSizeGroup = new MaterialButtonToggleGroup(mM3);
-        mSizeGroup.setSingleSelection(true);
-        mSizeGroup.setSelectionRequired(true);
-        MaterialButton b5 = toggle("5 × 5");
-        MaterialButton b10 = toggle("10 × 10");
-        mSize5Id = b5.getId();
-        mSize10Id = b10.getId();
-        mSizeGroup.addView(b5);
-        mSizeGroup.addView(b10);
-        mSizeGroup.check(mAnim.size == 5 ? mSize5Id : mSize10Id);
-        mSizeGroup.addOnButtonCheckedListener((g, id, checked) -> {
-            if (!checked) return;
-            int size = id == mSize5Id ? 5 : 10;
+        // item 263: THE system segmented control
+        mSizeGroup = new com.android.internal.loxy.LoxySegment(mM3).setItems("5 × 5", "10 × 10");
+        mSizeGroup.setSelectedIndex(mAnim.size == 5 ? 0 : 1, false);
+        mSizeGroup.setOnSelectedListener((g, i) -> {
+            int size = i == 0 ? 5 : 10;
             if (size == mAnim.size) return;
             // Same drawing on the new matrix (nearest LED), so nothing is lost by switching.
             replace(mAnim.resized(size), mIndex);
@@ -389,7 +376,7 @@ public class LoxyLedMatrixFragment extends InstrumentedFragment {
             anim.holds.add(1);
         }
         mAnim = anim;
-        mSizeGroup.check(mAnim.size == 5 ? mSize5Id : mSize10Id);
+        mSizeGroup.setSelectedIndex(mAnim.size == 5 ? 0 : 1, true);
         mEditor.resetPops();
         rebuildStrip();
         select(Math.min(index, mAnim.frames.size() - 1));
@@ -552,8 +539,8 @@ public class LoxyLedMatrixFragment extends InstrumentedFragment {
             String name = o.optString("name");
             LoxyLedAnimation a = LoxyLedAnimation.fromJson(o);
             if (a.frames.isEmpty()) continue;
-            MaterialButton del = new MaterialButton(mM3, null,
-                    com.google.android.material.R.attr.materialButtonOutlinedStyle);
+            // item 263: THE system button, red inside the glass
+            com.android.internal.loxy.LoxyButton del = new com.android.internal.loxy.LoxyButton(mM3).setKind(com.android.internal.loxy.LoxyButton.KIND_DESTRUCTIVE);
             del.setText("Sil");
             del.setOnClickListener(v -> new MaterialAlertDialogBuilder(mM3)
                     .setTitle("“" + name + "” silinsin mi?")
@@ -591,8 +578,7 @@ public class LoxyLedMatrixFragment extends InstrumentedFragment {
     private View aodHint(Context ctx) {
         LinearLayout row = LoxyEditorUi.row(ctx, null, "AOD'da LED matris kapalı",
                 "Her zaman açık ekran stili şu an başka bir stil", null);
-        MaterialButton on = new MaterialButton(mM3, null,
-                com.google.android.material.R.attr.materialButtonTonalStyle);
+        com.android.internal.loxy.LoxyButton on = new com.android.internal.loxy.LoxyButton(mM3).setKind(com.android.internal.loxy.LoxyButton.KIND_PRIMARY); // item 263
         on.setText("LED'i seç");
         on.setOnClickListener(v -> {
             Settings.Secure.putString(mCr, LoxyKeys.AOD_STYLE, AOD_LED);
@@ -621,10 +607,9 @@ public class LoxyLedMatrixFragment extends InstrumentedFragment {
         return row;
     }
 
-    private MaterialButton button(CharSequence label, boolean tonal, View.OnClickListener l) {
-        MaterialButton b = new MaterialButton(mM3, null, tonal
-                ? com.google.android.material.R.attr.materialButtonTonalStyle
-                : com.google.android.material.R.attr.materialButtonStyle);
+    /** Item 263: THE system button (filled = the accent inside the glass, tonal = the neutral glass). */
+    private com.android.internal.loxy.LoxyButton button(CharSequence label, boolean tonal, View.OnClickListener l) {
+        com.android.internal.loxy.LoxyButton b = new com.android.internal.loxy.LoxyButton(mM3).setKind(tonal ? com.android.internal.loxy.LoxyButton.KIND_GLASS : com.android.internal.loxy.LoxyButton.KIND_PRIMARY);
         b.setText(label);
         b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
@@ -634,22 +619,13 @@ public class LoxyLedMatrixFragment extends InstrumentedFragment {
         return b;
     }
 
-    private MaterialButton toggle(CharSequence label) {
-        MaterialButton b = new MaterialButton(mM3, null,
-                com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        b.setId(View.generateViewId());
-        b.setText(label);
-        b.setCheckable(true);
-        return b;
-    }
-
     interface BoolListener {
         void onChanged(boolean value);
     }
 
     private View switchRow(Context ctx, CharSequence title, CharSequence summary, boolean value,
             BoolListener l) {
-        MaterialSwitch sw = new MaterialSwitch(mM3);
+        android.widget.Switch sw = new android.widget.Switch(mM3);
         sw.setChecked(value);
         sw.setOnCheckedChangeListener((b, on) -> l.onChanged(on));
         LinearLayout row = LoxyEditorUi.row(ctx, null, title, summary, sw);

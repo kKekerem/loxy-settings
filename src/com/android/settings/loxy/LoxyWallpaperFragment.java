@@ -226,28 +226,17 @@ public class LoxyWallpaperFragment extends InstrumentedFragment {
         // crashed on open ("specify a valid TextAppearance attribute", 11 Nov).
         Context m3 = new android.view.ContextThemeWrapper(ctx,
                 com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
-        com.google.android.material.button.MaterialButtonToggleGroup group =
-                new com.google.android.material.button.MaterialButtonToggleGroup(m3);
-        group.setSingleSelection(true);
-        group.setSelectionRequired(true);
-        for (String[] ef : EFFECTS) {
-            com.google.android.material.button.MaterialButton b =
-                    new com.google.android.material.button.MaterialButton(m3, null,
-                            com.google.android.material.R.attr.materialButtonOutlinedStyle);
-            b.setId(View.generateViewId());
-            b.setText(ef[1].split(" ")[0]);
-            b.setTag(ef[0]);
-            group.addView(b, new LinearLayout.LayoutParams(
-                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            if (ef[0].equals(current)) group.check(b.getId());
+        // item 263 (16 Dec): THE system segmented control replaces the Material toggle group
+        CharSequence[] names = new CharSequence[EFFECTS.length];
+        int chosen = 0;
+        for (int i = 0; i < EFFECTS.length; i++) {
+            names[i] = EFFECTS[i][1].split(" ")[0];
+            if (EFFECTS[i][0].equals(current)) chosen = i;
         }
-        group.addOnButtonCheckedListener((g, id, checked) -> {
-            if (!checked) return;
-            View v = g.findViewById(id);
-            if (v != null && v.getTag() instanceof String code) {
-                Settings.Secure.putString(ctx.getContentResolver(), LoxyKeys.WALL_EFFECT, code);
-            }
-        });
+        com.android.internal.loxy.LoxySegment group = new com.android.internal.loxy.LoxySegment(m3).setItems(names);
+        group.setSelectedIndex(chosen, false);
+        group.setOnSelectedListener((g, i) -> Settings.Secure.putString(ctx.getContentResolver(),
+                LoxyKeys.WALL_EFFECT, EFFECTS[i][0]));
         mEffectContainer.addView(group, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     }

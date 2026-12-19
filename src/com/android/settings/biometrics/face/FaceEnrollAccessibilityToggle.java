@@ -26,14 +26,14 @@ import android.widget.TextView;
 
 import com.android.settings.R;
 
-import com.google.android.material.materialswitch.MaterialSwitch;
+import android.widget.Switch;
 
 /**
  * A layout that contains a start-justified title, and an end-justified switch.
  */
 public class FaceEnrollAccessibilityToggle extends LinearLayout {
 
-    private final MaterialSwitch mSwitch;
+    private final Switch mSwitch;
 
     public FaceEnrollAccessibilityToggle(Context context) {
         this(context, null /* attrs */);

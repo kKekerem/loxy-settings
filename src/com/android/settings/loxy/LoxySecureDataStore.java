@@ -43,6 +43,8 @@ public class LoxySecureDataStore extends PreferenceDataStore {
     public static final String V_FORCE_RESIZABLE = "loxy_v_force_resizable";
     public static final String V_FREEFORM = "loxy_v_freeform";
     public static final String V_EDGE_PREFIX = "loxy_v_edge_";
+    /** Item 53: loxy_v_backtap_{double,triple} -> one slot of the loxy_back_tap JSON (LoxyServices BackTapController). */
+    public static final String V_BACKTAP_PREFIX = "loxy_v_backtap_";
     /** Slots of loxy_edge_gestures (LoxyKeys.EDGE_GESTURES contract). */
     public static final String[] EDGE_SLOTS = {"left_up", "left_down", "right_up", "right_down"};
     public static final String EDGE_NONE = "none";
@@ -226,6 +228,10 @@ public class LoxySecureDataStore extends PreferenceDataStore {
             putEdgeGesture(key.substring(V_EDGE_PREFIX.length()), value);
             return;
         }
+        if (key.startsWith(V_BACKTAP_PREFIX)) {
+            putBackTap(key.substring(V_BACKTAP_PREFIX.length()), value);
+            return;
+        }
         switch (key) {
             case V_FONT:
                 putOverlayCategory(CAT_FONT, value);
@@ -273,8 +279,9 @@ public class LoxySecureDataStore extends PreferenceDataStore {
                 break;
             case LoxyKeys.AOD_STYLE:
                 Settings.Secure.putString(mResolver, key, value);
-                // The dimmed wallpaper is drawn by AOSP's AOD pipeline: it needs AOD on.
-                if ("dim_wallpaper".equals(value)) {
+                // The dimmed wallpaper is drawn by AOSP's AOD pipeline: it needs AOD on (also the full-screen
+                // AOD's first seconds, item 267b).
+                if ("dim_wallpaper".equals(value) || "tam_ekran".equals(value)) {
                     Settings.Secure.putInt(mResolver, Settings.Secure.DOZE_ALWAYS_ON, 1);
                 }
                 break;
@@ -328,6 +335,10 @@ public class LoxySecureDataStore extends PreferenceDataStore {
         if (mStaged.get(key) instanceof String) return (String) mStaged.get(key);
         if (key.startsWith(V_EDGE_PREFIX)) {
             return edgeGestures(mResolver).optString(key.substring(V_EDGE_PREFIX.length()),
+                    defValue != null ? defValue : EDGE_NONE);
+        }
+        if (key.startsWith(V_BACKTAP_PREFIX)) {
+            return jsonSetting(mResolver, LoxyKeys.BACK_TAP).optString(key.substring(V_BACKTAP_PREFIX.length()),
                     defValue != null ? defValue : EDGE_NONE);
         }
         switch (key) {
@@ -486,5 +497,32 @@ public class LoxySecureDataStore extends PreferenceDataStore {
         // Empty object = every edge off; LoxyServices treats a missing value the same way.
         Settings.Secure.putString(mResolver, LoxyKeys.EDGE_GESTURES,
                 json.length() == 0 ? null : json.toString());
+    }
+
+    // ---------------------------------------------------------------- back tap (item 53)
+    /** A JSON object setting ({slot: action}); empty when unset or broken. */
+    public static JSONObject jsonSetting(ContentResolver cr, String key) {
+        String raw = Settings.Secure.getString(cr, key);
+        try {
+            return (raw == null || raw.isEmpty()) ? new JSONObject() : new JSONObject(raw);
+        } catch (JSONException e) {
+            return new JSONObject();
+        }
+    }
+
+    private void putBackTap(String slot, String action) {
+        JSONObject json = jsonSetting(mResolver, LoxyKeys.BACK_TAP);
+        try {
+            if (action == null || action.isEmpty() || EDGE_NONE.equals(action)) {
+                json.remove(slot);
+            } else {
+                json.put(slot, action);
+            }
+        } catch (JSONException e) {
+            Log.w(TAG, "back tap json", e);
+            return;
+        }
+        // No action left = LoxyServices stops listening to the sensors (no battery cost).
+        Settings.Secure.putString(mResolver, LoxyKeys.BACK_TAP, json.length() == 0 ? null : json.toString());
     }
 }

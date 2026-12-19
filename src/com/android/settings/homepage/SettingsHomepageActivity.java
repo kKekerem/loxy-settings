@@ -264,6 +264,8 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         mLoadedListeners = new ArraySet<>();
 
         initSearchBarView();
+        // Loxy (item 250): the search field and the toolbar buttons in system glass.
+        com.android.settings.loxy.ltd.LoxySettingsGlass.install(this);
 
         getLifecycle().addObserver(new HideNonSystemOverlayMixin(this));
         mCategoryMixin = new CategoryMixin(this);

@@ -19,7 +19,6 @@ import androidx.preference.PreferenceViewHolder;
 
 import com.android.settings.R;
 import com.android.settings.loxy.ltd.LoxyComponentStyle;
-import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.shape.MaterialShapeDrawable;
 import com.google.android.material.shape.ShapeAppearanceModel;
 import com.google.android.material.slider.Slider;
@@ -31,12 +30,16 @@ import java.util.Map;
 /**
  * Live preview header at the top of Loxy UI pages. Most pages draw a scene
  * ({@link LoxyPreviewView}); the "Tema ve renk" page also shows the REAL components in the
- * selected variants: SettingsLib's MaterialSwitch (Material 3 or "Hap") and SettingsLib's
+ * selected variants: the system switch (LoxySwitch, in the selected style) and SettingsLib's
  * Material Slider (thick / Material 3 / thin, with the spring touch reaction). They can be
  * tried here; they only preview and never change a setting.
  */
 public class LoxyPreviewPreference extends Preference {
     private static final String PAGE_COMPONENTS = "loxy_page_appearance";
+    /** The lock screen + AOD page: its lock screen preview is SystemUI's real one (item 21). */
+    private static final String PAGE_LOCK = "loxy_page_aod";
+
+    private LoxyLockLivePreview mLive;
 
     private LoxyPreviewView mView;
     private LinearLayout mComponents;
@@ -69,12 +72,35 @@ public class LoxyPreviewPreference extends Preference {
             mView.setStaged(mStaged);
             mView.refresh();
         }
+        bindLive(holder.itemView);
         bindComponents();
     }
 
     public void refresh() {
         if (mView != null) mView.refresh();
+        if (mLive != null) mLive.refresh();
         bindComponents();
+    }
+
+    /** Puts SystemUI's live lock screen first in the row on the lock / AOD page, takes it out elsewhere. */
+    private void bindLive(View row) {
+        if (!(row instanceof LinearLayout)) return;
+        LinearLayout r = (LinearLayout) row;
+        boolean want = PAGE_LOCK.equals(mPage);
+        if (mLive != null && (mLive.getParent() != r || !want)) {
+            if (mLive.getParent() instanceof ViewGroup) ((ViewGroup) mLive.getParent()).removeView(mLive);
+            mLive = null;
+        }
+        if (want && mLive == null) {
+            Context ctx = getContext();
+            int h = LoxyDesign.dpi(ctx, 264);
+            mLive = new LoxyLockLivePreview(ctx);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LoxyLockLivePreview.widthFor(ctx, h), h);
+            lp.setMarginEnd(LoxyDesign.dpi(ctx, 8));
+            r.addView(mLive, 0, lp);
+        }
+        if (mView != null) mView.setLockLive(want);
     }
 
     /** Which Loxy UI page hosts this preview (the scene depends on it). */
@@ -106,7 +132,7 @@ public class LoxyPreviewPreference extends Preference {
         boolean show = PAGE_COMPONENTS.equals(mPage);
         mComponents.setVisibility(show ? View.VISIBLE : View.GONE);
         if (!show) return;
-        String sw = value(LoxyKeys.SWITCH_STYLE, LoxyDesign.SWITCH_STYLE_M3);
+        String sw = value(LoxyKeys.SWITCH_STYLE, "standart") + "/" + value(LoxyKeys.SWITCH_COLOR, "yesil");
         String sl = value(LoxyKeys.SLIDER_STYLE, LoxyDesign.SLIDER_STYLE_M3);
         if (sw.equals(mBuiltSwitch) && sl.equals(mBuiltSlider)
                 && mComponents.getChildCount() > 0) {
@@ -123,11 +149,9 @@ public class LoxyPreviewPreference extends Preference {
         bg.setFillColor(android.content.res.ColorStateList.valueOf(LoxyDesign.card(ctx)));
         mComponents.setBackground(bg);
 
-        // Two SettingsLib switches (one on, one off) in the selected variant.
-        Context swCtx = new ContextThemeWrapper(ctx,
-                LoxyDesign.SWITCH_STYLE_PILL.equals(sw) ? R.style.ThemeOverlay_Loxy_SwitchPill
-                        : R.style.ThemeOverlay_Loxy_SwitchM3);
-        LayoutInflater inflater = LayoutInflater.from(swCtx);
+        // Two SettingsLib switches (one on, one off): the system switch in the selected style (item 273).
+        com.android.settings.loxy.ltd.LoxyComponentStyle.syncSwitchProps(ctx.getContentResolver());
+        LayoutInflater inflater = LayoutInflater.from(ctx);
         for (int i = 0; i < 2; i++) {
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -144,8 +168,8 @@ public class LoxyPreviewPreference extends Preference {
             row.addView(label, new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             row.addView(v);
-            if (v instanceof MaterialSwitch) {
-                MaterialSwitch s = (MaterialSwitch) v;
+            if (v instanceof android.widget.CompoundButton) {
+                android.widget.CompoundButton s = (android.widget.CompoundButton) v;
                 s.setChecked(i == 0);
                 label.setText(i == 0 ? R.string.switch_on_text : R.string.switch_off_text);
                 s.setOnCheckedChangeListener((b, checked) -> label.setText(

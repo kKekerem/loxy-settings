@@ -210,21 +210,103 @@ public class LoxyCardDrawable extends Drawable {
             LoxySquircle.addRect(mPath, shape, r, LoxySquircle.N_CARD);
         }
         canvas.drawPath(mPath, mFill);
+        // Item 246 (16 Dec, "ayarlar hala kare"): the outline is the GROUP's outline only. A middle row stroked its own
+        // rectangle, so every row of a group got square top / bottom lines and the group read as a stack of square
+        // boxes. The middle row's stroke path now runs past its top and bottom (clipped): only the card's sides show.
+        if (mPosition == CENTER) {
+            mPath.reset();
+            mPath.addRect(mCard.left, mCard.top - r * 2, mCard.right, mCard.bottom + r * 2,
+                    Path.Direction.CW);
+        }
 
-        // Seamless border divider: liquid glass has translucent white perimeter;
-        // solid card has a delicate hairline outline to delineate the card seamlessly.
-        if (c.glass) {
-            mLine.setColor(0x2EFFFFFF);
-            mLine.setStrokeWidth(Math.max(1f, dp(1f)));
-            canvas.drawPath(mPath, mLine);
-        } else {
-            int outlineColor = (c.theme == LoxyDesign.THEME_LIGHT) ? 0x0A000000 : 0x12FFFFFF;
-            mLine.setColor(outlineColor);
-            mLine.setStrokeWidth(Math.max(1f, dp(0.75f)));
-            canvas.drawPath(mPath, mLine);
+        // 15 Dec main directive: the system edge strip, not a flat line — razor thin, lit from the top left, told
+        // apart by colour (the card's own tone shifted), the same light and colour rules as the framework strip.
+        RectF box = mPosition == CENTER
+                ? new RectF(mCard.left, mCard.top - r * 2, mCard.right, mCard.bottom + r * 2) : shape;
+        if (!drawEdgeStrip(canvas, box, r, fill, c.fillAlpha * (mAlpha / 255f) / 255f)) {
+            if (c.glass) {
+                mLine.setColor(0x2EFFFFFF);
+                mLine.setStrokeWidth(Math.max(1f, dp(1f)));
+                canvas.drawPath(mPath, mLine);
+            } else {
+                int outlineColor = (c.theme == LoxyDesign.THEME_LIGHT) ? 0x0A000000 : 0x12FFFFFF;
+                mLine.setColor(outlineColor);
+                mLine.setStrokeWidth(Math.max(1f, dp(0.75f)));
+                canvas.drawPath(mPath, mLine);
+            }
         }
         canvas.restoreToCount(save);
         // No line between the rows of a group (user decision 27 Oct): only the card outline.
+    }
+
+    /**
+     * The framework strip (com.android.internal.loxy.LoxyMaterial EDGE + EDGE_BLEND) for a card whose colour is
+     * known: the rounded box's outward normal against a light from the top left gives the light on each point of
+     * the edge; the card's tone is shifted by it (lighter on a dark card, a touch deeper on a light one).
+     */
+    private static final String EDGE_SKSL = ""
+            + "uniform float2 uOrigin;\n"
+            + "uniform float2 uSize;\n"
+            + "uniform float uRadius;\n"
+            + "uniform float2 uLight;\n"
+            + "uniform float uGain;\n"
+            + "uniform float uBack;\n"
+            + "uniform float uShift;\n"
+            + "uniform float4 uBase;\n"
+            + "half4 main(float2 xy) {\n"
+            + "  float2 hb = uSize * 0.5;\n"
+            + "  float2 p = xy - uOrigin - hb;\n"
+            + "  float r = min(uRadius, min(hb.x, hb.y));\n"
+            + "  float2 q = abs(p) - (hb - r);\n"
+            + "  float2 n;\n"
+            + "  if (q.x > 0.0 && q.y > 0.0) { n = normalize(q); }\n"
+            + "  else if (q.x > q.y) { n = float2(1.0, 0.0); }\n"
+            + "  else { n = float2(0.0, 1.0); }\n"
+            + "  n *= float2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);\n"
+            + "  float2 l = normalize(uLight);\n"
+            + "  float h = clamp(uGain * pow(max(0.0, dot(n, -l)), 1.6)\n"
+            + "      + uBack * pow(max(0.0, dot(n, l)), 1.6), 0.0, 1.0);\n"
+            + "  float3 c = uBase.rgb;\n"
+            + "  float lum = dot(c, float3(0.2126, 0.7152, 0.0722));\n"
+            + "  float3 o = lum > 0.62 ? c * (1.0 - uShift * (1.0 - 0.6 * h))\n"
+            + "      : c + (1.0 - c) * min(uShift + h, 1.0);\n"
+            + "  float a = max(uBase.a, 0.35);\n"
+            + "  return half4(half3(o * a), half(a));\n"
+            + "}\n";
+    private static android.graphics.RuntimeShader sEdgeShader;
+    private static boolean sEdgeFailed;
+
+    /** Draws the strip along mPath (clipped to it, so exactly its width lies inside); false = not available. */
+    private boolean drawEdgeStrip(Canvas canvas, RectF box, float radius, int fill, float alpha) {
+        if (sEdgeFailed) return false;
+        try {
+            if (sEdgeShader == null) sEdgeShader = new android.graphics.RuntimeShader(EDGE_SKSL);
+            android.graphics.RuntimeShader sh = sEdgeShader;
+            sh.setFloatUniform("uOrigin", box.left, box.top);
+            sh.setFloatUniform("uSize", box.width(), box.height());
+            sh.setFloatUniform("uRadius", radius);
+            double la = Math.toRadians(45);
+            sh.setFloatUniform("uLight", (float) Math.cos(la), (float) Math.sin(la));
+            sh.setFloatUniform("uGain", 0.45f);
+            sh.setFloatUniform("uBack", 0.225f);
+            sh.setFloatUniform("uShift", 0.07f);
+            sh.setFloatUniform("uBase", ((fill >> 16) & 0xFF) / 255f, ((fill >> 8) & 0xFF) / 255f,
+                    (fill & 0xFF) / 255f, Math.max(0f, Math.min(1f, alpha)));
+            float sw = Math.max(1f, dp(0.5f));
+            mLine.setColor(0xFFFFFFFF);
+            mLine.setShader(sh);
+            mLine.setStrokeWidth(sw * 2f);
+            int save = canvas.save();
+            canvas.clipPath(mPath);
+            canvas.drawPath(mPath, mLine);
+            canvas.restoreToCount(save);
+            mLine.setShader(null);
+            return true;
+        } catch (RuntimeException e) {
+            sEdgeFailed = true;
+            mLine.setShader(null);
+            return false;
+        }
     }
 
     private static int mix(int a, int b, float t) {

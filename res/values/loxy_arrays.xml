@@ -132,19 +132,57 @@
         <item>#FFFFFF</item>
     </string-array>
     <string-array name="loxy_switch_style_entries" translatable="false">
-        <item>Material 3</item>
-        <item>Hap (sabit topuz)</item>
+        <item>Standart</item>
+        <item>İşaretli (açık / kapalı izi)</item>
+        <item>Çerçeveli (yüksek karşıtlık)</item>
+        <item>Android (AOSP)</item>
     </string-array>
     <string-array name="loxy_switch_style_values" translatable="false">
-        <item>m3</item>
-        <item>pill</item>
+        <item>standart</item>
+        <item>etiketli</item>
+        <item>cerceveli</item>
+        <item>aosp</item>
+    </string-array>
+    <string-array name="loxy_switch_color_entries" translatable="false">
+        <item>Yeşil</item>
+        <item>Vurgu rengi</item>
+    </string-array>
+    <string-array name="loxy_switch_color_values" translatable="false">
+        <item>yesil</item>
+        <item>vurgu</item>
+    </string-array>
+    <string-array name="loxy_check_style_entries" translatable="false">
+        <item>Loxy (yükselen tik, yaylı)</item>
+        <item>Android (AOSP)</item>
+    </string-array>
+    <string-array name="loxy_check_style_values" translatable="false">
+        <item>loxy</item>
+        <item>aosp</item>
+    </string-array>
+    <string-array name="loxy_alert_style_entries" translatable="false">
+        <item>Loxy (cam kapsül düğmeler, yaylı açılış)</item>
+        <item>Android (AOSP)</item>
+    </string-array>
+    <string-array name="loxy_alert_style_values" translatable="false">
+        <item>loxy</item>
+        <item>aosp</item>
+    </string-array>
+    <string-array name="loxy_menu_style_entries" translatable="false">
+        <item>Loxy (dokunulan yerden yaylı büyür)</item>
+        <item>Android (AOSP)</item>
+    </string-array>
+    <string-array name="loxy_menu_style_values" translatable="false">
+        <item>loxy</item>
+        <item>aosp</item>
     </string-array>
     <string-array name="loxy_slider_style_entries" translatable="false">
+        <item>Loxy (cam topuz, yaylı)</item>
         <item>Material 3 (AOSP)</item>
         <item>Kalın (dokununca büyür)</item>
         <item>İnce</item>
     </string-array>
     <string-array name="loxy_slider_style_values" translatable="false">
+        <item>loxy</item>
         <item>m3</item>
         <item>thick</item>
         <item>thin</item>
@@ -202,18 +240,30 @@
     <string-array name="loxy_shape_entries" translatable="false">
         <item>Loxy squircle</item>
         <item>Daire</item>
-        <item>Yuvarlatılmış kare</item>
         <item>Damla</item>
         <item>Altıgen</item>
         <item>Çakıl taşı</item>
+        <item>Yumuşak</item>
+        <item>Organik</item>
+        <item>Kurabiye</item>
+        <item>Dalgalı</item>
+        <item>Yonca</item>
+        <item>Çiçek</item>
+        <item>Güneş</item>
     </string-array>
     <string-array name="loxy_shape_values" translatable="false">
         <item>com.loxy.overlay.shape.squircle</item>
         <item>com.loxy.overlay.shape.circle</item>
-        <item>com.loxy.overlay.shape.rounded</item>
         <item>com.loxy.overlay.shape.teardrop</item>
         <item>com.loxy.overlay.shape.hexagon</item>
         <item>com.loxy.overlay.shape.pebble</item>
+        <item>com.loxy.overlay.shape.soft</item>
+        <item>com.loxy.overlay.shape.blob</item>
+        <item>com.loxy.overlay.shape.cookie7</item>
+        <item>com.loxy.overlay.shape.cookie9</item>
+        <item>com.loxy.overlay.shape.clover</item>
+        <item>com.loxy.overlay.shape.flower</item>
+        <item>com.loxy.overlay.shape.sunny</item>
     </string-array>
     <string-array name="loxy_resolution_entries" translatable="false">
         <item>Doğal</item>
@@ -267,17 +317,29 @@
         <item>list</item>
         <item>compact</item>
     </string-array>
+    <string-array name="loxy_home_version_entries" translatable="false">
+        <item>Loxy (güncel)</item>
+        <item>Launcher3 yedeği (16 Ara)</item>
+    </string-array>
+    <string-array name="loxy_home_version_values" translatable="false">
+        <item>loxy</item>
+        <item>yedek</item>
+    </string-array>
     <string-array name="loxy_aod_style_entries" translatable="false">
         <item>Kilit ekranı saati, siyah zemin</item>
         <item>Kilit ekranı saati, karartılmış duvar kağıdı</item>
+        <item>Tam ekran: duvar kağıdı 5 sn, sonra siyah</item>
         <item>Saf siyah + ince saat</item>
+        <item>Yalnız saat, ortada</item>
         <item>Nokta matris saat</item>
         <item>LED matris çizimi</item>
     </string-array>
     <string-array name="loxy_aod_style_values" translatable="false">
         <item>lock</item>
         <item>dim_wallpaper</item>
+        <item>tam_ekran</item>
         <item>black</item>
+        <item>orta</item>
         <item>dots</item>
         <item>led</item>
     </string-array>
@@ -410,6 +472,7 @@
         <item>off</item>
     </string-array>
     <string-array name="loxy_unlock_effect_entries" translatable="false">
+        <item>Tek akış (ColorOS gibi)</item>
         <item>Yok</item>
         <item>Solma</item>
         <item>Girdap</item>
@@ -422,6 +485,7 @@
         <item>Yakınlaşma bulanıklığı</item>
     </string-array>
     <string-array name="loxy_unlock_effect_values" translatable="false">
+        <item>akis</item>
         <item>none</item>
         <item>fade</item>
         <item>swirl</item>
@@ -440,6 +504,46 @@
     <string-array name="loxy_unlock_anim_values" translatable="false">
         <item>zoom</item>
         <item>slide</item>
+    </string-array>
+    <string-array name="loxy_back_anim_entries" translatable="false">
+        <item>Kart (kenardan küçülür)</item>
+        <item>Sayfa (parmakla yana kayar)</item>
+        <item>Ortada küçülme</item>
+        <item>Parmağı izleyen kart</item>
+    </string-array>
+    <string-array name="loxy_back_anim_values" translatable="false">
+        <item>kart</item>
+        <item>sayfa</item>
+        <item>orta</item>
+        <item>parmak</item>
+    </string-array>
+    <string-array name="loxy_recents_style_entries" translatable="false">
+        <item>Düz şerit</item>
+        <item>Eğri (yandakiler küçülür)</item>
+        <item>Yığın (kartlar üst üste)</item>
+        <item>Küçük kartlar (daha çok uygulama)</item>
+        <item>Dikey deste</item>
+        <item>Izgara (iki satır, yana kaydır)</item>
+    </string-array>
+    <string-array name="loxy_recents_style_values" translatable="false">
+        <item>duz</item>
+        <item>egri</item>
+        <item>yigin</item>
+        <item>kucuk</item>
+        <item>dikey</item>
+        <item>izgara</item>
+    </string-array>
+    <string-array name="loxy_shade_anim_entries" translatable="false">
+        <item>Perde (yumuşak yay)</item>
+        <item>Esnek (hafif taşar)</item>
+        <item>Camdan büyüme</item>
+        <item>Hızlı</item>
+    </string-array>
+    <string-array name="loxy_shade_anim_values" translatable="false">
+        <item>perde</item>
+        <item>yay</item>
+        <item>cam</item>
+        <item>hizli</item>
     </string-array>
     <string-array name="loxy_screen_anim_entries" translatable="false">
         <item>Yumuşak sönme</item>
@@ -487,13 +591,19 @@
     </string-array>
     <string-array name="loxy_volume_position_entries" translatable="false">
         <item>Çentikte (dokununca solda açılır)</item>
-        <item>Sağ kenar</item>
-        <item>Sol kenar</item>
+        <item>Panel, sağ kenar</item>
+        <item>Panel, sol kenar</item>
+        <item>Tuşun yanında cam kapsül</item>
+        <item>Kenardan taşan cam damla</item>
+        <item>Cam kapsül + diğer sesler</item>
     </string-array>
     <string-array name="loxy_volume_position_values" translatable="false">
         <item>notch</item>
         <item>right</item>
         <item>left</item>
+        <item>kapsul</item>
+        <item>damla</item>
+        <item>sesler</item>
     </string-array>
     <string-array name="loxy_power_style_entries" translatable="false">
         <item>Büyük düğmeler (AOSP)</item>
@@ -507,7 +617,7 @@
     </string-array>
     <string-array name="loxy_notif_card_entries" translatable="false">
         <item>Standart (AOSP)</item>
-        <item>Cam yığın</item>
+        <item>Ayrık, çok yuvarlak kartlar</item>
         <item>Yuvarlak blok</item>
         <item>Minimal</item>
     </string-array>
@@ -768,6 +878,7 @@
         <item>Pixel</item>
         <item>Uygulamanın kendi rengi</item>
         <item>Koyu</item>
+        <item>Otomatik (temaya göre)</item>
         <item>Açık cam</item>
         <item>Koyu cam</item>
     </string-array>
@@ -778,6 +889,7 @@
         <item>pixel</item>
         <item>default</item>
         <item>dark</item>
+        <item>auto</item>
         <item>clear_light</item>
         <item>clear_dark</item>
     </string-array>
@@ -824,6 +936,45 @@
         <item>screenshot</item>
         <item>flashlight</item>
         <item>lock</item>
+    </string-array>
+    <string-array name="loxy_backtap_action_entries" translatable="false">
+        <item>Kapalı</item>
+        <item>Ekran görüntüsü</item>
+        <item>El feneri</item>
+        <item>Kamera</item>
+        <item>Zil / titreşim</item>
+        <item>Ekranı kilitle</item>
+        <item>Bildirimler</item>
+        <item>Hızlı ayarlar</item>
+        <item>Son uygulamalar</item>
+        <item>Ana ekran</item>
+        <item>Geri</item>
+    </string-array>
+    <string-array name="loxy_backtap_action_values" translatable="false">
+        <item>none</item>
+        <item>screenshot</item>
+        <item>flashlight</item>
+        <item>camera</item>
+        <item>silent</item>
+        <item>lock</item>
+        <item>notifications</item>
+        <item>quick_settings</item>
+        <item>recents</item>
+        <item>home</item>
+        <item>back</item>
+    </string-array>
+    <!-- 15 Dec 2026: the kinds of the system glass (LoxyMaterial KIND_*) -->
+    <string-array name="loxy_cam_tur_adlar" translatable="false">
+        <item>Kapalı</item>
+        <item>Şeffaf</item>
+        <item>Hafif bulanık</item>
+        <item>Yoğun bulanık</item>
+    </string-array>
+    <string-array name="loxy_cam_tur_degerler" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
     </string-array>
     <string-array name="loxy_app_color_names" translatable="false">
         <item>Otomatik (duvar kağıdı)</item>

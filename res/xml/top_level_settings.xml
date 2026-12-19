@@ -112,14 +112,19 @@
             settings:highlightableMenuKey="@string/menu_key_display"
             settings:controller="com.android.settings.display.TopLevelDisplayPreferenceController"/>
 
-        <com.android.settings.widget.RestrictedHomepagePreference
+        <!-- Loxy (15 Dec, item 243-20): wallpaper + style is one category in one place: the Loxy page
+             (Loxy gallery, the system picker, tilt and weather effects). Theme, accent, grid and icon shape
+             live in Loxy UI, so Android's picker is not a second home for them. -->
+        <com.android.settings.widget.HomepagePreference
             android:icon="@drawable/ic_settings_wallpaper_filled"
             android:key="top_level_wallpaper"
             android:order="-10"
             android:title="@string/wallpaper_settings_title"
             android:summary="@string/wallpaper_dashboard_summary"
             settings:highlightableMenuKey="@string/menu_key_wallpaper"
-            settings:controller="com.android.settings.display.TopLevelWallpaperPreferenceController"/>
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_wallpaper" />
+        </com.android.settings.widget.HomepagePreference>
 
 
         <com.android.settings.widget.HomepagePreference

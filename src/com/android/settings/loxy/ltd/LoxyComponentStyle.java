@@ -17,12 +17,16 @@ import com.loxy.common.LoxySpringValue;
 
 /**
  * Loxy component variants applied to the STOCK Material components (LOXY_TASARIM_DILI.md §6).
- * Nothing here draws a control: switches stay {@code MaterialSwitch}, sliders stay Material
+ * Switches are the system switch (android.widget.Switch drawn by LoxySwitch, item 273); its style is chosen
+ * here and mirrored into properties ({@link #syncSwitchProps}). Sliders stay Material
  * {@link Slider} (inside SettingsLib's SliderPreference); only their style, sizes and colours
  * change, and the slider's touch reaction is a spring (Madde 24).
  */
 public final class LoxyComponentStyle {
     private LoxyComponentStyle() {}
+
+    /** The approved Stüdyo slider (kaydırıcı v3) drawn over Material's Slider (LoxySliderLook); the default. */
+    public static final String SLIDER_STYLE_LOXY = "loxy";
 
     // ---------------------------------------------------------------- activity theme
     /**
@@ -31,22 +35,35 @@ public final class LoxyComponentStyle {
      * colour palette itself is black / white / accent then (ThemeOverlayHelper).
      */
     public static void applyTheme(Activity activity) {
-        ContentResolver cr = activity.getContentResolver();
+        // Switches: nothing to theme any more (the system switch reads its style from properties).
+    }
+
+    /**
+     * The Loxy UI switch choice (Secure) into the properties every process' switch reads; LoxyServices does the
+     * same when the setting changes elsewhere. Settings writes them at once so its preview is right immediately.
+     */
+    public static void syncSwitchProps(ContentResolver cr) {
         try {
-            if (LoxyDesign.SWITCH_STYLE_PILL.equals(switchStyle(cr))) {
-                activity.getTheme().applyStyle(R.style.ThemeOverlay_Loxy_SwitchPill, true);
+            String style = switchStyle(cr);
+            String prop = "etiketli".equals(style) || "cerceveli".equals(style) || "aosp".equals(style) ? style : "";
+            String color = "vurgu".equals(LoxyKeys.getString(cr, LoxyKeys.SWITCH_COLOR, "yesil")) ? "vurgu" : "";
+            if (!prop.equals(android.os.SystemProperties.get("persist.loxy.anahtar", ""))) {
+                android.os.SystemProperties.set("persist.loxy.anahtar", prop);
+            }
+            if (!color.equals(android.os.SystemProperties.get("persist.loxy.anahtar_renk", ""))) {
+                android.os.SystemProperties.set("persist.loxy.anahtar_renk", color);
             }
         } catch (RuntimeException e) {
-            // Settings.Secure unavailable: keep the stock theme.
+            // properties not writable: the switches keep their style
         }
     }
 
     public static String switchStyle(ContentResolver cr) {
-        return LoxyKeys.getString(cr, LoxyKeys.SWITCH_STYLE, LoxyDesign.SWITCH_STYLE_M3);
+        return LoxyKeys.getString(cr, LoxyKeys.SWITCH_STYLE, "standart");
     }
 
     public static String sliderStyle(ContentResolver cr) {
-        return LoxyKeys.getString(cr, LoxyKeys.SLIDER_STYLE, LoxyDesign.SLIDER_STYLE_M3);
+        return LoxyKeys.getString(cr, LoxyKeys.SLIDER_STYLE, SLIDER_STYLE_LOXY);
     }
 
     // ---------------------------------------------------------------- slider
@@ -84,6 +101,9 @@ public final class LoxyComponentStyle {
      */
     public static void styleSlider(Context ctx, Slider slider, String style, float press) {
         if (slider == null) return;
+        // the Loxy slider draws itself over a transparent Material slider (bound once per bind, press 0)
+        if (press == 0f) LoxySliderLook.bind(slider);
+        if (SLIDER_STYLE_LOXY.equals(style)) return;
         if (LoxyDesign.SLIDER_STYLE_M3.equals(style)) return;
         float d = ctx.getResources().getDisplayMetrics().density;
         boolean thin = LoxyDesign.SLIDER_STYLE_THIN.equals(style);
@@ -146,13 +166,17 @@ public final class LoxyComponentStyle {
         @Override
         public void onStartTrackingTouch(Slider slider) {
             mSlider = slider;
-            if (!LoxyDesign.SLIDER_STYLE_M3.equals(mStyle)) mPress.animateTo(1f);
+            if (!LoxyDesign.SLIDER_STYLE_M3.equals(mStyle) && !SLIDER_STYLE_LOXY.equals(mStyle)) {
+                mPress.animateTo(1f);
+            }
         }
 
         @Override
         public void onStopTrackingTouch(Slider slider) {
             mSlider = slider;
-            if (!LoxyDesign.SLIDER_STYLE_M3.equals(mStyle)) mPress.animateTo(0f);
+            if (!LoxyDesign.SLIDER_STYLE_M3.equals(mStyle) && !SLIDER_STYLE_LOXY.equals(mStyle)) {
+                mPress.animateTo(0f);
+            }
         }
     }
 

@@ -88,4 +88,71 @@
             android:persistent="false"
             android:fragment="com.android.settings.loxy.LoxyHiddenAppsFragment" />
     </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_anim"
+        android:title="@string/lxs_cat_anim">
+        <ListPreference
+            android:key="loxy_motion_open"
+            android:title="@string/lxs_loxy_motion_open_t"
+            android:entries="@array/loxy_motion_variant_entries"
+            android:entryValues="@array/loxy_motion_variant_values"
+            android:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_motion_close"
+            android:title="@string/lxs_loxy_motion_close_t"
+            android:entries="@array/loxy_motion_variant_entries"
+            android:entryValues="@array/loxy_motion_variant_values"
+            android:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="lx_motion_tune_sub"
+            android:title="@string/lxs_lx_motion_tune_sub_t"
+            android:summary="@string/lxs_lx_motion_tune_sub_s"
+            android:persistent="false"
+            android:fragment="com.android.settings.loxy.LoxyPageFragment">
+            <extra android:name="loxy_page" android:value="loxy_page_motion_tune" />
+        </Preference>
+        <ListPreference
+            android:key="loxy_back_anim"
+            android:title="@string/lxs_loxy_back_anim_t"
+            android:entries="@array/loxy_back_anim_entries"
+            android:entryValues="@array/loxy_back_anim_values"
+            android:defaultValue="kart"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="loxy_recents_style"
+            android:title="@string/lxs_loxy_recents_style_t"
+            android:entries="@array/loxy_recents_style_entries"
+            android:entryValues="@array/loxy_recents_style_values"
+            android:defaultValue="duz"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_version"
+        android:title="@string/lxs_cat_version">
+        <ListPreference
+            android:key="loxy_home_version"
+            android:title="@string/lxs_loxy_home_version_t"
+            android:entries="@array/loxy_home_version_entries"
+            android:entryValues="@array/loxy_home_version_values"
+            android:defaultValue="loxy"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="lxcat_launcher_more"
+        android:title="@string/lxs_cat_launcher_more">
+        <Preference
+            android:key="lx_home_launcher_more"
+            android:title="@string/lxs_lx_home_launcher_more_t"
+            android:summary="@string/lxs_lx_home_launcher_more_s"
+            android:persistent="false">
+            <intent android:action="android.intent.action.APPLICATION_PREFERENCES"
+                android:targetPackage="com.android.launcher3"
+                android:targetClass="com.android.launcher3.settings.SettingsActivity" />
+        </Preference>
+    </PreferenceCategory>
 </PreferenceScreen>
