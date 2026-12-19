@@ -234,7 +234,7 @@ public class LoxyAboutFragment extends InstrumentedFragment {
         if (ctx == null || (mCpuEgg != null && mCpuEgg.isShowing())) return;
         Dialog d = new Dialog(ctx, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
         ImageView img = new ImageView(ctx);
-        img.setImageResource(R.drawable.loxy_about_egg);
+        img.setImageResource(R.drawable.loxy_about_logo);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
         img.setBackgroundColor(Color.BLACK);
         img.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
